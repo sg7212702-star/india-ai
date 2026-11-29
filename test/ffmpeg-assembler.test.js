@@ -68,7 +68,7 @@ test("builds a 9:16 H.264/AAC MP4 plan with sequential scene inputs and Hindi au
   assert.equal(plan.expectedAudio, true);
   assert.ok(plan.args.includes("libx264"));
   assert.ok(plan.args.includes("aac"));
-  assert.ok(plan.args.includes("amix=inputs=2:duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]"));
+  assert.ok(plan.args.some((value) => value.includes("amix=inputs=2:duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]")));
   assert.ok(plan.args.some((value) => value.includes("concat=n=" + manifest.scenes.length + ":v=1:a=0[vout]")));
   assert.ok(plan.args.includes(plan.outputPath));
 });

@@ -7,7 +7,7 @@ import { PassThrough } from "node:stream";
 import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { assembleSceneClips } from "../worker/ffmpeg-assembler.js";
+import { buildFfmpegAssemblyPlan, assembleSceneClips } from "../worker/ffmpeg-assembler.js";
 
 const story = "दादाजी सुबह गाँव के पुराने मंदिर की ओर धीरे धीरे चलते हैं। रास्ते में उन्हें एक घायल सफेद कबूतर दिखाई देता है। वे उसे प्यार से उठाकर पानी पिलाते हैं। तभी मंदिर की घंटियाँ अपने आप बजने लगती हैं और आकाश में तेज प्रकाश फैल जाता है। दादाजी आश्चर्य से ऊपर देखते हैं। मंदिर के द्वार पर एक दिव्य आकृति प्रकट होती है और कबूतर सुरक्षित उड़ने लगता है।";
 const request = {

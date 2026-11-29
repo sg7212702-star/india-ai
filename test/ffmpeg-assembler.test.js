@@ -253,15 +253,15 @@ function createFakeMediaSpawn(manifest, workspaceDir) {
                 format_name: isOutput ? "mov,mp4,m4a,3gp,3g2,mj2" : "mov,mp4"
               }
             };
+        child.stdout.once("end", () => child.emit("close", 0, null));
         child.stdout.end(JSON.stringify(metadata));
-        child.emit("close", 0, null);
         return;
       }
 
       if (binary === "ffmpeg") {
         await writeFile(args.at(-1), Buffer.from("fake-mp4-content"));
-        child.stdout.end("");
-        child.emit("close", 0, null);
+        child.stdout.once("end", () => child.emit("close", 0, null));
+        child.stdout.end();
         return;
       }
 

@@ -232,10 +232,11 @@ function runProcess(binary, args, {
     let stdout = "";
     let stderr = "";
     let settled = false;
+    let timer;
     const finish = (callback, value) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       callback(value);
     };
 
@@ -244,7 +245,7 @@ function runProcess(binary, args, {
     child.once("error", (error) => {
       finish(reject, assemblyError(missingCode, error.message || "The media binary could not be started."));
     });
-    const timer = setTimeout(() => {
+    timer = setTimeout(() => {
       child.kill("SIGKILL");
       finish(reject, assemblyError("MEDIA_PROCESS_TIMEOUT", binary + " exceeded its execution time limit."));
     }, timeoutMs);
@@ -273,6 +274,16 @@ async function assertWorkspaceFile(workspaceRoot, filePath, fieldName) {
     throw assemblyError("ASSEMBLY_PATH_INVALID", fieldName + " resolves outside the job workspace.");
   }
   return { path: actual, sizeBytes: info.size };
+}
+
+async function assertOutputDoesNotExist(outputPath) {
+  try {
+    await lstat(outputPath);
+    throw assemblyError("ASSEMBLY_OUTPUT_EXISTS", "The output path already exists; use a fresh job-local output path.");
+  } catch (error) {
+    if (error?.code === "ENOENT") return;
+    throw error;
+  }
 }
 
 async function probeMedia(filePath, options) {
@@ -361,6 +372,7 @@ export async function assembleSceneClips({
   if (!isInside(workspaceRoot, outputParent)) {
     throw assemblyError("ASSEMBLY_PATH_INVALID", "The output directory resolves outside the job workspace.");
   }
+  await assertOutputDoesNotExist(plan.outputPath);
   await runProcess(ffmpegPath, plan.args, {
     spawnImpl,
     timeoutMs,
@@ -368,11 +380,16 @@ export async function assembleSceneClips({
     outputLimit: 64_000
   });
 
-  const outputInfo = await stat(plan.outputPath);
-  if (!outputInfo.isFile() || outputInfo.size <= 0 || outputInfo.size > MAX_OUTPUT_BYTES) {
-    throw assemblyError("ASSEMBLY_OUTPUT_INVALID", "FFmpeg did not produce a valid output file within the 2 GB limit.");
+  const outputInfo = await lstat(plan.outputPath);
+  if (!outputInfo.isFile() || outputInfo.isSymbolicLink() || outputInfo.size <= 0 || outputInfo.size > MAX_OUTPUT_BYTES) {
+    throw assemblyError("ASSEMBLY_OUTPUT_INVALID", "FFmpeg did not produce a regular output file within the 2 GB limit.");
   }
-  const outputMetadata = await probeMedia(plan.outputPath, { ffprobePath, spawnImpl, probeTimeoutMs });
+  const actualOutputPath = await realpath(plan.outputPath);
+  if (!isInside(workspaceRoot, actualOutputPath)) {
+    throw assemblyError("ASSEMBLY_PATH_INVALID", "The assembled output resolves outside the job workspace.");
+  }
+  const outputStat = await stat(actualOutputPath);
+  const outputMetadata = await probeMedia(actualOutputPath, { ffprobePath, spawnImpl, probeTimeoutMs });
   const outputVideo = outputMetadata.streams?.find((stream) => stream.codec_type === "video");
   const outputAudio = outputMetadata.streams?.find((stream) => stream.codec_type === "audio");
   const outputDuration = mediaDuration(outputMetadata);
@@ -389,13 +406,13 @@ export async function assembleSceneClips({
   }
 
   return {
-    path: plan.outputPath,
+    path: actualOutputPath,
     mimeType: "video/mp4",
     durationSeconds: outputDuration,
     width: plan.width,
     height: plan.height,
     aspectRatio: plan.aspectRatio,
-    sizeBytes: outputInfo.size,
+    sizeBytes: outputStat.size,
     videoCodec: "h264",
     audioCodec: outputAudio?.codec_name || null,
     sceneCount: plan.sceneCount

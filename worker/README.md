@@ -86,3 +86,8 @@ The API host must set \`FIREBASE_STORAGE_BUCKET\`. The bucket must have Uniform 
 - The output is re-encoded as H.264/AAC MP4 with \`+faststart\`, and is limited to 2 GB and five minutes by the existing worker output contract.
 
 The worker host must install the system binaries \`ffmpeg\` and \`ffprobe\`; there is no npm package that supplies the codecs and no paid API is used by this helper. The helper is not wired to a provider yet. A future adapter should call it only after every scene clip, previous-scene final frame, Hindi voice mix and requested music track have been generated. CI tests validate the command plan and safety checks without requiring FFmpeg binaries or pretending to render a video.
+
+
+## Model and free-compute readiness
+
+See [MODEL-READINESS.md](./MODEL-READINESS.md) for the current model comparison, verified free-tier limits, the first VACE benchmark plan, and the gates that must pass before generation can be enabled. The model adapter remains intentionally unavailable until that benchmark and private-storage smoke test are complete.

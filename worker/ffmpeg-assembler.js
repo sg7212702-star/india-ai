@@ -82,7 +82,10 @@ export function buildFfmpegAssemblyPlan({
   }
 
   const durationSeconds = cleanDuration(manifest.project.plannedDurationSeconds);
-  const aspectRatio = manifest.project.aspectRatio === "16:9" ? "16:9" : "9:16";
+  const aspectRatio = manifest.project.aspectRatio;
+  if (aspectRatio !== "9:16" && aspectRatio !== "16:9") {
+    throw assemblyError("ASSEMBLY_ASPECT_RATIO_INVALID", "The manifest aspect ratio must be 9:16 or 16:9.");
+  }
   const dimensions = validateOutputDimensions(aspectRatio, width, height);
   const root = path.resolve(workspaceDir);
   const output = resolveWorkspacePath(root, outputPath, "outputPath");
@@ -134,7 +137,7 @@ export function buildFfmpegAssemblyPlan({
     throw assemblyError("ASSEMBLY_PATH_COLLISION", "The final output cannot overwrite an audio input.");
   }
 
-  const args = ["-hide_banner", "-loglevel", "error", "-y"];
+  const args = ["-hide_banner", "-loglevel", "error", "-nostdin", "-n"];
   for (const scene of normalizedScenes) args.push("-i", scene.videoPath);
 
   let nextInputIndex = normalizedScenes.length;

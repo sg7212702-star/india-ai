@@ -1,0 +1,80 @@
+# Motion-model and free-compute readiness (30 November 2026)
+
+This is a decision record, not a deployed provider. The generation queue must remain disabled until a real model adapter, private asset transfer, private output storage, and an end-to-end smoke test are present.
+
+## First prototype candidate: Wan2.1-VACE-1.3B
+
+Why it is the first candidate to benchmark:
+
+- The official VACE project describes reference-to-video (R2V), video-to-video, and masked video editing. R2V accepts reference images and a prompt.
+- The official VACE model table lists Wan2.1-VACE-1.3B at approximately 81 x 480 x 832 and Apache-2.0.
+- The official Wan2.1 repository documents a separate T2V-1.3B model at 8.19 GB VRAM and about four minutes for a five-second 480p clip on an RTX 4090. **That measurement is for T2V-1.3B, not VACE-1.3B and not an image-to-video benchmark. Do not reuse it as a VACE requirement.**
+- The VACE 1.3B model's minimum VRAM and generation time are not stated in the official material reviewed here. They must be measured on the actual host before enabling the adapter.
+
+Official references:
+- VACE overview, model table, R2V description and Apache-2.0 listing: https://github.com/ali-vilab/VACE
+- Wan2.1 official model overview and T2V-1.3B benchmark (different task/model): https://github.com/Wan-Video/Wan2.1
+- Wan2.1 VACE 1.3B model card: https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B
+
+## Higher-quality alternatives, not zero-budget defaults
+
+### Wan2.1 I2V-14B
+
+The official image-to-video checkpoints are 14B. They are not the first choice for a free, low-compute prototype. Do not assume the 8.19 GB T2V-1.3B figure applies to these I2V checkpoints.
+
+### LTX-2.5
+
+LTX-2.5 has native multi-shot and synchronized audio/video features, but its official open-source system requirements list at least 32 GB GPU VRAM, 32 GB system RAM, and 100 GB free storage. The quick-start model pack is roughly 66 GiB. This is not a realistic assumption for a free CPU host or a default 50 GB Space disk.
+
+Official references:
+- System requirements: https://docs.ltx.io/open-source-model/getting-started/system-requirements
+- Model and pipeline repository: https://github.com/Lightricks/LTX-2
+- Supported output durations and formats: https://docs.ltx.io/models/ltx-2-5/
+
+## Free compute: prototype only, not a production SLA
+
+### Hugging Face ZeroGPU
+
+The current official documentation states:
+- shared RTX Pro 6000 Blackwell allocation: 48 GB VRAM for `large`, 96 GB for `xlarge`;
+- Gradio SDK only;
+- free personal accounts in good standing can host up to two ZeroGPU Spaces;
+- daily GPU quota: 2 minutes unauthenticated, 5 minutes for a free account; queue priority is low/medium and quota resets 24 hours after first use;
+- `xlarge` consumes twice the daily quota and can have longer queues.
+
+This is useful for a controlled benchmark or public demo. It is **not** a guaranteed multi-user backend: the quota is account-based, shared compute is queued, and the app's own per-user limit of two generations does not create additional upstream GPU capacity. Never expose a Hugging Face token in browser code. A server-held token would make all users share the server account's small quota.
+
+Official references:
+- ZeroGPU quotas, hardware, Gradio-only compatibility and hosting limits: https://huggingface.co/docs/hub/spaces-zerogpu
+- Gradio Space API and asynchronous job status: https://huggingface.co/docs/hub/spaces-api-endpoints
+
+### Google Colab and Kaggle
+
+Use these for manual experiments, not as an always-on worker:
+- Colab's free GPU availability, runtime lifetime and usage limits are dynamic and not guaranteed: https://research.google.com/colaboratory/faq.html
+- Kaggle Notebooks are interactive notebook sessions with account quotas and session limits, not a persistent public inference service: https://www.kaggle.com/docs/notebooks
+
+## Required first benchmark before writing/enabling the adapter
+
+Run one short, non-user-facing test with Wan2.1-VACE-1.3B:
+
+1. Use a non-sensitive test image and one short motion prompt.
+2. Record the actual GPU model, peak VRAM, GPU-seconds, queue wait, model download size, and wall-clock generation time.
+3. Verify that the result is a genuine MP4 with moving frames (not a still-image slideshow).
+4. Extract and inspect the last frame, then use it as the next clip's reference.
+5. Repeat once to test whether the same reference character remains recognizable.
+6. Record failures and quota consumption. Do not promise two user generations per day until measured capacity supports it.
+
+## Product gates
+
+Keep `GENERATION_QUEUE_ENABLED=false` until all of these are true:
+
+- a real, pinned model/runtime adapter is installed and passes the benchmark above;
+- private reference-photo transfer from browser-local storage to job storage is implemented;
+- the worker can retrieve the reference image without public URLs;
+- every scene returns a real motion clip and extracted final frame;
+- Hindi TTS and requested lip-sync are generated and verified;
+- FFmpeg and ffprobe are installed on the worker host and the assembly smoke test uses real media files;
+- final MP4 is uploaded to private storage and verified before the job is marked complete.
+
+The five-minute project limit is an assembly target, not a promise that the free GPU tier can generate five minutes of motion. At roughly five-second clip granularity, a five-minute project may require about 60 separate clips, so capacity must be measured before exposing that duration to users.

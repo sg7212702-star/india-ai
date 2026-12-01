@@ -53,7 +53,7 @@ This foundation still needs a real Firebase project, Email/Password sign-in enab
 - `POST /api/generation/jobs` is guarded by `GENERATION_QUEUE_ENABLED=false` by default. Keep it disabled until a real worker is deployed and tested.
 - The old synchronous `POST /api/video` Veo endpoint is retired with HTTP 410. No synchronous paid video request is sent.
 
-A separate worker runner and process entrypoint now exist in `worker/`. The runner polls and claims jobs, renews leases, validates MP4 output metadata, and completes or fails jobs. The process refuses to start unless a trusted video adapter module is configured. There is still no provider/GPU adapter, private storage integration, or authenticated download endpoint. Do not turn on `GENERATION_QUEUE_ENABLED` until a real adapter and private storage are deployed and smoke-tested.
+A separate worker runner and process entrypoint now exist in `worker/`. The runner polls and claims jobs, renews leases, validates MP4 output metadata, and completes or fails jobs. The process refuses to start unless a trusted video adapter module is configured. Authenticated MP4 download and reference-photo upload routes are present as backend foundations, but both require configured private Storage and live security smoke tests. There is still no provider/GPU adapter. Keep `GENERATION_QUEUE_ENABLED=false` until a real adapter and private storage are deployed and tested.
 
 ## Text-to-scene planning preview
 
@@ -72,7 +72,7 @@ A separate worker runner and process entrypoint now exist in `worker/`. The runn
 - Browser-local character/project photos are not transferred by this manifest. If a project or character photo is declared, preflight blocks worker readiness until a future authenticated private-asset transfer is implemented.
 - The server currently sets motion video, Hindi TTS, lip-sync, background music, character consistency, private storage and FFmpeg capabilities to **false**. Therefore the manifest is planning-only and generation requests are rejected before quota reservation even if the queue feature flag is mistakenly enabled.
 - `worker/runner.js` validates the manifest and readiness before calling the adapter. Missing or blocked manifests fail safely and refund the reservation; a provider cannot complete a job from still images or an unverified plan.
-- This is a handoff contract, not a rendering engine. No GPU model, audio model or FFmpeg render pipeline is included yet.
+- This is a handoff contract, not a rendering engine. A reusable FFmpeg assembly helper now exists at `worker/ffmpeg-assembler.js`; it is not wired to a provider and cannot create motion clips, speech, lip-sync or music. No GPU model or audio model is included yet.
 
 ## Read-only admin console
 
@@ -103,7 +103,7 @@ A separate worker runner and process entrypoint now exist in `worker/`. The runn
 
 **Real video generation is intentionally disabled.** The Generate control remains unavailable and `/api/health` reports `videoGenerationReady: false`. No slideshow is substituted for a real motion-video result.
 
-The worker orchestration is present. An authenticated private MP4 streaming/download route and an authenticated private reference-photo upload API have been added; both require a configured Storage bucket and security controls. The photo-upload API is not yet wired to the browser UI, and photo-story generation still rejects requests. The repository still does not include a GPU model adapter, multi-scene video pipeline, Hindi TTS/lip-sync integration, FFmpeg assembly, or a deployed admin dashboard.
+The worker orchestration is present. An authenticated private MP4 streaming/download route and an authenticated private reference-photo upload API have been added; both require a configured Storage bucket and security controls. The photo-upload API is not yet wired to the browser UI, and photo-story generation still rejects requests. The repository still does not include a GPU model adapter, multi-scene motion generation, Hindi TTS/lip-sync integration, or a deployed admin dashboard. The FFmpeg assembly helper requires real scene clips, audio tracks and system binaries, and is not wired to an adapter.
 
 ## Run locally
 
@@ -135,3 +135,8 @@ See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) and [AI_ANIMATION_STUDIO_BUILD_PLAN
 - Firebase Storage access requires the Blaze billing plan as of February 3, 2026. Zero-budget users should not configure this bucket or attach billing merely to test the endpoint.
 
 The helper unit tests validate supported signatures, base64, MIME mismatch, size limit and UID-scoped object paths. Full image decoding/dimension validation and the end-to-end Firebase Storage smoke test are still outstanding.
+
+
+## FFmpeg multi-scene assembly helper
+
+`worker/ffmpeg-assembler.js` builds and executes a safe FFmpeg plan for ordered motion clips. It verifies the ready render manifest, one clip and final frame per scene, workspace-confined paths, clip duration, audio streams and the final H.264/AAC MP4. The default low-compute output is 576×1024 for 9:16 or 1280×720 for 16:9 at 24 fps. It requires system `ffmpeg` and `ffprobe` binaries on a future worker host; the unit tests validate the command plan without rendering a video. The helper is not yet connected to a real video adapter, and video generation remains disabled. CI also runs `test/ffmpeg-real-smoke.test.js`, which creates short synthetic moving test-pattern clips and audio, assembles them with the actual FFmpeg/ffprobe binaries, and verifies the resulting H.264/AAC MP4. This is a real-media pipeline smoke test, not an AI model-generation test and not a user video.

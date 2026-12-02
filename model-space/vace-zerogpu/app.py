@@ -15,7 +15,8 @@ from diffusers.utils import export_to_video
 from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepScheduler
 
 MODEL_ID = "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
-MODEL_REVISION = os.environ.get("MODEL_REVISION", "").strip()
+DEFAULT_MODEL_REVISION = "72ff8bd56b6b08396fcab29d552845c6db9bfb57"
+MODEL_REVISION = os.environ.get("MODEL_REVISION", DEFAULT_MODEL_REVISION).strip()
 OUTPUT_FPS = 16
 OUTPUT_HEIGHT = 480
 OUTPUT_WIDTH = 832

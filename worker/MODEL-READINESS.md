@@ -25,6 +25,8 @@ The repository now includes `model-space/vace-zerogpu/`, a Gradio Space template
 - The first benchmark is intentionally small: 832 x 480, 41 frames (about 2.56 seconds at 16 fps), 20 inference steps, one reference image, and one request at a time.
 - A single GPU function has a 240-second ceiling. It reports the actual GPU name, total VRAM, peak allocated/reserved VRAM, wall time, frame count, output dimensions, duration and file size.
 - It returns the actual generated MP4 and its final frame. It does not generate Hindi speech, lip-sync or background music.
+- The benchmark defaults to the verified model revision `72ff8bd56b6b08396fcab29d552845c6db9bfb57`.
+- The Diffusers repository snapshot is approximately 19 GB. The default Space disk is 50 GB and ephemeral, so cold-start downloads and temporary output cleanup must be included in the feasibility assessment.
 - CI checks Python syntax only. It does not download model weights, allocate a GPU or claim the benchmark has run.
 
 Deployment instructions and privacy warnings are in [model-space/vace-zerogpu/README.md](../model-space/vace-zerogpu/README.md). Use a synthetic or non-sensitive image only; the public Space is not private customer storage.

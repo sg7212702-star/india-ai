@@ -21,6 +21,8 @@ This is a **benchmark Space template**, not a production video-generation servic
 - Test steps: 20
 - Output: silent MP4 plus its extracted final frame
 - One request at a time
+- Upload limit: 8 MB per image; images over 4 megapixels are rejected
+- Gradio temporary outputs are cleaned after 10 minutes
 
 The official VACE project describes reference-to-video (R2V). The current Diffusers `WanVACEPipeline` accepts `reference_images`; this template uses that parameter rather than assuming an `image=` argument.
 
@@ -53,7 +55,7 @@ The 240-second ZeroGPU function limit is intentional. If the model cannot comple
 
 ## Privacy and limitations
 
-This Space is public unless you change its visibility. Uploaded images are processed by the Space and generated outputs are returned through Gradio's temporary file handling. **Only use synthetic, public-domain, or otherwise non-sensitive test images. Do not upload customer photos or private character references.** The Space's default disk is ephemeral; it is not the Studio's private asset store.
+This Space is public unless you change its visibility. Uploaded images are processed by the Space and generated outputs are returned through Gradio's temporary file handling. The app limits uploads to 8 MB and expires its temporary output cache after 10 minutes; download the result promptly. **Only use synthetic, public-domain, or otherwise non-sensitive test images. Do not upload customer photos or private character references.** The Space's default disk is ephemeral; it is not the Studio's private asset store.
 
 This benchmark does not provide Hindi TTS, lip-sync, background music, multi-scene continuity, private user storage, MP4 delivery to the Studio, or the Studio's two-generation quota. It does not prove that 30-second or five-minute stories are affordable on the free tier.
 

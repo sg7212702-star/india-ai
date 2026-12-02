@@ -29,9 +29,8 @@ The official VACE project describes reference-to-video (R2V). The current Diffus
 1. Create a new **Gradio Space** in your Hugging Face account.
 2. In Space Settings, select **ZeroGPU** hardware (the normal CPU Basic Gradio/Docker Space is not the same free allowance).
 3. Copy `app.py`, `requirements.txt`, and this README to the Space root.
-4. Open the model repository's Files and versions page and copy the exact 40-character commit SHA you intend to test.
-5. In Space Settings → Variables, add `MODEL_REVISION` with that SHA.
-6. Wait for the Space to build and load the model. Use a non-sensitive test image and an English visual prompt for the first benchmark.
+4. The template defaults to the verified model revision `72ff8bd56b6b08396fcab29d552845c6db9bfb57`. You can override it with a different exact 40-character SHA using Space Settings → Variables → `MODEL_REVISION`.
+5. Wait for the Space to build and load the model. Use a non-sensitive test image and an English visual prompt for the first benchmark.
 
 No Hugging Face token is required for this public model. Do not put tokens or other secrets in this repository or browser code.
 

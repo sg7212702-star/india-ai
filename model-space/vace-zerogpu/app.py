@@ -4,6 +4,9 @@ import tempfile
 import time
 from pathlib import Path
 
+GRADIO_TEMP_DIR = os.environ.setdefault("GRADIO_TEMP_DIR", "/tmp/gradio-vace-benchmark")
+Path(GRADIO_TEMP_DIR).mkdir(parents=True, exist_ok=True)
+
 import gradio as gr
 import numpy as np
 import spaces
@@ -127,7 +130,7 @@ def generate_motion(reference_image, prompt):
     try:
         raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt)
         frames = [_to_pil(frame) for frame in raw_frames]
-        output_dir = Path(tempfile.mkdtemp(prefix="vace-benchmark-"))
+        output_dir = Path(tempfile.mkdtemp(prefix="vace-benchmark-", dir=GRADIO_TEMP_DIR))
         video_path = output_dir / "vace-reference-motion.mp4"
         export_to_video(frames, str(video_path), fps=OUTPUT_FPS)
         metrics["status"] = "motion_clip_created"
@@ -142,7 +145,7 @@ def generate_motion(reference_image, prompt):
         ) from error
 
 
-with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark") as demo:
+with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark", delete_cache=(60, 600)) as demo:
     gr.Markdown(
         "# VACE 1.3B — Reference-to-Video Benchmark\n"
         "A short, silent motion test. Use a non-sensitive test image only. "
@@ -169,4 +172,4 @@ with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark") as demo:
         concurrency_limit=1,
     )
 
-demo.queue(default_concurrency_limit=1, max_size=1).launch()
+demo.queue(default_concurrency_limit=1, max_size=1).launch(max_file_size="8mb")

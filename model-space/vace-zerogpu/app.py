@@ -5,13 +5,13 @@ import time
 from pathlib import Path
 
 import gradio as gr
-import imageio.v3 as iio
 import numpy as np
 import spaces
 import torch
 import diffusers
 from PIL import Image
 from diffusers import AutoencoderKLWan, WanVACEPipeline
+from diffusers.utils import export_to_video
 from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepScheduler
 
 MODEL_ID = "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
@@ -103,12 +103,7 @@ def generate_motion(reference_image, prompt):
         frames = [_to_pil(frame) for frame in raw_frames]
         output_dir = Path(tempfile.mkdtemp(prefix="vace-benchmark-"))
         video_path = output_dir / "vace-reference-motion.mp4"
-        iio.imwrite(
-            video_path,
-            np.stack([np.asarray(frame) for frame in frames]),
-            fps=OUTPUT_FPS,
-            codec="libx264",
-        )
+        export_to_video(frames, str(video_path), fps=OUTPUT_FPS)
 
         video_bytes = video_path.stat().st_size
         properties = torch.cuda.get_device_properties(0)

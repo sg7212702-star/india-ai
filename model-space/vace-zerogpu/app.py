@@ -65,6 +65,52 @@ def _to_pil(frame):
 
 
 @spaces.GPU(duration=240)
+def _run_vace(reference_image, prompt):
+    torch.cuda.synchronize()
+    torch.cuda.reset_peak_memory_stats()
+    started = time.perf_counter()
+
+    result = pipe(
+        prompt=prompt,
+        reference_images=[reference_image],
+        height=OUTPUT_HEIGHT,
+        width=OUTPUT_WIDTH,
+        num_frames=OUTPUT_FRAMES,
+        num_inference_steps=INFERENCE_STEPS,
+        guidance_scale=5.0,
+        generator=torch.Generator(device="cuda").manual_seed(20261202),
+    )
+    torch.cuda.synchronize()
+    elapsed = time.perf_counter() - started
+
+    raw_frames = result.frames[0]
+    if raw_frames is None or len(raw_frames) < 2:
+        raise RuntimeError("The VACE pipeline returned fewer than two frames.")
+
+    properties = torch.cuda.get_device_properties(0)
+    metrics = {
+        "status": "motion_frames_generated",
+        "model_id": MODEL_ID,
+        "model_revision": MODEL_REVISION,
+        "gpu_name": torch.cuda.get_device_name(0),
+        "gpu_total_vram_gib": round(properties.total_memory / (1024 ** 3), 2),
+        "gpu_peak_allocated_gib": round(torch.cuda.max_memory_allocated() / (1024 ** 3), 2),
+        "gpu_peak_reserved_gib": round(torch.cuda.max_memory_reserved() / (1024 ** 3), 2),
+        "gpu_function_wall_seconds": round(elapsed, 2),
+        "torch_version": torch.__version__,
+        "diffusers_version": diffusers.__version__,
+        "width": OUTPUT_WIDTH,
+        "height": OUTPUT_HEIGHT,
+        "fps": OUTPUT_FPS,
+        "frame_count": len(raw_frames),
+        "video_duration_seconds": round(len(raw_frames) / OUTPUT_FPS, 3),
+        "audio_included": False,
+    }
+    # Return decoded frames to CPU. MP4 encoding happens after the ZeroGPU
+    # function exits so video encoding does not consume the limited GPU quota.
+    return list(raw_frames), metrics
+
+
 def generate_motion(reference_image, prompt):
     if not isinstance(reference_image, Image.Image):
         raise gr.Error("Upload one reference image first.")
@@ -77,55 +123,14 @@ def generate_motion(reference_image, prompt):
     if not clean_prompt or len(clean_prompt) > MAX_PROMPT_CHARS:
         raise gr.Error("Enter a visual prompt between 1 and 1,200 characters.")
 
-    image = reference_image.convert("RGB")
-    torch.cuda.synchronize()
-    torch.cuda.reset_peak_memory_stats()
-    started = time.perf_counter()
-
     try:
-        result = pipe(
-            prompt=clean_prompt,
-            reference_images=[image],
-            height=OUTPUT_HEIGHT,
-            width=OUTPUT_WIDTH,
-            num_frames=OUTPUT_FRAMES,
-            num_inference_steps=INFERENCE_STEPS,
-            guidance_scale=5.0,
-            generator=torch.Generator(device="cuda").manual_seed(20261202),
-        )
-        torch.cuda.synchronize()
-        elapsed = time.perf_counter() - started
-
-        raw_frames = result.frames[0]
-        if raw_frames is None or len(raw_frames) < 2:
-            raise RuntimeError("The VACE pipeline returned fewer than two frames.")
-
+        raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt)
         frames = [_to_pil(frame) for frame in raw_frames]
         output_dir = Path(tempfile.mkdtemp(prefix="vace-benchmark-"))
         video_path = output_dir / "vace-reference-motion.mp4"
         export_to_video(frames, str(video_path), fps=OUTPUT_FPS)
-
-        video_bytes = video_path.stat().st_size
-        properties = torch.cuda.get_device_properties(0)
-        metrics = {
-            "status": "motion_clip_created",
-            "model_id": MODEL_ID,
-            "model_revision": MODEL_REVISION,
-            "gpu_name": torch.cuda.get_device_name(0),
-            "gpu_total_vram_gib": round(properties.total_memory / (1024 ** 3), 2),
-            "gpu_peak_allocated_gib": round(torch.cuda.max_memory_allocated() / (1024 ** 3), 2),
-            "gpu_peak_reserved_gib": round(torch.cuda.max_memory_reserved() / (1024 ** 3), 2),
-            "generation_wall_seconds": round(elapsed, 2),
-            "torch_version": torch.__version__,
-            "diffusers_version": diffusers.__version__,
-            "width": OUTPUT_WIDTH,
-            "height": OUTPUT_HEIGHT,
-            "fps": OUTPUT_FPS,
-            "frame_count": len(frames),
-            "video_duration_seconds": round(len(frames) / OUTPUT_FPS, 3),
-            "output_size_bytes": video_bytes,
-            "audio_included": False,
-        }
+        metrics["status"] = "motion_clip_created"
+        metrics["output_size_bytes"] = video_path.stat().st_size
         return str(video_path), frames[-1], metrics
     except gr.Error:
         raise

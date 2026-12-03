@@ -4,12 +4,15 @@ import tempfile
 import time
 from pathlib import Path
 
+# ZeroGPU must patch torch before any framework can initialize CUDA.
+# Keep this as the first third-party import (before Gradio, NumPy, or Torch).
+import spaces
+
 GRADIO_TEMP_DIR = os.environ.setdefault("GRADIO_TEMP_DIR", "/tmp/gradio-vace-benchmark")
 Path(GRADIO_TEMP_DIR).mkdir(parents=True, exist_ok=True)
 
 import gradio as gr
 import numpy as np
-import spaces
 import torch
 import diffusers
 from PIL import Image

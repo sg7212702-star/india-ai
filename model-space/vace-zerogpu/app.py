@@ -19,6 +19,7 @@ from PIL import Image
 from diffusers import AutoencoderKLWan, WanVACEPipeline
 from diffusers.utils import export_to_video
 from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepScheduler
+from motion_validation import measure_frame_motion
 
 MODEL_ID = "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
 DEFAULT_MODEL_REVISION = "72ff8bd56b6b08396fcab29d552845c6db9bfb57"
@@ -133,9 +134,19 @@ def generate_motion(reference_image, prompt):
     try:
         raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt)
         frames = [_to_pil(frame) for frame in raw_frames]
+        motion_metrics = measure_frame_motion([np.asarray(frame) for frame in frames])
+        metrics.update(motion_metrics)
+        if not motion_metrics["motion_detected"]:
+            raise RuntimeError(
+                "The model output did not show measurable frame-to-frame motion; "
+                "the benchmark will not label a still clip as a successful animation."
+            )
+
         output_dir = Path(tempfile.mkdtemp(prefix="vace-benchmark-", dir=GRADIO_TEMP_DIR))
         video_path = output_dir / "vace-reference-motion.mp4"
         export_to_video(frames, str(video_path), fps=OUTPUT_FPS)
+        if not video_path.is_file() or video_path.stat().st_size <= 0:
+            raise RuntimeError("Video encoder did not create a non-empty MP4.")
         metrics["status"] = "motion_clip_created"
         metrics["output_size_bytes"] = video_path.stat().st_size
         return str(video_path), frames[-1], metrics

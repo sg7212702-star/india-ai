@@ -31,7 +31,9 @@ jobs:
           python-version: "3.10"
       - name: Validate VACE benchmark Space syntax
         run: python -m py_compile model-space/vace-zerogpu/app.py
-      - name: Test ZeroGPU import and execution contract
+      - name: Install NumPy for frame-motion validation tests
+        run: python -m pip install numpy
+      - name: Test ZeroGPU import, execution, and motion contracts
         run: python -m unittest discover -s model-space/vace-zerogpu/tests -v
       - name: Install FFmpeg for real-media smoke test
         run: |

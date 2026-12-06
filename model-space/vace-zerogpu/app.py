@@ -20,6 +20,7 @@ from diffusers import AutoencoderKLWan, WanVACEPipeline
 from diffusers.utils import export_to_video
 from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepScheduler
 from motion_validation import measure_frame_motion
+from scene_continuity import make_next_scene_reference
 
 MODEL_ID = "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
 DEFAULT_MODEL_REVISION = "72ff8bd56b6b08396fcab29d552845c6db9bfb57"
@@ -147,9 +148,15 @@ def generate_motion(reference_image, prompt):
         export_to_video(frames, str(video_path), fps=OUTPUT_FPS)
         if not video_path.is_file() or video_path.stat().st_size <= 0:
             raise RuntimeError("Video encoder did not create a non-empty MP4.")
+        # Prepare an owned RGB copy for the next scene's reference input.
+        # This is a handoff artifact only; the next scene is not generated here.
+        next_scene_reference = make_next_scene_reference(
+            [np.asarray(frame) for frame in frames]
+        )
         metrics["status"] = "motion_clip_created"
+        metrics["next_scene_reference_ready"] = True
         metrics["output_size_bytes"] = video_path.stat().st_size
-        return str(video_path), frames[-1], metrics
+        return str(video_path), Image.fromarray(next_scene_reference), metrics
     except gr.Error:
         raise
     except Exception as error:

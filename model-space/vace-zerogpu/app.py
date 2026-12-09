@@ -19,6 +19,7 @@ from PIL import Image
 from diffusers import AutoencoderKLWan, WanVACEPipeline
 from diffusers.utils import export_to_video
 from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepScheduler
+from benchmark_config import MAX_SEED, frame_timing, validate_scene_seed
 from motion_validation import measure_frame_motion
 from scene_continuity import make_next_scene_reference
 
@@ -74,7 +75,7 @@ def _to_pil(frame):
 
 
 @spaces.GPU(duration=240)
-def _run_vace(reference_image, prompt):
+def _run_vace(reference_image, prompt, scene_seed):
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
@@ -87,7 +88,7 @@ def _run_vace(reference_image, prompt):
         num_frames=OUTPUT_FRAMES,
         num_inference_steps=INFERENCE_STEPS,
         guidance_scale=5.0,
-        generator=torch.Generator(device="cuda").manual_seed(20261202),
+        generator=torch.Generator(device="cuda").manual_seed(scene_seed),
     )
     torch.cuda.synchronize()
     elapsed = time.perf_counter() - started
@@ -112,7 +113,8 @@ def _run_vace(reference_image, prompt):
         "height": OUTPUT_HEIGHT,
         "fps": OUTPUT_FPS,
         "frame_count": len(raw_frames),
-        "video_duration_seconds": round(len(raw_frames) / OUTPUT_FPS, 3),
+        **frame_timing(len(raw_frames), OUTPUT_FPS),
+        "scene_seed": scene_seed,
         "audio_included": False,
     }
     # Return decoded frames to CPU. MP4 encoding happens after the ZeroGPU
@@ -120,7 +122,7 @@ def _run_vace(reference_image, prompt):
     return list(raw_frames), metrics
 
 
-def generate_motion(reference_image, prompt):
+def generate_motion(reference_image, prompt, scene_seed):
     if not isinstance(reference_image, Image.Image):
         raise gr.Error("Upload one reference image first.")
     if reference_image.width < 64 or reference_image.height < 64:
@@ -133,7 +135,12 @@ def generate_motion(reference_image, prompt):
         raise gr.Error("Enter a visual prompt between 1 and 1,200 characters.")
 
     try:
-        raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt)
+        scene_seed = validate_scene_seed(scene_seed)
+    except ValueError as error:
+        raise gr.Error(str(error)) from error
+
+    try:
+        raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt, int(scene_seed))
         frames = [_to_pil(frame) for frame in raw_frames]
         motion_metrics = measure_frame_motion([np.asarray(frame) for frame in frames])
         metrics.update(motion_metrics)
@@ -181,13 +188,14 @@ with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark", delete_cache=(60,
             max_length=MAX_PROMPT_CHARS,
             placeholder="A white pigeon gently turns its head, blinks, and takes two natural steps. The camera slowly pushes in.",
         )
+    seed = gr.Number(value=20261209, precision=0, label="Scene seed (reproducible)")
     run_button = gr.Button("Generate short motion test", variant="primary")
     video = gr.Video(label="Generated motion clip")
     final_frame = gr.Image(label="Extracted final frame")
     metrics = gr.JSON(label="Measured benchmark metrics")
     run_button.click(
         fn=generate_motion,
-        inputs=[reference, prompt],
+        inputs=[reference, prompt, seed],
         outputs=[video, final_frame, metrics],
         api_name="generate",
         concurrency_limit=1,

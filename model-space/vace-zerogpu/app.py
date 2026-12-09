@@ -19,6 +19,7 @@ from PIL import Image
 from diffusers import AutoencoderKLWan, WanVACEPipeline
 from diffusers.utils import export_to_video
 from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepScheduler
+from benchmark_config import MAX_SEED, frame_timing, validate_scene_seed
 from motion_validation import measure_frame_motion
 from scene_continuity import make_next_scene_reference
 
@@ -32,7 +33,6 @@ OUTPUT_FRAMES = 41  # 4n + 1; about 2.56 seconds at 16 fps
 INFERENCE_STEPS = 20
 MAX_IMAGE_PIXELS = 4_000_000
 MAX_PROMPT_CHARS = 1_200
-MAX_SEED = 2**31 - 1
 
 if not re.fullmatch(r"[0-9a-f]{40}", MODEL_REVISION):
     raise RuntimeError(
@@ -113,8 +113,7 @@ def _run_vace(reference_image, prompt, scene_seed):
         "height": OUTPUT_HEIGHT,
         "fps": OUTPUT_FPS,
         "frame_count": len(raw_frames),
-        "frame_span_seconds": round((len(raw_frames) - 1) / OUTPUT_FPS, 3),
-        "encoded_nominal_duration_seconds": round(len(raw_frames) / OUTPUT_FPS, 3),
+        **frame_timing(len(raw_frames), OUTPUT_FPS),
         "scene_seed": scene_seed,
         "audio_included": False,
     }
@@ -135,8 +134,10 @@ def generate_motion(reference_image, prompt, scene_seed):
     if not clean_prompt or len(clean_prompt) > MAX_PROMPT_CHARS:
         raise gr.Error("Enter a visual prompt between 1 and 1,200 characters.")
 
-    if isinstance(scene_seed, bool) or not isinstance(scene_seed, (int, float)) or not float(scene_seed).is_integer() or not 0 <= int(scene_seed) <= MAX_SEED:
-        raise gr.Error(f"Seed must be a whole number from 0 to {MAX_SEED}.")
+    try:
+        scene_seed = validate_scene_seed(scene_seed)
+    except ValueError as error:
+        raise gr.Error(str(error)) from error
 
     try:
         raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt, int(scene_seed))

@@ -32,6 +32,7 @@ OUTPUT_FRAMES = 41  # 4n + 1; about 2.56 seconds at 16 fps
 INFERENCE_STEPS = 20
 MAX_IMAGE_PIXELS = 4_000_000
 MAX_PROMPT_CHARS = 1_200
+MAX_SEED = 2**31 - 1
 
 if not re.fullmatch(r"[0-9a-f]{40}", MODEL_REVISION):
     raise RuntimeError(
@@ -74,7 +75,7 @@ def _to_pil(frame):
 
 
 @spaces.GPU(duration=240)
-def _run_vace(reference_image, prompt):
+def _run_vace(reference_image, prompt, scene_seed):
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
@@ -87,7 +88,7 @@ def _run_vace(reference_image, prompt):
         num_frames=OUTPUT_FRAMES,
         num_inference_steps=INFERENCE_STEPS,
         guidance_scale=5.0,
-        generator=torch.Generator(device="cuda").manual_seed(20261202),
+        generator=torch.Generator(device="cuda").manual_seed(scene_seed),
     )
     torch.cuda.synchronize()
     elapsed = time.perf_counter() - started
@@ -112,7 +113,9 @@ def _run_vace(reference_image, prompt):
         "height": OUTPUT_HEIGHT,
         "fps": OUTPUT_FPS,
         "frame_count": len(raw_frames),
-        "video_duration_seconds": round(len(raw_frames) / OUTPUT_FPS, 3),
+        "frame_span_seconds": round((len(raw_frames) - 1) / OUTPUT_FPS, 3),
+        "encoded_nominal_duration_seconds": round(len(raw_frames) / OUTPUT_FPS, 3),
+        "scene_seed": scene_seed,
         "audio_included": False,
     }
     # Return decoded frames to CPU. MP4 encoding happens after the ZeroGPU
@@ -120,7 +123,7 @@ def _run_vace(reference_image, prompt):
     return list(raw_frames), metrics
 
 
-def generate_motion(reference_image, prompt):
+def generate_motion(reference_image, prompt, scene_seed):
     if not isinstance(reference_image, Image.Image):
         raise gr.Error("Upload one reference image first.")
     if reference_image.width < 64 or reference_image.height < 64:
@@ -132,8 +135,11 @@ def generate_motion(reference_image, prompt):
     if not clean_prompt or len(clean_prompt) > MAX_PROMPT_CHARS:
         raise gr.Error("Enter a visual prompt between 1 and 1,200 characters.")
 
+    if isinstance(scene_seed, bool) or not isinstance(scene_seed, (int, float)) or not float(scene_seed).is_integer() or not 0 <= int(scene_seed) <= MAX_SEED:
+        raise gr.Error(f"Seed must be a whole number from 0 to {MAX_SEED}.")
+
     try:
-        raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt)
+        raw_frames, metrics = _run_vace(reference_image.convert("RGB"), clean_prompt, int(scene_seed))
         frames = [_to_pil(frame) for frame in raw_frames]
         motion_metrics = measure_frame_motion([np.asarray(frame) for frame in frames])
         metrics.update(motion_metrics)
@@ -181,13 +187,14 @@ with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark", delete_cache=(60,
             max_length=MAX_PROMPT_CHARS,
             placeholder="A white pigeon gently turns its head, blinks, and takes two natural steps. The camera slowly pushes in.",
         )
+    seed = gr.Number(value=20261209, precision=0, label="Scene seed (reproducible)")
     run_button = gr.Button("Generate short motion test", variant="primary")
     video = gr.Video(label="Generated motion clip")
     final_frame = gr.Image(label="Extracted final frame")
     metrics = gr.JSON(label="Measured benchmark metrics")
     run_button.click(
         fn=generate_motion,
-        inputs=[reference, prompt],
+        inputs=[reference, prompt, seed],
         outputs=[video, final_frame, metrics],
         api_name="generate",
         concurrency_limit=1,

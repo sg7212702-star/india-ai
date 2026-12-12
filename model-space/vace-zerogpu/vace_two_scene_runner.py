@@ -1,8 +1,8 @@
-"""CPU-testable bridge from the VACE adapter to the two-scene orchestrator.
+"""Lease-safe sequential orchestration for two VACE scenes.
 
-The caller supplies the loaded pipeline, GPU generator factory, motion
-validator, and clip encoder. This module does not allocate GPUs, schedule
-jobs, or store user assets.
+Pass a callable backed by a @spaces.GPU function as infer_scene. This keeps
+each model invocation inside a ZeroGPU lease; CPU validation/encoding remains
+outside the lease. The module itself never accesses CUDA or pipeline weights.
 """
 from __future__ import annotations
 
@@ -10,36 +10,33 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from scene_sequence import run_scene_sequence
-from vace_scene_adapter import generate_vace_scene_frames
 
 
 def run_vace_two_scene_sequence(
     initial_reference: Any,
     prompts: Sequence[str],
-    pipe: Any,
     *,
-    generator_factory: Callable[[int], Any],
+    infer_scene: Callable[[Any, str, int, int], tuple[Sequence[Any], dict]],
     encode_clip: Callable[[Sequence[Any], int], str],
     validate_motion: Callable[[Sequence[Any]], dict],
     base_seed: int = 20261208,
 ) -> list[dict]:
-    """Generate and encode at most two VACE scenes with final-frame handoff.
+    """Run at most two sequential scenes through an externally leased inferer.
 
-    encode_clip runs after each inference call and should perform CPU-side
-    encoding. validate_motion must reject static output.
+    infer_scene(reference, prompt, scene_index, seed) must perform exactly one
+    model call and return (frames, model_metrics). In production it should be
+    the callable decorated with @spaces.GPU. It is called once per scene,
+    sequentially, so the second call starts only after the first lease ends.
     """
+    if not callable(infer_scene):
+        raise ValueError("infer_scene must be a callable GPU-leased inference function.")
     if not callable(encode_clip) or not callable(validate_motion):
         raise ValueError("encode_clip and validate_motion callbacks are required.")
 
     def generate(reference: Any, prompt: str, scene_index: int, scene_seed: int):
-        frames, model_metrics = generate_vace_scene_frames(
-            pipe,
-            reference,
-            prompt,
-            scene_index,
-            scene_seed,
-            generator_factory=generator_factory,
-        )
+        frames, model_metrics = infer_scene(reference, prompt, scene_index, scene_seed)
+        if not isinstance(model_metrics, dict):
+            raise RuntimeError(f"Scene {scene_index} returned invalid model metrics.")
         motion_metrics = validate_motion(frames)
         if not isinstance(motion_metrics, dict) or motion_metrics.get("motion_detected") is not True:
             raise RuntimeError(f"Scene {scene_index} failed motion validation.")

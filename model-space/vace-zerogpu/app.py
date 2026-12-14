@@ -22,6 +22,7 @@ from diffusers.schedulers.scheduling_unipc_multistep import UniPCMultistepSchedu
 from benchmark_config import MAX_SEED, frame_timing, validate_scene_seed
 from motion_validation import measure_frame_motion
 from scene_continuity import make_next_scene_reference
+from vace_two_scene_runner import run_vace_two_scene_sequence
 
 MODEL_ID = "Wan-AI/Wan2.1-VACE-1.3B-diffusers"
 DEFAULT_MODEL_REVISION = "72ff8bd56b6b08396fcab29d552845c6db9bfb57"
@@ -173,6 +174,67 @@ def generate_motion(reference_image, prompt, scene_seed):
         ) from error
 
 
+def generate_two_scene_motion(reference_image, prompt_one, prompt_two, base_seed):
+    """Run two sequential GPU-leased scenes; return separate clips for inspection."""
+    if not isinstance(reference_image, Image.Image):
+        raise gr.Error("Upload one reference image first.")
+    if reference_image.width < 64 or reference_image.height < 64:
+        raise gr.Error("The reference image must be at least 64 × 64 pixels.")
+    if reference_image.width * reference_image.height > MAX_IMAGE_PIXELS:
+        raise gr.Error("The reference image is too large. Use an image up to 4 megapixels.")
+    try:
+        seed = validate_scene_seed(base_seed)
+    except ValueError as error:
+        raise gr.Error(str(error)) from error
+
+    def infer_scene(reference, scene_prompt, scene_index, scene_seed):
+        # _run_vace is decorated with @spaces.GPU; each call gets its own lease.
+        return _run_vace(_to_pil(reference), scene_prompt, scene_seed)
+
+    def validate_motion(frames):
+        pil_frames = [_to_pil(frame) for frame in frames]
+        return measure_frame_motion([np.asarray(frame) for frame in pil_frames])
+
+    def encode_clip(frames, scene_index):
+        pil_frames = [_to_pil(frame) for frame in frames]
+        output_dir = Path(tempfile.mkdtemp(prefix=f"vace-scene-{scene_index}-", dir=GRADIO_TEMP_DIR))
+        video_path = output_dir / f"scene-{scene_index}.mp4"
+        export_to_video(pil_frames, str(video_path), fps=OUTPUT_FPS)
+        if not video_path.is_file() or video_path.stat().st_size <= 0:
+            raise RuntimeError(f"Scene {scene_index} encoder did not create a non-empty MP4.")
+        return str(video_path)
+
+    try:
+        results = run_vace_two_scene_sequence(
+            reference_image.convert("RGB"),
+            [prompt_one, prompt_two],
+            infer_scene=infer_scene,
+            encode_clip=encode_clip,
+            validate_motion=validate_motion,
+            base_seed=int(seed),
+        )
+        summary = {
+            "status": "two_scene_motion_clips_created",
+            "scenes": [
+                {"scene_index": item["scene_index"], "scene_seed": item["scene_seed"],
+                 "clip_path": item["clip_path"], "metrics": item["metrics"]}
+                for item in results
+            ],
+            "final_frame_handoff_ready": len(results) == 2,
+            "combined_mp4_created": False,
+            "note": "Two separate clips are produced. Final concatenation is not implemented in this benchmark."
+        }
+        return results[0]["clip_path"], results[1]["clip_path"], Image.fromarray(
+            results[-1]["next_scene_reference"]
+        ), summary
+    except gr.Error:
+        raise
+    except Exception as error:
+        raise gr.Error(
+            "Two-scene VACE benchmark failed. Check Space logs; production generation remains disabled."
+        ) from error
+
+
 with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark", delete_cache=(60, 600)) as demo:
     gr.Markdown(
         "# VACE 1.3B — Reference-to-Video Benchmark\n"
@@ -193,6 +255,23 @@ with gr.Blocks(title="VACE 1.3B Reference-to-Video Benchmark", delete_cache=(60,
     video = gr.Video(label="Generated motion clip")
     final_frame = gr.Image(label="Extracted final frame")
     metrics = gr.JSON(label="Measured benchmark metrics")
+    gr.Markdown("## Sequential two-scene test\nEach scene makes a separate ZeroGPU call and may wait in the queue twice. This produces two clips, not a combined final film.")
+    with gr.Row():
+        prompt_two = gr.Textbox(label="Scene 2 prompt", lines=4, max_lines=6,
+            max_length=MAX_PROMPT_CHARS,
+            placeholder="The same white pigeon continues walking forward; preserve its appearance and courtyard.")
+    two_scene_button = gr.Button("Run two-scene continuity test", variant="secondary")
+    scene_one_video = gr.Video(label="Scene 1 clip")
+    scene_two_video = gr.Video(label="Scene 2 clip")
+    scene_two_final_frame = gr.Image(label="Scene 2 final frame")
+    two_scene_metrics = gr.JSON(label="Two-scene benchmark metrics")
+    two_scene_button.click(
+        fn=generate_two_scene_motion,
+        inputs=[reference, prompt, prompt_two, seed],
+        outputs=[scene_one_video, scene_two_video, scene_two_final_frame, two_scene_metrics],
+        api_name="generate_two_scene",
+        concurrency_limit=1,
+    )
     run_button.click(
         fn=generate_motion,
         inputs=[reference, prompt, seed],

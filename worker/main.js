@@ -53,13 +53,14 @@ async function loadVideoAdapter() {
   return adapter;
 }
 
-const adapter = await loadVideoAdapter();
+// Initialize Firebase before loading adapters that use Firebase Storage.
 const firebaseApp = initializeFirebase();
 const db = getFirestore(firebaseApp);
+const adapter = await loadVideoAdapter();
 const worker = createGenerationWorker({
   db,
   adapter,
-  workerId: process.env.WORKER_ID || `${os.hostname()}-${process.pid}`,
+  workerId: process.env.WORKER_ID || os.hostname() + '-' + process.pid,
   leaseMs: Number(process.env.WORKER_LEASE_MS || 120_000),
   pollIntervalMs: Number(process.env.WORKER_POLL_INTERVAL_MS || 5_000),
   maxAttempts: Number(process.env.WORKER_MAX_ATTEMPTS || 3),

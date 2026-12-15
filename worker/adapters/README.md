@@ -10,15 +10,15 @@ Wan model weights are open source, but inference still requires a GPU host. The 
 
 A compatible vLLM-Omni server exposes:
 
-- \`POST /v1/videos\` to create an asynchronous clip job
-- \`GET /v1/videos/{id}\` to poll status
-- \`GET /v1/videos/{id}/content\` to download MP4
+- `POST /v1/videos` to create an asynchronous clip job
+- `GET /v1/videos/{id}` to poll status
+- `GET /v1/videos/{id}/content` to download MP4
 
 Example model startup (run on a GPU host with a compatible vLLM-Omni build):
 
-\`\`\`bash
+```bash
 vllm serve Wan-AI/Wan2.2-TI2V-5B-Diffusers --omni --port 8091
-\`\`\`
+```
 
 The provider URL must be reachable from the worker host. Use HTTPS for remote endpoints and protect the endpoint with an API key or private network access.
 
@@ -26,7 +26,7 @@ The provider URL must be reachable from the worker host. Use HTTPS for remote en
 
 Set these on the **worker host only**, never in browser JavaScript:
 
-\`\`\`env
+```env
 VIDEO_ADAPTER_MODULE=./worker/adapters/wan-vllm-omni.js
 VIDEO_PROVIDER_BASE_URL=https://YOUR_PRIVATE_GPU_ENDPOINT
 VIDEO_PROVIDER_API_KEY=
@@ -38,9 +38,9 @@ VIDEO_PROVIDER_MAX_WAIT_MS=1800000
 FFMPEG_PATH=ffmpeg
 FFPROBE_PATH=ffprobe
 GENERATION_QUEUE_ENABLED=false
-\`\`\`
+```
 
-Install FFmpeg (including ffprobe) on the worker host. The worker also needs Firebase Admin credentials and \`FIREBASE_STORAGE_BUCKET\`.
+Install FFmpeg (including ffprobe) on the worker host. The worker also needs Firebase Admin credentials and `FIREBASE_STORAGE_BUCKET`.
 
 ## Current scope and honest limitations
 
@@ -50,13 +50,13 @@ Install FFmpeg (including ffprobe) on the worker host. The worker also needs Fir
 - It refuses to complete a job unless the stored object is verified as private and matches the output metadata.
 - This first adapter is silent video only. Hindi TTS, dialogue timing, lip-sync, music/SFX mixing, and reference-photo conditioning are not implemented by this adapter yet.
 - The current API accepts 30–300 second project durations. The scene planner rejects stories that do not contain enough content for the selected duration; it will not invent filler.
-- Keep \`GENERATION_QUEUE_ENABLED=false\` until a real GPU server is deployed, FFmpeg is installed, the bucket privacy controls are enforced, and an end-to-end smoke test passes.
+- Keep `GENERATION_QUEUE_ENABLED=false` until a real GPU server is deployed, FFmpeg is installed, the bucket privacy controls are enforced, and an end-to-end smoke test passes.
 
 ## Smoke-test order
 
-1. Start the vLLM-Omni Wan server and verify its \`/v1/videos\` API independently.
-2. Configure the worker environment and start \`npm run worker\`.
+1. Start the vLLM-Omni Wan server and verify its `/v1/videos` API independently.
+2. Configure the worker environment and start `npm run worker`.
 3. Submit one short story as an authenticated user.
 4. Confirm every provider scene completes, the assembled MP4 passes ffprobe, and the private object is verified.
 5. Test owner-only download and a second user's denied download.
-6. Only then enable \`GENERATION_QUEUE_ENABLED=true\` on the API server.
+6. Only then enable `GENERATION_QUEUE_ENABLED=true` on the API server.

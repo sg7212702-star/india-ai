@@ -4,7 +4,7 @@ The worker is a separate Node.js process. It polls Firestore, transactionally cl
 
 ## Real provider adapter
 
-The first real adapter is \`worker/adapters/wan-vllm-omni.js\`. It connects to a separately hosted vLLM-Omni server running Wan 2.2, generates one MP4 per planned scene, joins the clips with FFmpeg, probes the final MP4, and uploads it to private Firebase Storage.
+The first real adapter is `worker/adapters/wan-vllm-omni.js`. It connects to a separately hosted vLLM-Omni server running Wan 2.2, generates one MP4 per planned scene, joins the clips with FFmpeg, probes the final MP4, and uploads it to private Firebase Storage.
 
 Read [the Wan adapter setup guide](./adapters/README.md) for the GPU host, environment variables, and smoke-test steps.
 
@@ -19,12 +19,12 @@ Read [the Wan adapter setup guide](./adapters/README.md) for the GPU host, envir
 
 ## Worker environment
 
-Set Firebase Admin credentials, \`FIREBASE_STORAGE_BUCKET\`, the adapter settings in the guide, and the worker controls below on the worker host:
+Set Firebase Admin credentials, `FIREBASE_STORAGE_BUCKET`, the adapter settings in the guide, and the worker controls below on the worker host:
 
-- \`WORKER_ID\`
-- \`WORKER_LEASE_MS\` (default 120000)
-- \`WORKER_POLL_INTERVAL_MS\` (default 5000)
-- \`WORKER_MAX_ATTEMPTS\` (default 3)
-- \`WORKER_BATCH_SIZE\` (default 1)
+- `WORKER_ID`
+- `WORKER_LEASE_MS` (default 120000)
+- `WORKER_POLL_INTERVAL_MS` (default 5000)
+- `WORKER_MAX_ATTEMPTS` (default 3)
+- `WORKER_BATCH_SIZE` (default 1)
 
-Run with \`npm run worker\`. The worker host must be able to reach Firestore, the video provider, and Firebase Storage.
+Run with `npm run worker`. The worker host must be able to reach Firestore, the video provider, and Firebase Storage.

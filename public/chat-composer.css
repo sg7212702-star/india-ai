@@ -433,3 +433,13 @@ body.menu-open{overflow:hidden}
 .composer-controls .mic-speaker-icon{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 1px #0008)}
 @media(max-width:440px){.composer-controls .mic-speaker-icon{width:18px;height:18px}}
 @media(max-width:360px){.composer-controls .mic-speaker-icon{width:17px;height:17px}}
+
+
+/* High-contrast silver speaker icon and clear active recording state */
+.composer-controls button#micButton{display:grid!important;place-items:center!important;padding:0!important;overflow:hidden}
+.composer-controls button#micButton .mic-speaker-icon{display:block!important;width:21px!important;height:21px!important;min-width:21px!important;opacity:1!important;visibility:visible!important}
+.composer-controls button#micButton .mic-speaker-icon path{vector-effect:non-scaling-stroke}
+.composer-controls button#micButton.is-listening{background:linear-gradient(145deg,#565b65,#30343c)!important;border-color:#e1e5eb!important;box-shadow:0 0 0 3px #cbd2dc30,0 0 15px #dce2ed55!important;animation:micSilverPulse 1.25s ease-in-out infinite}
+@keyframes micSilverPulse{0%,100%{box-shadow:0 0 0 2px #cbd2dc22,0 0 8px #dce2ed33}50%{box-shadow:0 0 0 4px #cbd2dc44,0 0 16px #dce2ed77}}
+@media(max-width:440px){.composer-controls button#micButton .mic-speaker-icon{width:19px!important;height:19px!important}}
+@media(prefers-reduced-motion:reduce){.composer-controls button#micButton.is-listening{animation:none}}

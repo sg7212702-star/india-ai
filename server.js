@@ -169,7 +169,7 @@ app.get('/api/health', (_req, res) => res.json({
     generationQueueEnabled,
     referenceImageUploadEnabled,
     firebaseAdminConfigured: Boolean(firebaseApp),
-    videoGenerationReady: false
+    agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),\n    videoGenerationReady: false
   }
 }));
 
@@ -548,6 +548,73 @@ app.get('/api/generation/jobs/:jobId/download', requireFirebaseUser, async (req,
   } catch (error) {
     console.error('Private video download failed:', error);
     return res.status(500).json({ error: 'Could not retrieve the completed video.' });
+  }
+});
+
+// Agnes Video 2.5 Flash: server-side key only; asynchronous create + poll API.
+const agnesDailyUsage = new Map();
+const AGNES_MODEL = 'agnes-video-2.5-flash';
+const AGNES_BASE_URL = (process.env.AGNES_BASE_URL || 'https://apihub.agnes-ai.com').replace(/\\/$/, '');
+function agnesUsageKey(req) {
+  return `${identity(req)}:${today()}`;
+}
+app.post('/api/agnes/videos', async (req, res) => {
+  const apiKey = process.env.AGNES_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: 'Agnes API is not configured on the server yet.' });
+  const prompt = String(req.body?.prompt || '').trim();
+  const seconds = Number(req.body?.seconds ?? 5);
+  const aspectRatio = String(req.body?.aspect_ratio || '9:16');
+  if (!prompt || prompt.length > 6000) return res.status(400).json({ error: 'Enter a video prompt up to 6000 characters.' });
+  if (!Number.isInteger(seconds) || seconds < 4 || seconds > 12) return res.status(400).json({ error: 'Agnes Video 2.5 Flash supports 4 to 12 seconds per clip.' });
+  if (!['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'].includes(aspectRatio)) return res.status(400).json({ error: 'Unsupported aspect ratio.' });
+  const usageKey = agnesUsageKey(req);
+  const used = agnesDailyUsage.get(usageKey) || 0;
+  if (used >= 2) return res.status(429).json({ error: 'Daily Agnes video test limit reached for this IP (2 clips).' });
+  try {
+    const upstream = await fetch(`${AGNES_BASE_URL}/v1/videos`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: AGNES_MODEL, prompt, mode: 'text', seconds: String(seconds), size: '720P', aspect_ratio: aspectRatio, n: 1 }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error('Agnes create request failed:', upstream.status, data?.error?.message || data?.message || 'upstream error');
+      return res.status(upstream.status === 429 ? 429 : 502).json({ error: 'Agnes could not accept the video request. Check the Agnes account quota and try again later.' });
+    }
+    const videoId = data.video_id || data.id || data.task_id;
+    if (!videoId) return res.status(502).json({ error: 'Agnes response did not include a video task ID.' });
+    agnesDailyUsage.set(usageKey, used + 1);
+    res.set('Cache-Control', 'no-store');
+    return res.status(202).json({ ok: true, model: AGNES_MODEL, videoId: String(videoId), status: data.status || 'queued', message: 'Video task accepted. Poll the status endpoint for completion.' });
+  } catch (error) {
+    console.error('Agnes create request error:', error?.message || error);
+    return res.status(502).json({ error: 'Could not reach Agnes video service. Please try again later.' });
+  }
+});
+app.get('/api/agnes/videos/:videoId', async (req, res) => {
+  const apiKey = process.env.AGNES_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: 'Agnes API is not configured on the server yet.' });
+  const videoId = String(req.params.videoId || '');
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(videoId)) return res.status(400).json({ error: 'Invalid video task ID.' });
+  try {
+    const query = new URLSearchParams({ video_id: videoId, model_name: AGNES_MODEL });
+    const upstream = await fetch(`${AGNES_BASE_URL}/agnesapi?${query}`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(20000)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error('Agnes status request failed:', upstream.status);
+      return res.status(502).json({ error: 'Could not retrieve the Agnes video status.' });
+    }
+    const status = String(data.status || data.data?.status || 'processing').toLowerCase();
+    const videoUrl = data.url || data.video_url || data.data?.url || data.data?.video_url || null;
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, videoId, model: AGNES_MODEL, status, progress: data.progress ?? data.data?.progress ?? null, videoUrl: status === 'completed' ? videoUrl : null, error: status === 'failed' ? (data.error || data.message || 'Video generation failed.') : null });
+  } catch (error) {
+    console.error('Agnes status request error:', error?.message || error);
+    return res.status(502).json({ error: 'Could not reach Agnes video service. Please retry.' });
   }
 });
 

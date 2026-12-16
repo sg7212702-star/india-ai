@@ -24,7 +24,7 @@
     $("chatWelcome").hidden=true;
     const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");
     const body=document.createElement("div");body.className="message-text";body.textContent=text;
-    if(kind==="assistant"&&branded){const brand=document.createElement("div");brand.className="india-ai-brand";const mark=document.createElement("span");mark.className="india-ai-brand-mark";mark.textContent="✦";const name=document.createElement("span");name.textContent="INDIA AI";brand.append(mark,name);el.appendChild(brand);}
+    if(kind==="assistant"&&branded){const brand=document.createElement("span");brand.className="india-ai-inline-brand";const mark=document.createElement("span");mark.className="india-ai-brand-mark";mark.textContent="✦";const name=document.createElement("span");name.className="india-ai-inline-name";name.textContent="INDIA AI";brand.append(mark,name);body.appendChild(brand);}
     const copy=document.createElement("button");copy.type="button";copy.className="message-copy";copy.textContent="Copy";
     copy.addEventListener("click",()=>copyText(body.textContent,copy));
     el.append(body,copy);messages.appendChild(el);scrollBottom();return el;

@@ -209,19 +209,11 @@
     return /image|photo|picture|portrait|फोटो|तस्वीर|चित्र|इमेज/i.test(text);
   }
   async function runAgentImage(promptText){
-    const body={prompt:promptText};
     if(referenceFile){
-      const imageData=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
-        reader.onerror=()=>reject(new Error("अपलोड की हुई फोटो पढ़ी नहीं जा सकी।"));
-        reader.readAsDataURL(referenceFile);
-      });
-      body.imageData=imageData;
-      body.mimeType=referenceFile.type;
+      throw new Error("FLUX.1 Schnell से अभी नई फोटो बन सकती है, अपलोड की हुई फोटो एडिट नहीं होती। फोटो एडिटिंग के लिए अलग मुफ्त मॉडल जोड़ना होगा।");
     }
-    const result=await requestJson(API_BASE+"/api/image",{method:"POST",body:JSON.stringify(body)});
-    if(!result.url)throw new Error("Image API ने फोटो URL नहीं लौटाया।");
+    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:promptText})});
+    if(!result.url)throw new Error("FLUX Image API ने फोटो URL नहीं लौटाया।");
     const imageUrl=new URL(result.url,API_BASE).href;
     addMedia(imageUrl,"image");
     return imageUrl;

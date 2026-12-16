@@ -73,6 +73,59 @@
     rec.onerror=()=>notify("Could not capture voice. Please try again.");
     rec.start();notify("Listening… बोलना शुरू करें।");
   });
+  const API_BASE = "https://india-ai-api.onrender.com";
+  let generationBusy = false;
+  const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  async function requestJson(url, options={}){
+    const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||("Server request failed ("+response.status+")."));
+    return data;
+  }
+  async function runAgnesVideo(text){
+    if(generationBusy)return;
+    if(referenceFile){notify("Agnes text-to-video endpoint अभी reference image upload स्वीकार नहीं करता। Attachment हटाकर text prompt से प्रयास करें।");return;}
+    const selected=$("flowModel").value;
+    if(selected && selected!=="agnes-video-2.5-flash"){
+      notify("अभी केवल Agnes Video 2.5 Flash वास्तविक API से जुड़ा है। Model में Agnes चुनें।");return;
+    }
+    const requestedSeconds=Number($("durationRange").value);
+    const seconds=Math.min(12,Math.max(4,requestedSeconds));
+    if(requestedSeconds>12)notify("Agnes एक बार में अधिकतम 12 सेकंड बनाता है। इस अनुरोध के लिए 12 सेकंड भेजे जा रहे हैं।");
+    generationBusy=true;
+    const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
+    let statusMessage=null;
+    try{
+      statusMessage=addMessage("Agnes को वीडियो अनुरोध भेजा जा रहा है…","assistant");
+      const created=await requestJson(API_BASE+"/api/agnes/videos",{method:"POST",body:JSON.stringify({prompt:text,seconds,aspect_ratio:ratio})});
+      if(!created.videoId)throw new Error("Agnes ने वीडियो task ID नहीं लौटाई।");
+      notify("वीडियो अनुरोध स्वीकार हुआ। अब generation status जाँचा जा रहा है…");
+      statusMessage.textContent="वीडियो बन रहा है… Task: "+created.videoId;
+      const deadline=Date.now()+10*60*1000;
+      while(Date.now()<deadline){
+        await wait(5000);
+        const state=await requestJson(API_BASE+"/api/agnes/videos/"+encodeURIComponent(created.videoId));
+        const current=String(state.status||"processing").toLowerCase();
+        const progress=Number.isFinite(Number(state.progress))?Math.max(0,Math.min(100,Number(state.progress))):null;
+        statusMessage.textContent="वीडियो बन रहा है… "+(progress===null?current:progress+"% complete");
+        if(["completed","complete","success","succeeded","finished"].includes(current)){
+          if(!state.videoUrl)throw new Error("Agnes ने task पूरा किया, लेकिन video URL नहीं मिला।");
+          addMedia(state.videoUrl,"video");
+          statusMessage.textContent="वीडियो सफलतापूर्वक तैयार हो गया। नीचे Play और Download करें।";
+          notify("वीडियो तैयार है।");
+          return;
+        }
+        if(["failed","error","cancelled","canceled"].includes(current))throw new Error(state.error||"Agnes वीडियो जनरेशन असफल हुई।");
+      }
+      throw new Error("वीडियो अभी बन रहा है। 10 मिनट बाद Task ID "+created.videoId+" से status दोबारा जाँचें।");
+    }catch(error){
+      const message=error.message||"वीडियो जनरेशन नहीं हो सकी।";
+      if(statusMessage)statusMessage.textContent="Generation error: "+message;
+      notify(message);
+    }finally{
+      generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
+    }
+  }
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
@@ -81,10 +134,9 @@
       addMessage("Agent request तैयार है। इसके लिए INDIA AI के साथ एक वास्तविक AI chat/agent API कनेक्ट करना बाकी है।","assistant");return;
     }
     if(mode==="image"){
-      addMessage("Image generation शुरू करने के लिए secure server model connection चाहिए। अभी यह वेबसाइट GitHub Pages पर है, इसलिए image API उपलब्ध नहीं है।","assistant");return;
+      addMessage("Image generation के लिए अभी वास्तविक image API connection बाकी है।","assistant");return;
     }
-    addMessage("Video request तैयार है। अभी video generation worker और secure model API कनेक्ट नहीं हैं, इसलिए कोई नकली render या download नहीं दिखाया जाएगा।","assistant");
-    if(!model)notify("Settings में model चुनें। Model selector में दिखे नाम अभी API-connected होने की पुष्टि नहीं करते।");
+    await runAgnesVideo(text);
   }
   $("generateButton").addEventListener("click",sendPrompt);
   prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});

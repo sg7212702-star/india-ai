@@ -111,7 +111,7 @@
     card.appendChild(media);
     const footer=document.createElement("div");footer.className="result-footer";
     const label=document.createElement("span");label.textContent=type==="video"?"Generated video":"Generated image";
-    const link=document.createElement("a");link.href=url;link.download=type==="video"?"india-ai-video.mp4":"india-ai-image.png";link.textContent="↓ Download";
+    const link=document.createElement("a");if(type==="image"){const filename=new URL(url).pathname.split("/").pop();link.href=API_BASE+"/api/download/image/"+encodeURIComponent(filename);link.download="india-ai-image.jpg";}else{link.href=url;link.download="india-ai-video.mp4";}link.textContent="↓ Download";
     const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
   };
   function setMode(next){

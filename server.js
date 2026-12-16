@@ -554,7 +554,7 @@ app.get('/api/generation/jobs/:jobId/download', requireFirebaseUser, async (req,
 // Agnes Video 2.5 Flash: server-side key only; asynchronous create + poll API.
 const agnesDailyUsage = new Map();
 const AGNES_MODEL = 'agnes-video-2.5-flash';
-const AGNES_BASE_URL = (process.env.AGNES_BASE_URL || 'https://apihub.agnes-ai.com').replace(/\\/$/, '');
+const AGNES_BASE_URL = (process.env.AGNES_BASE_URL || 'https://apihub.agnes-ai.com').replace(/\/$/, '');
 function agnesUsageKey(req) {
   return `${identity(req)}:${today()}`;
 }

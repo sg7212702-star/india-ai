@@ -317,3 +317,60 @@ body.menu-open{overflow:hidden}
 
 /* Compact inline INDIA AI mark beside Agent status text */
 .chat-message.assistant .india-ai-inline-brand{display:inline-flex;vertical-align:middle;align-items:center;gap:4px;margin-left:7px;padding:2px 6px 2px 3px;border:1px solid rgba(160,145,255,.22);border-radius:999px;background:linear-gradient(110deg,rgba(111,190,255,.08),rgba(173,116,255,.12),rgba(255,135,206,.07));color:#dcd5ff;font-size:8px;font-weight:800;letter-spacing:.1em;line-height:1;white-space:nowrap}.chat-message.assistant .india-ai-inline-brand .india-ai-brand-mark{width:14px;height:14px;font-size:10px;flex:0 0 14px}
+
+
+/* Compact chat UI: preserve every control and its existing behavior */
+.chat-messages{gap:13px}
+.chat-message{padding:10px 13px;font-size:13px;line-height:1.48;border-radius:16px 16px 5px 16px}
+.chat-message.assistant{border-radius:15px 15px 15px 5px}
+.chat-message.generation-card{padding:10px 11px;border-radius:14px}
+.chat-result{border-radius:16px}
+.result-footer{gap:8px;padding:9px 11px}
+.result-footer a,.result-footer button{padding:8px 11px;border-radius:10px;font-size:11px}
+.chat-composer{padding:5px 12px calc(8px + env(safe-area-inset-bottom))}
+.composer-card{padding:8px 10px 8px;border-radius:21px}
+.composer-mode-row{gap:4px;margin-bottom:4px;padding:2px}
+.mode-chip{min-height:29px;padding:0 10px;font-size:11px}
+#flowPrompt{height:72px;min-height:72px;padding:8px 7px 6px;font-size:16px;line-height:1.42}
+.composer-controls{grid-template-columns:37px 37px minmax(54px,1fr) minmax(56px,1fr) 37px 39px;gap:4px;min-height:42px}
+.composer-controls .plus-button,.composer-controls .mic-button,.composer-controls .send-button{width:37px;height:37px;min-width:37px}
+.composer-controls .plus-button{font-size:24px}
+.composer-controls .mic-button{font-size:16px}
+.composer-controls .send-button{font-size:22px}
+.composer-controls .inline-select{height:34px;padding:0 4px;border-radius:10px;font-size:10px}
+.composer-controls .inline-select span{font-size:9px}
+.composer-controls .model-select{font-size:9px}
+.composer-controls .settings-inline{font-size:9px}
+.composer-controls .settings-inline span{font-size:12px}
+.attached-reference{margin-top:5px;padding:6px 7px 1px;gap:8px}
+.attached-reference img{width:38px;height:38px;border-radius:9px}
+.attached-reference button{width:27px;height:27px;font-size:16px}
+.composer-status{font-size:10px;margin-top:4px}
+.agent-tool-suggestions{gap:6px}
+.agent-tool-suggestions button{min-height:46px;padding:7px 10px;border-radius:13px;font-size:15px}
+.settings-sheet{padding:9px 10px 8px}
+.settings-title{font-size:12px}
+.setting-group{padding:7px}
+.choice-grid button{min-height:28px;font-size:10px}
+@media(max-width:440px){
+ .chat-messages{gap:11px}
+ .chat-message{max-width:94%;padding:9px 11px;font-size:12.5px}
+ .chat-composer{padding:4px 8px calc(7px + env(safe-area-inset-bottom))}
+ .composer-card{padding:7px 8px;border-radius:19px}
+ .composer-mode-row{gap:3px;margin-bottom:3px}
+ .mode-chip{min-height:27px;padding:0 9px;font-size:10px}
+ #flowPrompt{height:68px;min-height:68px;padding:7px 6px 5px;font-size:15px}
+ .composer-controls{grid-template-columns:35px 35px minmax(50px,1fr) minmax(52px,1fr) 35px 37px;gap:3px;min-height:38px}
+ .composer-controls .plus-button,.composer-controls .mic-button,.composer-controls .send-button{width:35px;height:35px;min-width:35px}
+ .composer-controls .plus-button{font-size:22px}
+ .composer-controls .send-button{font-size:20px}
+ .composer-controls .inline-select{height:32px;padding:0 3px;font-size:9px}
+ .composer-controls .model-select{font-size:8px}
+ .composer-controls .settings-inline{font-size:8px}
+ .attached-reference img{width:34px;height:34px}
+}
+@media(max-width:360px){
+ .composer-controls{grid-template-columns:33px 33px minmax(45px,1fr) minmax(47px,1fr) 33px 35px;gap:2px}
+ .composer-controls .plus-button,.composer-controls .mic-button,.composer-controls .send-button{width:33px;height:33px;min-width:33px}
+ .composer-controls .inline-select{font-size:8px}
+}

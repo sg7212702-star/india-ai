@@ -27,7 +27,7 @@ body{min-height:100dvh;overflow:hidden}
 .mode-switch button[aria-pressed=true]{background:#36373c;color:#f7f7f9}
 .mode-switch button:first-child{font-size:20px}
 .mode-switch button span{font-size:17px}
-#flowPrompt{display:block;width:100%;height:112px;resize:none;border:1px solid transparent;outline:none;border-radius:31px 31px 0 0;padding:24px 22px 7px;background:#17181b;color:#f7f7f8;font:400 21px/1.4 inherit;letter-spacing:-.025em}
+#flowPrompt{display:block;width:100%;height:112px;resize:none;border:1px solid transparent;outline:none;border-radius:31px 31px 0 0;padding:24px 22px 7px;background:#17181b;color:#f7f7f8;font-family:inherit;font-size:21px;font-weight:400;line-height:1.4;letter-spacing:-.025em}
 #flowPrompt::placeholder{color:#777980}
 #flowPrompt:focus{border-color:#414247}
 .composer-actions{min-height:82px;padding:5px 14px 11px;display:flex;align-items:center;gap:9px;background:#17181b;border-radius:0 0 27px 27px}

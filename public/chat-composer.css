@@ -307,3 +307,10 @@ body.menu-open{overflow:hidden}
 .generation-card .message-copy{margin-top:7px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
 @keyframes small-magic-glow{0%,100%{filter:saturate(.9);transform:scale(.96)}50%{filter:saturate(1.35);transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.generation-magic-icon{animation:none}}
+
+
+/* INDIA AI identity for Agent replies only */
+.chat-message.assistant .india-ai-brand{display:flex;align-items:center;gap:7px;width:max-content;margin:0 0 8px;padding:4px 9px 4px 6px;border:1px solid rgba(160,145,255,.24);border-radius:999px;background:linear-gradient(110deg,rgba(111,190,255,.09),rgba(173,116,255,.13),rgba(255,135,206,.08));color:#dcd5ff;font-size:10px;font-weight:800;letter-spacing:.13em;line-height:1;box-shadow:inset 0 1px rgba(255,255,255,.08)}
+.india-ai-brand-mark{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:13px;color:#fff;background:linear-gradient(135deg,#51d9ff,#9a70ff 55%,#ff8ccf);box-shadow:0 0 10px rgba(160,125,255,.45);animation:india-ai-brand-magic 2.2s ease-in-out infinite}
+@keyframes india-ai-brand-magic{0%,100%{transform:rotate(0deg) scale(.92);filter:hue-rotate(0deg);box-shadow:0 0 7px rgba(160,125,255,.3)}50%{transform:rotate(18deg) scale(1.12);filter:hue-rotate(28deg);box-shadow:0 0 15px rgba(111,210,255,.6)}}
+@media(prefers-reduced-motion:reduce){.india-ai-brand-mark{animation:none}}

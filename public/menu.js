@@ -1,78 +1,50 @@
+/* INDIA AI navigation: one controller for the drawer and every menu action. */
 (() => {
-  const $ = (id) => document.getElementById(id);
-  function initMenu() {
-    const menu = $("appMenu"), backdrop = $("menuBackdrop"), trigger = $("historyButton");
-    const close = $("closeAppMenu");
-    if (!menu || !backdrop || !trigger || menu.dataset.ready === "1") return;
-    menu.dataset.ready = "1";
-    const original = menu.innerHTML;
-    const notice = (msg) => {
-      let node = $("menuMessage");
-      if (!node) return;
-      node.textContent = msg; node.hidden = false;
-      clearTimeout(notice.timer);
-      notice.timer = setTimeout(() => node.hidden = true, 3200);
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const ready = () => {
+    const menu = byId("appMenu"), shade = byId("menuBackdrop"), trigger = byId("historyButton");
+    if (!menu || !shade || !trigger || menu.dataset.controllerReady === "yes") return;
+    menu.dataset.controllerReady = "yes";
+    const rootMarkup = menu.innerHTML;
+    const pages = {
+      history:{icon:"◷",title:"Chat History",sub:"आपकी पिछली बातचीत",body:"अभी चैट को खाते में सेव और सिंक करने की सुविधा कनेक्ट नहीं है। इसीलिए यहाँ पुरानी चैट की सूची उपलब्ध नहीं है।",action:"नई चैट शुरू करें",next:"new-chat"},
+      creations:{icon:"▣",title:"My Creations",sub:"आपके बनाए हुए प्रोजेक्ट",body:"अभी जनरेशन हिस्ट्री और प्रोजेक्ट सेविंग सिस्टम कनेक्ट नहीं है। कोई नकली प्रोजेक्ट नहीं दिखाया जाएगा।",action:"Video Studio खोलें",next:"go-create"},
+      media:{icon:"▧",title:"My Images & Videos",sub:"आपकी मीडिया लाइब्रेरी",body:"स्थायी मीडिया स्टोरेज अभी कनेक्ट नहीं है। जनरेट और सेव की गई फाइलें उपलब्ध होने पर यहीं दिखाई जाएँगी।",action:"Image Studio खोलें",next:"go-image"},
+      account:{icon:"◉",title:"My Account",sub:"आपकी प्रोफ़ाइल",body:"अकाउंट स्क्रीन का Firebase authentication अभी इस नए चैट इंटरफ़ेस से जोड़ा नहीं गया है।",action:"Studio पर वापस जाएँ",next:"back"},
+      help:{icon:"?",title:"Help & Support",sub:"INDIA AI का इस्तेमाल कैसे करें",body:"1. Image या Video मोड चुनें।\n2. अपना prompt लिखें।\n3. Reference फोटो जोड़ें या मॉडल चुनें।\n4. Settings में ratio, resolution और duration सेट करें।\n5. Generate दबाएँ।\n\nअसली generation के लिए secure model API और backend worker जरूरी हैं।",action:"मेनू पर वापस जाएँ",next:"back"},
+      about:{icon:"ⓘ",title:"About INDIA AI",sub:"CREATE STUDIO",body:"INDIA AI एक cinematic image और video creation workspace है। मौजूदा वेबसाइट preview UI है; असली generation services अभी connect होनी बाकी हैं।",action:"मेनू पर वापस जाएँ",next:"back"}
     };
-    const open = () => {
-      menu.hidden = false; backdrop.hidden = false;
-      menu.classList.add("open"); menu.setAttribute("aria-hidden","false");
-      document.body.classList.add("menu-open");
+    const open = () => { menu.hidden=false; shade.hidden=false; menu.classList.add("open"); menu.style.visibility="visible"; menu.style.transform="translateX(0)"; menu.setAttribute("aria-hidden","false"); document.body.classList.add("menu-open"); };
+    const close = () => { menu.classList.remove("open"); menu.style.visibility=""; menu.style.transform=""; menu.setAttribute("aria-hidden","true"); shade.hidden=true; document.body.classList.remove("menu-open"); };
+    const showRoot = () => { menu.innerHTML=rootMarkup; };
+    const showPage = key => {
+      const p=pages[key]; if(!p)return;
+      menu.innerHTML=`<div class="menu-head"><button class="menu-back" type="button" data-menu-action="back">‹ <span>MENU</span></button><button class="menu-close" type="button" data-menu-action="close" aria-label="Close menu">×</button></div><section class="menu-page"><div class="menu-page-icon">${p.icon}</div><h2>${p.title}</h2><p class="menu-page-sub">${p.sub}</p><div class="menu-page-note"></div><button class="menu-page-action" type="button" data-menu-action="${p.next}"><span>${p.action}</span><span>→</span></button></section><div class="menu-version"><span class="version-dot"></span> INDIA AI <span>CREATE STUDIO</span><b>PREVIEW</b></div>`;
+      menu.querySelector(".menu-page-note").textContent=p.body;
     };
-    const shut = () => {
-      menu.classList.remove("open"); menu.setAttribute("aria-hidden","true");
-      backdrop.hidden = true; document.body.classList.remove("menu-open");
-    };
-    const showRoot = () => { menu.innerHTML = original; };
-    const showPage = (key) => {
-      const pages = {
-        history: ["◷","Chat History","आपकी पिछली बातचीत यहाँ दिखाई देगी।","अभी इस वेबसाइट में चैट हिस्ट्री सेव करने की सुविधा कनेक्ट नहीं है।","Start New Chat","new-chat"],
-        creations: ["▣","My Creations","आपके बनाए हुए प्रोजेक्ट और रिज़ल्ट","अभी कोई सेव किया हुआ क्रिएशन उपलब्ध नहीं है। जनरेशन और प्रोजेक्ट सेविंग कनेक्ट होने पर यहाँ दिखाई देंगे।","Create Video","go-create"],
-        media: ["▧","My Images & Videos","आपकी मीडिया लाइब्रेरी","इमेज और वीडियो की स्थायी लाइब्रेरी अभी कनेक्ट नहीं है। इस स्क्रीन पर कोई नकली फाइल नहीं दिखाई जाएगी।","Create Image","go-image"],
-        account: ["◉","My Account","प्रोफ़ाइल और साइन-इन","अकाउंट / Firebase साइन-इन को इस नए चैट इंटरफ़ेस से जोड़ना अभी बाकी है।","Back to Studio","back"],
-        help: ["?","Help & Support","INDIA AI इस्तेमाल करने में मदद","1. Image या Video मोड चुनें। 2. अपना प्रॉम्प्ट लिखें। 3. मॉडल चुनें और Generate दबाएँ।\n\nवीडियो की अवधि Settings में 2 मिनट तक चुनी जा सकती है। वास्तविक जनरेशन के लिए मॉडल/API कनेक्शन आवश्यक है।","Back to Studio","back"],
-        about: ["ⓘ","About INDIA AI","CREATE STUDIO","INDIA AI एक AI image और cinematic video creation workspace है। यह इंटरफ़ेस प्रीव्यू में है; वास्तविक जनरेशन के लिए समर्थित मॉडल और backend कनेक्शन चाहिए।","Back to Studio","back"]
-      };
-      const p = pages[key]; if (!p) return;
-      menu.innerHTML = `
-        <div class="menu-head"><button class="menu-back" type="button" data-menu-action="back">‹ <span>MENU</span></button>
-          <button class="menu-close" type="button" data-menu-action="close" aria-label="Close menu">×</button></div>
-        <section class="menu-page">
-          <div class="menu-page-icon">${p[0]}</div>
-          <h2>${p[1]}</h2><p class="menu-page-sub">${p[2]}</p>
-          <div class="menu-page-note">${p[3].replace(/\n/g,"<br>")}</div>
-          <button class="menu-page-action" type="button" data-menu-action="${p[5]}">${p[4]} <span>→</span></button>
-        </section>
-        <div class="menu-version"><span class="version-dot"></span> INDIA AI <span>CREATE STUDIO</span><b>PREVIEW</b></div>`;
-    };
-    trigger.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); showRoot(); open(); });
-    close?.addEventListener("click", shut);
-    backdrop.addEventListener("click", shut);
-    document.addEventListener("keydown", e => { if(e.key==="Escape" && menu.classList.contains("open")) shut(); });
-    menu.addEventListener("click", e => {
-      const item = e.target.closest("[data-menu-action]"); if (!item) return;
-      const action = item.dataset.menuAction;
-      if (action === "close") { shut(); return; }
-      if (action === "back") { showRoot(); return; }
-      if (action === "new-chat") {
-        $("chatMessages")?.replaceChildren();
-        const welcome=$("chatWelcome"); if(welcome) welcome.hidden=false;
-        const prompt=$("flowPrompt"); if(prompt){prompt.value="";prompt.focus();}
-        shut(); return;
+    trigger.addEventListener("click",e=>{e.preventDefault();showRoot();open();});
+    shade.addEventListener("click",close);
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open"))close();});
+    menu.addEventListener("click",e=>{
+      const button=e.target.closest("button[data-menu-action]"); if(!button||!menu.contains(button))return;
+      e.preventDefault();
+      const action=button.getAttribute("data-menu-action");
+      if(action==="close"){close();return;}
+      if(action==="back"){showRoot();return;}
+      if(action==="new-chat"){
+        const messages=byId("chatMessages");if(messages)messages.replaceChildren();
+        const welcome=byId("chatWelcome");if(welcome)welcome.hidden=false;
+        const prompt=byId("flowPrompt");close();if(prompt){prompt.value="";prompt.focus();}return;
       }
-      if (action === "settings") {
-        shut(); const panel=$("settingsSheet");
-        if(panel){panel.hidden=false; panel.scrollIntoView({block:"nearest",behavior:"smooth"});}
-        return;
+      if(action==="settings"){close();const panel=byId("settingsSheet");if(panel){panel.hidden=false;panel.scrollIntoView({block:"nearest",behavior:"smooth"});}return;}
+      if(action==="go-create"||action==="go-image"){
+        const mode=action==="go-image"?"image":"video";
+        const modeButton=document.querySelector('#flowApp .mode-chip[data-mode="'+mode+'"]');
+        close();if(modeButton)modeButton.click();const prompt=byId("flowPrompt");if(prompt)prompt.focus();return;
       }
-      if (action === "go-create" || action === "go-image") {
-        shut();
-        const mode = action === "go-image" ? "image" : "video";
-        document.querySelector('[data-mode="'+mode+'"]')?.click();
-        $("flowPrompt")?.focus(); return;
-      }
-      showPage(action);
+      if(pages[action])showPage(action);
     });
-  }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initMenu,{once:true});
-  else initMenu();
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
 })();

@@ -101,7 +101,7 @@
     copy.addEventListener("click",()=>copyText(body.textContent,copy));
     el.append(body,copy);messages.appendChild(el);scrollBottom();return el;
   };
-  const addMedia=(url,type="video")=>{
+  const addMedia=(url,type="video",external=false)=>{
     $("chatWelcome").hidden=true;
     const card=document.createElement("article");card.className="chat-result";
     const media=document.createElement(type==="video"?"video":"img");
@@ -110,9 +110,14 @@
     else media.alt="Generated image";
     card.appendChild(media);
     const footer=document.createElement("div");footer.className="result-footer";
-    const label=document.createElement("span");label.textContent=type==="video"?"Generated video":"Generated image";
-    const link=document.createElement("a");if(type==="image"){const filename=new URL(url).pathname.split("/").pop();link.href=API_BASE+"/api/download/image/"+encodeURIComponent(filename);link.download="india-ai-image.jpg";}else{link.href=url;link.download="india-ai-video.mp4";}link.textContent="↓ Download";
-    const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
+    const label=document.createElement("span");label.textContent=type==="video"?"Generated video":external?"Generated image · Nano Banana 2":"Generated image";
+    const link=document.createElement("a");
+    if(type==="image"&&external){link.href=url;link.target="_blank";link.rel="noopener";link.download="india-ai-nano-banana.png";}
+    else if(type==="image"){const filename=new URL(url).pathname.split("/").pop();link.href=API_BASE+"/api/download/image/"+encodeURIComponent(filename);link.download="india-ai-image.jpg";}
+    else{link.href=url;link.download="india-ai-video.mp4";}
+    link.textContent="↓ Download";
+    const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));
+    footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
   };
   function setMode(next){
     mode=next;
@@ -413,14 +418,24 @@
   }
   async function runAgentImage(promptText){
     if(referenceFile){
-      throw new Error("FLUX.1 Schnell से अभी नई फोटो बन सकती है, अपलोड की हुई फोटो एडिट नहीं होती। फोटो एडिटिंग के लिए अलग मुफ्त मॉडल जोड़ना होगा।");
+      throw new Error("Nano Banana 2 के इस कनेक्शन में अभी नई फोटो बनती है; अपलोड की हुई फोटो एडिटिंग बाद में जोड़ी जाएगी।");
     }
+    if(!window.puter?.ai?.txt2img)throw new Error("Puter इमेज सेवा लोड नहीं हुई। पेज refresh करके फिर कोशिश करें।");
     const guardedPrompt=strengthenImagePrompt(promptText);
-    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt})});
-    if(!result.url)throw new Error("FLUX Image API ने फोटो URL नहीं लौटाया।");
-    const imageUrl=new URL(result.url,API_BASE).href;
-    addMedia(imageUrl,"image");
-    return imageUrl;
+    try{
+      if(!window.puter.auth.isSignedIn())await window.puter.auth.signIn();
+      const generated=await window.puter.ai.txt2img(guardedPrompt,{model:"google/gemini-3.1-flash-image"});
+      const imageUrl=generated?.src||(typeof generated==="string"?generated:"");
+      if(!imageUrl)throw new Error("Nano Banana 2 ने इमेज URL नहीं लौटाया।");
+      addMedia(imageUrl,"image",true);
+      return imageUrl;
+    }catch(error){
+      const message=String(error?.message||error||"");
+      if(/allowance|payment|billing|quota|limit|credit/i.test(message)){
+        throw new Error("Puter अकाउंट की मुफ्त AI allowance उपलब्ध नहीं है या समाप्त हो गई है। INDIA AI ने कोई भुगतान नहीं किया। बाद में फिर कोशिश करें।");
+      }
+      throw error;
+    }
   }
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}

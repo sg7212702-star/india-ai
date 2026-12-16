@@ -73,32 +73,48 @@
     rec.onerror=()=>notify("Could not capture voice. Please try again.");
     rec.start();notify("Listening… बोलना शुरू करें।");
   });
-  // Local prompt composer: richer motion/camera direction, without paid AI calls.
+  // Automatically infer video settings from the user's prompt; never require manual selection.
+  function autoSelectVideoSettings(source){
+    const p=String(source||"").toLowerCase();
+    const styleSelect=$("videoStyle"), cameraSelect=$("cameraStyle");
+    let style="3d-realistic";
+    if(/\\b(2d|two[- ]?d|anime|cartoon|hand[- ]drawn|illustrat(ed|ion))\\b/.test(p)) style="2d-animation";
+    else if(/\\b(live[- ]?action|photoreal(istic)?|real[- ]?footage|真人)\\b/.test(p)) style="live-action-realistic";
+    if(styleSelect) styleSelect.value=style;
+
+    let camera="dynamic-cinematic";
+    if(/\\b(drone|aerial|bird'?s[- ]eye|ऊपर से|हवाई दृश्य)\\b/.test(p)) camera="drone-aerial";
+    else if(/\\b(360|orbit|चारों तरफ|चारों ओर घूम)\\b/.test(p)) camera="orbit-360";
+    else if(/\\b(tracking shot|follow camera|chase camera|action tracking|पीछा करते हुए)\\b/.test(p)) camera="close-action";
+    if(cameraSelect) cameraSelect.value=camera;
+
+    if(/\\b(16\\s*:\\s*9|landscape|horizontal|widescreen)\\b/.test(p)) ratio="16:9";
+    else if(/\\b(9\\s*:\\s*16|vertical|portrait|shorts|reels)\\b/.test(p)) ratio="9:16";
+    app.querySelectorAll("[data-ratio]").forEach(b=>b.classList.toggle("selected",b.dataset.ratio===ratio));
+    return {style,camera};
+  }
   function buildVideoPrompt(source){
-    const style=$("videoStyle")?.value||"3d-realistic";
-    const camera=$("cameraStyle")?.value||"dynamic-cinematic";
+    const selected=autoSelectVideoSettings(source);
     const styleGuide={
-      "3d-realistic":"Premium realistic 3D animation, physically based materials, natural anatomy and proportions, detailed skin/fur/fabric, expressive eyes, subtle facial animation, cinematic global illumination, volumetric lighting, realistic shadows and feature-film rendering.",
-      "2d-animation":"Professional 2D animated film, consistent character designs, expressive clean linework, illustrated backgrounds, fluid hand-crafted motion, appealing poses and professional animation timing.",
-      "live-action-realistic":"Photorealistic live-action cinema, natural movement, authentic environment, realistic lens response, physically plausible lighting, fine texture detail, natural motion blur and cinematic color grading."
-    }[style];
+      "3d-realistic":"Premium realistic 3D animation, natural anatomy and proportions, detailed materials, expressive faces and cinematic lighting.",
+      "2d-animation":"Professional 2D animation, consistent character designs, expressive clean linework and fluid animated motion.",
+      "live-action-realistic":"Photorealistic live-action cinema, natural movement, authentic environments and physically plausible lighting."
+    }[selected.style];
     const cameraGuide={
-      "dynamic-cinematic":"Use a moving camera: establish the location, smoothly track the main action, add a controlled push-in or pull-back, and finish on a readable composition. Avoid a static locked shot.",
-      "orbit-360":"Use a smooth wide 360-degree orbit around the subject, revealing front, side and rear angles while keeping the action readable.",
-      "drone-aerial":"Begin with a wide aerial establishing move, descend or crane toward the subject, then smoothly track the action.",
-      "close-action":"Use a medium full-body action view, brief expressive close-ups only when useful, then return to a clear wider composition."
-    }[camera];
-    const format=ratio==="9:16"?"vertical 9:16 portrait framing for Shorts/Reels":"horizontal 16:9 cinematic widescreen framing";
+      "dynamic-cinematic":"Use purposeful cinematic camera movement that follows the action; avoid an unnecessarily static shot.",
+      "orbit-360":"Use a smooth 360-degree orbit only where it suits the described action and keeps the subject readable.",
+      "drone-aerial":"Use an aerial establishing move or drone-style tracking only where it suits the described scene.",
+      "close-action":"Use dynamic action tracking and readable full-body framing; use close-ups only when useful."
+    }[selected.camera];
+    const format=ratio==="9:16"?"vertical 9:16 portrait framing":"horizontal 16:9 cinematic widescreen framing";
     return [
-      "Generate a real motion video, not a still image, slideshow or frozen-frame sequence.",
-      "VISUAL STYLE: "+styleGuide,
-      "CAMERA: "+cameraGuide,
-      "FORMAT: "+format+". Keep the main subject fully and safely inside the frame.",
-      "ACTION: Show a clear beginning, continuous action and visible ending. The subject must move naturally; include meaningful body movement, facial expression changes and secondary motion where appropriate.",
-      "CINEMATIC QUALITY: coherent lighting, detailed environment, depth, stable exposure, natural motion blur and consistent color grading.",
-      "CONTINUITY: Preserve the described characters, face, body proportions, clothing, props and location throughout. Do not add or duplicate unrequested characters.",
-      "AVOID: frozen poses, static camera, abrupt morphing, flicker, warped anatomy, extra limbs, duplicate subjects, random scene changes, text overlays, logos and watermarks.",
-      "USER'S ORIGINAL SCENE: "+source.slice(0,3800)
+      "Create a moving video that follows the user's complete prompt as the source of truth. Automatically interpret the described story, characters, setting, actions, visual style, camera, dialogue and sound. Do not invent a different story or contradict any detail in the prompt.",
+      "AUTOMATIC VISUAL STYLE: "+styleGuide+" If the user's prompt explicitly specifies a different visual treatment, follow the user's specification.",
+      "AUTOMATIC CAMERA: "+cameraGuide+" Follow any specific camera instructions in the user's prompt in preference to this general guidance.",
+      "FORMAT: "+format+". Keep important subjects and action visible within the frame.",
+      "Show the described action clearly with natural movement and coherent scene continuity. Preserve the prompt's characters, appearance, clothing, props, location and sequence. Do not add unrequested characters, objects, dialogue or scene changes.",
+      "Avoid frozen poses, unintended morphing, flicker, distorted anatomy, duplicate subjects, text overlays, logos and watermarks.",
+      "USER'S COMPLETE ORIGINAL PROMPT (preserve all details):\n"+source
     ].join("\n\n");
   }
   const API_BASE = "https://india-ai-afcy.onrender.com";
@@ -195,7 +211,7 @@
     addMessage(text,"user");prompt.value="";notify("");
     const model=$("flowModel").value;
     const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
-    if(mode==="video")addMessage("आपकी चुनी हुई वीडियो स्टाइल और कैमरा मूवमेंट के अनुसार सिनेमैटिक प्रॉम्प्ट तैयार किया गया है।","assistant");
+    if(mode==="video")addMessage("आपके प्रॉम्प्ट के अनुसार वीडियो सेटिंग अपने-आप चुनी गई हैं।","assistant");
     if(mode==="agent"){
       addMessage("Agent request तैयार है। इसके लिए INDIA AI के साथ एक वास्तविक AI chat/agent API कनेक्ट करना बाकी है।","assistant");return;
     }

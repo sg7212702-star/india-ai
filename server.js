@@ -302,6 +302,57 @@ app.get('/api/generation/quota', requireFirebaseUser, async (req, res) => {
   }
 });
 
+app.post('/api/agent/chat', async (req, res) => {
+  if (!requireGeminiEnabled(res)) return;
+  const prompt = String(req.body?.prompt || '').trim();
+  if (!prompt || prompt.length > 8000) {
+    return res.status(400).json({ error: 'Agent request must contain 1–8,000 characters.' });
+  }
+  if (!spend(identity(req), 'text')) {
+    return res.status(429).json({ error: 'Daily text limit reached.' });
+  }
+
+  const model = process.env.GEMINI_AGENT_MODEL || process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite';
+  const config = {
+    maxOutputTokens: Math.min(8192, Math.max(1024, Number(process.env.GEMINI_AGENT_MAX_OUTPUT_TOKENS || process.env.GEMINI_TEXT_MAX_OUTPUT_TOKENS || 8192))),
+    systemInstruction: [
+      'You are the reasoning core of INDIA AI, a careful, capable, multilingual general-purpose assistant.',
+      'Understand the complete request and conversation context before answering. Follow the user’s latest explicit instructions while preserving earlier constraints that still apply.',
+      'Plan complex tasks internally, complete every requested part, and check the answer against the user’s requirements before responding. Do not reveal private chain-of-thought; provide concise conclusions and useful reasoning summaries when appropriate.',
+      'Never invent facts, tool results, web research, files, code execution, model access, or completed actions. Clearly distinguish verified facts, assumptions, and limitations.',
+      'For coding tasks, preserve existing behavior, prefer minimal additive changes, explain exact steps, and never expose or request secrets. For creative tasks, honor requested language, style, length, continuity, and format.',
+      'If essential information is missing, ask one focused question. Otherwise make a reasonable assumption and proceed. Respond in the language used by the user.'
+    ].join(' ')
+  };
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await ai.models.generateContent({ model, contents: prompt, config });
+      const answer = String(response.text || '').trim();
+      if (!answer) return res.status(502).json({ error: 'Agent model returned an empty answer. Please try again.', retryable: true, model });
+      res.set('Cache-Control', 'no-store');
+      return res.json({ text: answer, model, checked: true });
+    } catch (e) {
+      const message = String(e?.message || 'Agent request failed.');
+      const status = Number(e?.status || e?.code || message.match(/HTTP\\s*(\\d{3})/i)?.[1] || 0);
+      const temporary = status === 429 || status === 502 || status === 503 || status === 504 ||
+        /RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|overloaded|temporarily unavailable|rate.?limit/i.test(message);
+      if (temporary && attempt < 2) {
+        await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
+        continue;
+      }
+      console.error('INDIA AI Agent request failed:', e);
+      return res.status(temporary ? (status || 503) : (status >= 400 && status < 600 ? status : 500)).json({
+        error: temporary
+          ? 'AI model is busy or its quota is temporarily exhausted. Please wait and try again.'
+          : message,
+        retryable: temporary,
+        model
+      });
+    }
+  }
+});
+
 app.post('/api/text', async (req, res) => {
   if (!requireGeminiEnabled(res)) return;
   const prompt = String(req.body?.prompt || '').trim();

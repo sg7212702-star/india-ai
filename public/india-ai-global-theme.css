@@ -397,3 +397,17 @@ select{background:#211329;color:#fff1fa;border-color:rgba(255,174,225,.22)}
 @media(prefers-reduced-motion:reduce){
  .flow-app,.flow-top,.composer-card,.chat-message,.chat-result,.mode-chip{transition:none!important}
 }
+
+/* Image result Animate action */
+.result-animate-button{
+  border:1px solid rgba(255,142,211,.58)!important;
+  border-radius:999px!important;
+  padding:8px 14px!important;
+  color:#fff5fc!important;
+  background:linear-gradient(120deg,#d946a8,#8b5cf6 58%,#ec4899)!important;
+  box-shadow:0 5px 18px rgba(217,70,168,.25),inset 0 1px rgba(255,255,255,.28)!important;
+  font-weight:700!important;
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important;
+}
+.result-animate-button:active{transform:scale(.96);filter:brightness(1.12)}
+@media(hover:hover){.result-animate-button:hover{filter:brightness(1.13);box-shadow:0 7px 22px rgba(217,70,168,.38),inset 0 1px rgba(255,255,255,.3)!important}}

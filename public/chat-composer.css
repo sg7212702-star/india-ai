@@ -426,3 +426,10 @@ body.menu-open{overflow:hidden}
  .composer-controls #modelPicker .model-picker-trigger{padding:0 4px!important;gap:3px!important}
  .composer-controls #modelPicker .model-trigger-icon{width:16px!important;height:16px!important;flex-basis:16px!important}
 }
+
+
+/* Silver speaker glyph inside the existing voice-input button */
+.composer-controls .mic-button{display:flex;align-items:center;justify-content:center}
+.composer-controls .mic-speaker-icon{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 1px #0008)}
+@media(max-width:440px){.composer-controls .mic-speaker-icon{width:18px;height:18px}}
+@media(max-width:360px){.composer-controls .mic-speaker-icon{width:17px;height:17px}}

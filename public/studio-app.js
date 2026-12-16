@@ -126,6 +126,42 @@
       generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
     }
   }
+  async function runMiniMaxVideo(text){
+    if(generationBusy)return;
+    if(referenceFile){notify("MiniMax के पहले कनेक्शन में अभी text-to-video उपलब्ध है। Reference image हटाकर फिर कोशिश करें।");return;}
+    generationBusy=true;
+    const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
+    let statusMessage=null;
+    try{
+      statusMessage=addMessage("MiniMax को वीडियो अनुरोध भेजा जा रहा है…","assistant");
+      const created=await requestJson(API_BASE+"/api/minimax/videos",{method:"POST",body:JSON.stringify({prompt:text})});
+      if(!created.predictionId)throw new Error("MiniMax ने prediction ID नहीं लौटाई।");
+      statusMessage.textContent="MiniMax वीडियो बना रहा है…";
+      notify("MiniMax वीडियो जनरेशन शुरू हुई।");
+      const deadline=Date.now()+12*60*1000;
+      while(Date.now()<deadline){
+        await wait(5000);
+        const state=await requestJson(API_BASE+"/api/minimax/videos/"+encodeURIComponent(created.predictionId));
+        const current=String(state.status||"processing").toLowerCase();
+        statusMessage.textContent="MiniMax वीडियो बन रहा है… स्थिति: "+current;
+        if(current==="succeeded"){
+          if(!state.videoUrl)throw new Error("MiniMax ने task पूरा किया, लेकिन वीडियो URL नहीं मिला।");
+          addMedia(state.videoUrl,"video");
+          statusMessage.textContent="MiniMax वीडियो तैयार है। नीचे Play और Download करें।";
+          notify("MiniMax वीडियो तैयार है।");
+          return;
+        }
+        if(["failed","canceled"].includes(current))throw new Error(state.error||"MiniMax वीडियो जनरेशन असफल हुई।");
+      }
+      throw new Error("वीडियो अभी बन रहा है। कुछ देर बाद फिर status जाँचें।");
+    }catch(error){
+      const message=error.message||"MiniMax वीडियो जनरेशन नहीं हो सकी।";
+      if(statusMessage)statusMessage.textContent="Generation error: "+message;
+      notify(message);
+    }finally{
+      generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
+    }
+  }
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
@@ -136,7 +172,9 @@
     if(mode==="image"){
       addMessage("Image generation के लिए अभी वास्तविक image API connection बाकी है।","assistant");return;
     }
-    await runAgnesVideo(text);
+    if(model==="minimax-video-01"){await runMiniMaxVideo(text);return;}
+    if(!model || model==="agnes-video-2.5-flash"){await runAgnesVideo(text);return;}
+    notify("यह मॉडल अभी वास्तविक API से कनेक्ट नहीं है। Agnes या MiniMax चुनें।");
   }
   $("generateButton").addEventListener("click",sendPrompt);
   prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});

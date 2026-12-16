@@ -809,7 +809,15 @@ app.post('/api/minimax/videos', async (req, res) => {
   if (!token) return res.status(503).json({ error: 'MiniMax is not configured yet. Add REPLICATE_API_TOKEN to the Render environment.' });
   const prompt = String(req.body?.prompt || '').trim();
   if (!prompt || prompt.length > 6000) return res.status(400).json({ error: 'Enter a video prompt up to 6000 characters.' });
-  if (req.body?.hasReferenceImage) return res.status(400).json({ error: 'MiniMax reference-image upload is not enabled in this first connection. Remove the image and use a text prompt.' });
+  const firstFrameImage = String(req.body?.firstFrameImage || '').trim();
+  if (firstFrameImage) {
+    let parsedImageUrl;
+    try { parsedImageUrl = new URL(firstFrameImage); } catch { return res.status(400).json({ error: 'The source image URL is invalid.' }); }
+    if (parsedImageUrl.protocol !== 'https:' || parsedImageUrl.username || parsedImageUrl.password) {
+      return res.status(400).json({ error: 'The source image must be a public HTTPS image URL.' });
+    }
+  }
+  if (req.body?.hasReferenceImage && !firstFrameImage) return res.status(400).json({ error: 'A source image URL is required for image-to-video.' });
   const usageKey = `${identity(req)}:${today()}`;
   const used = minimaxDailyUsage.get(usageKey) || 0;
   if (used >= 2) return res.status(429).json({ error: 'Daily MiniMax safety limit reached for this IP (2 clips). Try again tomorrow.' });
@@ -817,7 +825,7 @@ app.post('/api/minimax/videos', async (req, res) => {
     const upstream = await fetch('https://api.replicate.com/v1/models/minimax/video-01/predictions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'wait=1' },
-      body: JSON.stringify({ input: { prompt, prompt_optimizer: true } }),
+      body: JSON.stringify({ input: { prompt, prompt_optimizer: true, ...(firstFrameImage ? { first_frame_image: firstFrameImage } : {}) } }),
       signal: AbortSignal.timeout(30000)
     });
     const data = await upstream.json().catch(() => ({}));

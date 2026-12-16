@@ -309,7 +309,6 @@
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
-    updateVisualSuggestions(text);
     const model=$("flowModel").value;
     const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
     if(mode==="video")addMessage("आपके प्रॉम्प्ट के अनुसार वीडियो सेटिंग अपने-आप चुनी गई हैं।","assistant");
@@ -337,6 +336,7 @@
           agentHistory.push({role:"assistant",content:answer});
           notify("जवाब तैयार है।");
         }
+        updateVisualSuggestions(text);
       }catch(error){
         agentHistory.pop();
         thinking.querySelector(".message-text").textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
@@ -353,6 +353,7 @@
         await runAgentImage(text);
         imageStatus.querySelector(".message-text").textContent=referenceFile?"फोटो सफलतापूर्वक एडिट हो गई।":"फोटो सफलतापूर्वक बन गई।";
         notify("फोटो तैयार है।");
+        updateVisualSuggestions(text);
       }catch(error){
         imageStatus.querySelector(".message-text").textContent="Image error: "+(error.message||"फोटो नहीं बन सकी।");
         notify(error.message||"फोटो नहीं बन सकी।");

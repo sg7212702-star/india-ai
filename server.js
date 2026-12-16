@@ -385,6 +385,22 @@ app.post('/api/text', async (req, res) => {
   }
 });
 
+app.get('/api/download/image/:filename', async (req, res) => {
+  const filename = String(req.params.filename || '');
+  if (!/^[a-f0-9-]{36}\\.jpg$/i.test(filename)) {
+    return res.status(400).send('Invalid image filename.');
+  }
+  const filePath = path.join(generatedDir, filename);
+  try {
+    await fs.access(filePath);
+    return res.download(filePath, 'india-ai-image.jpg', (error) => {
+      if (error && !res.headersSent) res.status(404).send('Image file not found.');
+    });
+  } catch {
+    return res.status(404).send('Image file not found.');
+  }
+});
+
 app.post('/api/cloudflare/image', async (req, res) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;

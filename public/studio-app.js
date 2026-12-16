@@ -151,13 +151,64 @@
   $("durationRange").addEventListener("input",e=>{const n=Number(e.target.value);$("durationLabel").textContent=n<60?n+"s":n%60?Math.floor(n/60)+"m "+n%60+"s":n/60+"m";});
   $("languageButton").addEventListener("click",()=>notify("Prompt language: Hindi or English. Type naturally in either language."));
   $("historyButton").addEventListener("click",()=>notify("Your completed creations will appear in this chat history when generation storage is connected."));
-  $("micButton").addEventListener("click",()=>{
+  let activeVoiceRecognition=null;
+  const micButton=$("micButton");
+  function setVoiceListening(active){
+    if(!micButton)return;
+    micButton.classList.toggle("is-listening",!!active);
+    micButton.setAttribute("aria-pressed",active?"true":"false");
+    micButton.setAttribute("aria-label",active?"Stop voice input":"Start voice input");
+  }
+  micButton.addEventListener("click",()=>{
+    if(activeVoiceRecognition){
+      try{activeVoiceRecognition.stop();}catch(_){}
+      notify("Voice input रोका जा रहा है…");
+      return;
+    }
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){notify("Voice typing is not supported in this browser. Use your keyboard microphone.");return;}
-    const rec=new SR();rec.lang="hi-IN";rec.interimResults=false;
-    rec.onresult=e=>{prompt.value+=(prompt.value?" ":"")+e.results[0][0].transcript;prompt.focus();};
-    rec.onerror=()=>notify("Could not capture voice. Please try again.");
-    rec.start();notify("Listening… बोलना शुरू करें।");
+    if(!SR){notify("इस ब्राउज़र में Voice typing उपलब्ध नहीं है। Chrome में खोलें या कीबोर्ड का माइक इस्तेमाल करें।");return;}
+    let rec;
+    try{rec=new SR();}catch(_){notify("Voice input शुरू नहीं हो पाया। पेज को Chrome में खोलकर दोबारा कोशिश करें।");return;}
+    activeVoiceRecognition=rec;
+    let receivedText=false;
+    rec.lang="hi-IN";
+    rec.continuous=false;
+    rec.interimResults=true;
+    rec.maxAlternatives=1;
+    rec.onstart=()=>{setVoiceListening(true);notify("🎙 सुन रहा हूँ… अब साफ़ बोलें। रोकने के लिए फिर दबाएँ।");};
+    rec.onresult=e=>{
+      let finalText="", interimText="";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const part=e.results[i][0]&&e.results[i][0].transcript||"";
+        if(e.results[i].isFinal)finalText+=part;
+        else interimText+=part;
+      }
+      if(finalText.trim()){
+        prompt.value+=(prompt.value.trim()?" ":"")+finalText.trim();
+        prompt.dispatchEvent(new Event("input",{bubbles:true}));
+        prompt.focus();
+        receivedText=true;
+        notify("आवाज़ टेक्स्ट में बदल गई।");
+      }else if(interimText.trim())notify("सुन रहा हूँ: "+interimText.trim());
+    };
+    rec.onerror=e=>{
+      const messages={
+        "not-allowed":"माइक की अनुमति नहीं मिली। ब्राउज़र Settings में Microphone अनुमति दें।",
+        "service-not-allowed":"इस ब्राउज़र में Speech Recognition सेवा उपलब्ध नहीं है। Chrome में खोलें।",
+        "audio-capture":"माइक नहीं मिला। फोन की Microphone permission जाँचें।",
+        "no-speech":"आवाज़ नहीं मिली। माइक दबाकर फिर बोलें।",
+        "network":"Voice Recognition के लिए नेटवर्क उपलब्ध नहीं है। इंटरनेट जाँचें।",
+        "aborted":"Voice input रोक दिया गया।"
+      };
+      notify(messages[e.error]||"आवाज़ पहचानने में समस्या हुई। दोबारा कोशिश करें।");
+    };
+    rec.onend=()=>{
+      if(activeVoiceRecognition===rec)activeVoiceRecognition=null;
+      setVoiceListening(false);
+      if(!receivedText&&status.textContent.includes("सुन रहा हूँ"))notify("कोई आवाज़ दर्ज नहीं हुई। माइक दबाकर फिर कोशिश करें।");
+    };
+    try{rec.start();notify("माइक शुरू हो रहा है…");}
+    catch(_){activeVoiceRecognition=null;setVoiceListening(false);notify("माइक शुरू नहीं हुआ। कुछ सेकंड बाद दोबारा कोशिश करें।");}
   });
   // Automatically infer video settings from the user's prompt; never require manual selection.
   function autoSelectVideoSettings(source){

@@ -393,10 +393,7 @@ select{background:#211329;color:#fff1fa;border-color:rgba(255,174,225,.22)}
 }
 .visual-suggestion-card img{background:#211329}
 .visual-suggestion-card:active{border-color:rgba(255,142,211,.75)}
-/* Faceted diamond highlights: static reflections, no layout or hit-area changes. */
-.flow-top,.composer-card,.settings-sheet,.model-picker-panel,.chat-result,.app-menu,.panel,.status-card,.side-card,.auth-panel,.jobs-panel,.admin-panel,.metric-card{
- background-image:linear-gradient(135deg,rgba(255,255,255,.075) 0%,transparent 23%,transparent 72%,rgba(255,190,230,.035) 100%),var(--unused,none);
-}
+/* Diamond-like glass reflections are provided by layered surfaces and inset highlights above. */
 @media(prefers-reduced-motion:reduce){
  .flow-app,.flow-top,.composer-card,.chat-message,.chat-result,.mode-chip{transition:none!important}
 }

@@ -1,113 +1,92 @@
-/* INDIA AI full-screen creator controls. Real generation is gated until model APIs are connected. */
+/* Unified chat composer, settings, attachment, voice input and in-chat media preview. */
 (() => {
   const $ = id => document.getElementById(id);
   const app = $("flowApp");
   if (!app) return;
-  let mode = "video";
-  let ratio = "9:16";
-  let quality = "720p";
-  let count = 1;
-  let referenceUrl = "";
-  const prompt = $("flowPrompt");
-  const status = $("composerStatus");
-  const sheet = $("settingsSheet");
-  const agent = $("agentSuggestions");
-  const stageEmpty = $("stageEmpty");
-  const stagePreview = $("stagePreview");
-  const image = $("stageImage");
-  const modelLabel = $("modelLabel");
-
-  function notify(message) {
-    const toast = $("flowToast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(notify.timer);
-    notify.timer = setTimeout(() => toast.classList.remove("show"), 2800);
+  let mode="video", workspace="agents", ratio="9:16", quality="720p", count=1, referenceFile=null, referenceUrl="";
+  const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), suggestions=$("agentSuggestions"), status=$("composerStatus");
+  const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
+  const notify=message=>{status.textContent=message;};
+  const addMessage=(text,kind="user")=>{
+    $("chatWelcome").hidden=true;
+    const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");el.textContent=text;messages.appendChild(el);scrollBottom();return el;
+  };
+  const addMedia=(url,type="video")=>{
+    $("chatWelcome").hidden=true;
+    const card=document.createElement("article");card.className="chat-result";
+    const media=document.createElement(type==="video"?"video":"img");
+    media.src=url;
+    if(type==="video"){media.controls=true;media.playsInline=true;media.preload="metadata";}
+    else media.alt="Generated image";
+    card.appendChild(media);
+    const footer=document.createElement("div");footer.className="result-footer";
+    const label=document.createElement("span");label.textContent=type==="video"?"Generated video":"Generated image";
+    const link=document.createElement("a");link.href=url;link.download=type==="video"?"india-ai-video.mp4":"india-ai-image.png";link.textContent="↓ Download";
+    footer.append(label,link);card.appendChild(footer);messages.appendChild(card);scrollBottom();
+  };
+  function setMode(next){
+    mode=next;
+    app.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+    if(mode==="agent"){suggestions.classList.add("show");prompt.placeholder="Ask the AI agent to plan or create…";}
+    else{suggestions.classList.remove("show");prompt.placeholder=mode==="image"?"Describe the image you want to create…":referenceFile?"Describe how this image should move…":"What do you want to make?";}
+    $("durationRange").disabled=mode==="image";
+    notify("");
   }
-  function updateMode(next) {
-    mode = next;
-    app.querySelectorAll(".mode-switch [data-mode]").forEach(button => {
-      button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-    });
-    agent.hidden = mode !== "agent";
-    if (mode === "agent") {
-      stageEmpty.hidden = true;
-      stagePreview.hidden = true;
-      prompt.placeholder = "What would you like the agent to create?";
-      $("imageSettingGroup").hidden = true;
-      $("modelSettingGroup").hidden = false;
-      modelLabel.textContent = "Agent";
-      $("creditEstimate").textContent = "Agent model required";
-    } else {
-      stageEmpty.hidden = !!referenceUrl;
-      stagePreview.hidden = !referenceUrl;
-      prompt.placeholder = mode === "image" ? "Describe the image you want to create…" : "What do you want to make?";
-      $("imageSettingGroup").hidden = mode !== "image";
-      $("modelSettingGroup").hidden = mode === "image";
-      modelLabel.textContent = mode === "image" ? "Image model" : "Video model";
-      $("creditEstimate").textContent = "Model connection required";
-    }
-    status.textContent = "";
+  function setWorkspace(next){
+    workspace=next;
+    app.querySelectorAll("[data-workspace]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.workspace===workspace)));
+    suggestions.classList.toggle("show",workspace==="agents" && mode==="agent");
+    if(workspace==="tools"){setMode("video");suggestions.classList.add("show");}
+    else if(mode==="agent")suggestions.classList.add("show");
   }
-  app.querySelectorAll(".mode-switch [data-mode]").forEach(button => button.addEventListener("click", () => updateMode(button.dataset.mode)));
-  $("settingsButton").addEventListener("click", () => { sheet.hidden = !sheet.hidden; });
-  $("doneSettings").addEventListener("click", () => { sheet.hidden = true; });
-  $("closeSettings").addEventListener("click", () => { sheet.hidden = true; });
-  $("modelButton").addEventListener("click", () => { sheet.hidden = false; $("modelSettingGroup").scrollIntoView({block:"nearest",behavior:"smooth"}); });
-  $("historyButton").addEventListener("click", () => notify("Your creations history will appear here after generation is connected."));
-  $("attachButton").addEventListener("click", () => $("flowUpload").click());
-  $("flowUpload").addEventListener("change", event => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8*1024*1024) {
-      notify("Please choose a JPG, PNG or WebP image under 8 MB.");
-      event.target.value = "";
-      return;
-    }
-    if (referenceUrl) URL.revokeObjectURL(referenceUrl);
-    referenceUrl = URL.createObjectURL(file);
-    image.src = referenceUrl;
-    stagePreview.hidden = false;
-    stageEmpty.hidden = true;
-    if (mode === "video") prompt.placeholder = "Describe how this image should move…";
+  app.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("click",()=>setWorkspace(b.dataset.workspace)));
+  app.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+  $("settingsButton").addEventListener("click",()=>{sheet.hidden=!sheet.hidden;});
+  $("doneSettings").addEventListener("click",()=>sheet.hidden=true);
+  $("attachButton").addEventListener("click",()=>$("flowUpload").click());
+  $("flowUpload").addEventListener("change",e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){notify("Choose JPG, PNG or WebP under 8 MB.");e.target.value="";return;}
+    if(referenceUrl)URL.revokeObjectURL(referenceUrl);
+    referenceFile=file;referenceUrl=URL.createObjectURL(file);
+    $("attachedThumb").src=referenceUrl;$("attachedName").textContent=file.name;$("attachedReference").hidden=false;
+    if(mode==="video")prompt.placeholder="Describe how this image should move…";
     notify("Reference image attached.");
   });
-  app.querySelectorAll("[data-ratio]").forEach(button => button.addEventListener("click", () => {
-    ratio = button.dataset.ratio;
-    app.querySelectorAll("[data-ratio]").forEach(b => b.classList.toggle("selected", b === button));
-  }));
-  app.querySelectorAll("[data-quality]").forEach(button => button.addEventListener("click", () => {
-    quality = button.dataset.quality;
-    app.querySelectorAll("[data-quality]").forEach(b => b.classList.toggle("selected", b === button));
-  }));
-  app.querySelectorAll("[data-count]").forEach(button => button.addEventListener("click", () => {
-    count = Number(button.dataset.count);
-    app.querySelectorAll("[data-count]").forEach(b => b.classList.toggle("selected", b === button));
-  }));
-  $("durationRange").addEventListener("input", event => {
-    const seconds = Number(event.target.value);
-    $("durationLabel").textContent = seconds >= 60 ? (seconds % 60 ? Math.floor(seconds/60)+"m "+seconds%60+"s" : seconds/60+"m") : seconds+"s";
+  $("removeAttachment").addEventListener("click",()=>{
+    if(referenceUrl)URL.revokeObjectURL(referenceUrl);
+    referenceUrl="";referenceFile=null;$("flowUpload").value="";$("attachedReference").hidden=true;
+    prompt.placeholder="What do you want to make?";
   });
-  app.querySelectorAll("[data-agent]").forEach(button => button.addEventListener("click", () => {
-    prompt.value = button.dataset.agent + ": ";
-    prompt.focus();
-    updateMode("agent");
-  }));
-  $("generateButton").addEventListener("click", () => {
-    const text = prompt.value.trim();
-    if (!text) {
-      status.textContent = "पहले अपना आइडिया लिखें।";
-      prompt.focus();
-      return;
-    }
-    const model = mode === "image" ? $("flowImageModel").value : $("flowModel").value;
-    if (!model) {
-      status.textContent = "पहले Settings में एक connected AI model चुनना होगा।";
-      sheet.hidden = false;
-      (mode === "image" ? $("imageSettingGroup") : $("modelSettingGroup")).scrollIntoView({block:"nearest",behavior:"smooth"});
-      return;
-    }
-    status.textContent = "यह मॉडल अभी INDIA AI सर्वर से कनेक्ट नहीं है। कोई नकली generation शुरू नहीं की गई।";
+  app.querySelectorAll("[data-ratio]").forEach(b=>b.addEventListener("click",()=>{ratio=b.dataset.ratio;app.querySelectorAll("[data-ratio]").forEach(x=>x.classList.toggle("selected",x===b));}));
+  app.querySelectorAll("[data-quality]").forEach(b=>b.addEventListener("click",()=>{quality=b.dataset.quality;app.querySelectorAll("[data-quality]").forEach(x=>x.classList.toggle("selected",x===b));}));
+  app.querySelectorAll("[data-count]").forEach(b=>b.addEventListener("click",()=>{count=Number(b.dataset.count);app.querySelectorAll("[data-count]").forEach(x=>x.classList.toggle("selected",x===b));}));
+  $("durationRange").addEventListener("input",e=>{const n=Number(e.target.value);$("durationLabel").textContent=n<60?n+"s":n%60?Math.floor(n/60)+"m "+n%60+"s":n/60+"m";});
+  app.querySelectorAll("[data-agent]").forEach(b=>b.addEventListener("click",()=>{setMode("agent");prompt.value=b.dataset.agent+": ";prompt.focus();}));
+  $("languageButton").addEventListener("click",()=>notify("Prompt language: Hindi or English. Type naturally in either language."));
+  $("historyButton").addEventListener("click",()=>notify("Your completed creations will appear in this chat history when generation storage is connected."));
+  $("micButton").addEventListener("click",()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){notify("Voice typing is not supported in this browser. Use your keyboard microphone.");return;}
+    const rec=new SR();rec.lang="hi-IN";rec.interimResults=false;
+    rec.onresult=e=>{prompt.value+=(prompt.value?" ":"")+e.results[0][0].transcript;prompt.focus();};
+    rec.onerror=()=>notify("Could not capture voice. Please try again.");
+    rec.start();notify("Listening… बोलना शुरू करें।");
   });
-  updateMode("video");
+  async function sendPrompt(){
+    const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
+    addMessage(text,"user");prompt.value="";notify("");
+    const model=$("flowModel").value;
+    if(mode==="agent"){
+      addMessage("Agent request तैयार है। इसके लिए INDIA AI के साथ एक वास्तविक AI chat/agent API कनेक्ट करना बाकी है।","assistant");return;
+    }
+    if(mode==="image"){
+      addMessage("Image generation शुरू करने के लिए secure server model connection चाहिए। अभी यह वेबसाइट GitHub Pages पर है, इसलिए image API उपलब्ध नहीं है।","assistant");return;
+    }
+    addMessage("Video request तैयार है। अभी video generation worker और secure model API कनेक्ट नहीं हैं, इसलिए कोई नकली render या download नहीं दिखाया जाएगा।","assistant");
+    if(!model)notify("Settings में model चुनें। Model selector में दिखे नाम अभी API-connected होने की पुष्टि नहीं करते।");
+  }
+  $("generateButton").addEventListener("click",sendPrompt);
+  prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});
+  setMode("video");setWorkspace("agents");
 })();

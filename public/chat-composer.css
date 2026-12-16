@@ -289,3 +289,6 @@ body.menu-open{overflow:hidden}
 .model-option.selected .model-option-check{display:block}
 .model-panel-foot{padding:10px 2px 1px;border-top:1px solid #ffffff12;color:#777989;font-size:9px;text-align:center}
 @media(max-width:440px){.model-picker{flex:0 1 98px}.model-picker-trigger{height:40px;padding:0 7px;gap:5px}.model-trigger-icon{width:22px;height:22px;flex-basis:22px}.model-trigger-copy b{font-size:9px}.model-picker-panel{bottom:calc(70px + env(safe-area-inset-bottom));padding:12px;border-radius:20px}.model-option{min-height:50px}}
+
+/* New 2D/3D/live-action style and camera selectors */
+.style-select{width:100%;min-height:34px;padding:7px 9px;border:1px solid #444650;border-radius:9px;background:#1b1c20;color:#f2f2f5;font:inherit;font-size:11px;outline:none}.style-select:focus{border-color:#b58cff;box-shadow:0 0 0 2px #a78bfa25}

@@ -443,3 +443,23 @@ body.menu-open{overflow:hidden}
 @keyframes micSilverPulse{0%,100%{box-shadow:0 0 0 2px #cbd2dc22,0 0 8px #dce2ed33}50%{box-shadow:0 0 0 4px #cbd2dc44,0 0 16px #dce2ed77}}
 @media(max-width:440px){.composer-controls button#micButton .mic-speaker-icon{width:19px!important;height:19px!important}}
 @media(prefers-reduced-motion:reduce){.composer-controls button#micButton.is-listening{animation:none}}
+
+
+/* Send button cycles through a new vivid gradient every second */
+.composer-controls .send-button{
+  animation:indiaSendColorCycle 8s steps(1,end) infinite!important;
+  transition:transform .15s ease,filter .2s ease;
+}
+@keyframes indiaSendColorCycle{
+  0%{background:linear-gradient(135deg,#ff4d8d,#ff8a3d)!important;box-shadow:0 5px 17px #ff4d8d66,inset 0 1px #ffffff75}
+  12.5%{background:linear-gradient(135deg,#ffb52e,#ffe45c)!important;box-shadow:0 5px 17px #ffb52e66,inset 0 1px #ffffff75}
+  25%{background:linear-gradient(135deg,#39d98a,#00bfa6)!important;box-shadow:0 5px 17px #00c99566,inset 0 1px #ffffff75}
+  37.5%{background:linear-gradient(135deg,#18c8e8,#2878ff)!important;box-shadow:0 5px 17px #18c8e866,inset 0 1px #ffffff75}
+  50%{background:linear-gradient(135deg,#6575ff,#a855f7)!important;box-shadow:0 5px 17px #8b5cf666,inset 0 1px #ffffff75}
+  62.5%{background:linear-gradient(135deg,#c45cff,#ff55cf)!important;box-shadow:0 5px 17px #d946ef66,inset 0 1px #ffffff75}
+  75%{background:linear-gradient(135deg,#ff5964,#ff914d)!important;box-shadow:0 5px 17px #ff596466,inset 0 1px #ffffff75}
+  87.5%,100%{background:linear-gradient(135deg,#38bdf8,#6366f1)!important;box-shadow:0 5px 17px #38bdf866,inset 0 1px #ffffff75}
+}
+@media(prefers-reduced-motion:reduce){
+  .composer-controls .send-button{animation:none!important}
+}

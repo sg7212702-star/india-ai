@@ -53,9 +53,12 @@
     const baseSet=matched||(storyContext?storyVisualSet:defaultVisualSet);
     const cycle=visualSuggestionCycle++;
     const angleIdeas=["नया वाइड-एंगल कैमरा दृश्य","ड्रोन कैमरा से ऊपर का दृश्य","लो-एंगल सिनेमैटिक दृश्य","रात का नया सिनेमैटिक दृश्य","बारिश और धुंध वाला नया दृश्य","क्लोज-अप डिटेल दृश्य"];
+    const photoPool=[...new Set([...visualSets.flatMap(set=>set.items.map(item=>item[1])),...storyVisualSet.items.map(item=>item[1]),...defaultVisualSet.items.map(item=>item[1])])];
     const items=baseSet.items.map(([label,src,promptText],index)=>{
       const idea=angleIdeas[(cycle+index)%angleIdeas.length];
-      return [idea+" — "+label,src,promptText+"; "+idea];
+      const photoIndex=(cycle*baseSet.items.length+index)%photoPool.length;
+      const freshPhoto=photoPool[photoIndex];
+      return [idea+" — "+label,freshPhoto,promptText+"; "+idea];
     });
     const shift=cycle%items.length;
     const rotated=items.slice(shift).concat(items.slice(0,shift));

@@ -66,6 +66,15 @@ A separate worker runner and process entrypoint now exist in `worker/`. The runn
 - `GET /api/admin/jobs` filters the latest 100 scanned jobs and returns a limited sanitized summary; prompt/story text, worker metadata and private Storage paths are omitted.
 - The admin console is read-only for this phase. It does not disable users, grant roles, retry jobs, modify quota or access video files.
 
+## Agnes Video 2.5 Flash API (backend integration)
+
+- `POST /api/agnes/videos` creates an asynchronous text-to-video task using `agnes-video-2.5-flash` through the server-side `AGNES_API_KEY`.
+- `GET /api/agnes/videos/:videoId` checks task status and returns a result URL only after completion.
+- The API key is never returned to the browser. Set `AGNES_API_KEY` and optionally `AGNES_BASE_URL` in the Render environment settings.
+- Flash is fixed at 720P and supports 4–12 seconds per clip. This endpoint currently supports text-to-video only; reference-image upload, scene stitching, audio, Hindi TTS/lip-sync and MP4 storage are not implemented.
+- A temporary per-IP cap of two accepted video tasks per India day is enforced in server memory. It resets on server restart and is not an account-level quota; add Firebase-backed user quotas before public launch.
+- Agnes availability, free promotions, queue capacity and API limits can change. Confirm current terms in the Agnes console before use.
+
 ## Video generation status
 
 **Real video generation is intentionally disabled.** The Generate control remains unavailable and `/api/health` reports `videoGenerationReady: false`. No slideshow is substituted for a real motion-video result.

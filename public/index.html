@@ -67,6 +67,27 @@
       </div>
     </section>
   </main>
+  <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+  <aside class="app-menu" id="appMenu" aria-label="INDIA AI main menu" aria-hidden="true">
+    <div class="menu-head">
+      <div class="menu-brand"><span class="menu-brand-icon">✦</span><div><strong>INDIA AI</strong><small>CREATE STUDIO</small></div></div>
+      <button class="menu-close" id="closeAppMenu" type="button" aria-label="Close menu">×</button>
+    </div>
+    <button class="menu-item menu-primary" type="button" data-menu-action="new-chat"><span class="menu-icon pink">＋</span><span><strong>New Chat</strong><small>Start a fresh creation</small></span><b>✦</b></button>
+    <div class="menu-section-label">WORKSPACE</div>
+    <button class="menu-item" type="button" data-menu-action="history"><span class="menu-icon violet">◷</span><span><strong>Chat History</strong><small>Your previous conversations</small></span><i>›</i></button>
+    <button class="menu-item" type="button" data-menu-action="creations"><span class="menu-icon blue">▣</span><span><strong>My Creations</strong><small>Generated projects and results</small></span><i>›</i></button>
+    <button class="menu-item" type="button" data-menu-action="media"><span class="menu-icon cyan">▧</span><span><strong>My Images & Videos</strong><small>Your saved media library</small></span><i>›</i></button>
+    <div class="menu-section-label">PREFERENCES</div>
+    <button class="menu-item" type="button" data-menu-action="settings"><span class="menu-icon amber">⚙</span><span><strong>Settings</strong><small>Generation preferences</small></span><i>›</i></button>
+    <button class="menu-item" type="button" data-menu-action="account"><span class="menu-icon green">◉</span><span><strong>My Account</strong><small>Profile and sign-in</small></span><i>›</i></button>
+    <div class="menu-bottom">
+      <button class="menu-item compact" type="button" data-menu-action="help"><span class="menu-icon slate">?</span><span><strong>Help & Support</strong></span><i>›</i></button>
+      <button class="menu-item compact" type="button" data-menu-action="about"><span class="menu-icon slate">ⓘ</span><span><strong>About INDIA AI</strong></span><i>›</i></button>
+      <div class="menu-version"><span class="version-dot"></span> INDIA AI <span>CREATE STUDIO</span><b>PREVIEW</b></div>
+    </div>
+  </aside>
+  <div class="menu-message" id="menuMessage" role="status" aria-live="polite" hidden></div>
   <div class="flow-toast" id="flowToast" role="status" aria-live="polite"></div>
   <div id="legacyWorkspace" hidden>
   <main class="shell">
@@ -228,5 +249,6 @@
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>
   <script type="module" src="./studio-app.js"></script>
+  <script type="module" src="./menu.js"></script>
 </body>
 </html>

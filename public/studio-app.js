@@ -167,11 +167,11 @@
         const state=await requestJson(API_BASE+"/api/agnes/videos/"+encodeURIComponent(created.videoId));
         const current=String(state.status||"processing").toLowerCase();
         const progress=Number.isFinite(Number(state.progress))?Math.max(0,Math.min(100,Number(state.progress))):null;
-        statusMessage.textContent="वीडियो बन रहा है… "+(progress===null?current:progress+"% complete");
+        statusMessage.querySelector(".message-text").textContent="वीडियो बन रहा है… "+(progress===null?current:progress+"% complete");
         if(["completed","complete","success","succeeded","finished"].includes(current)){
           if(!state.videoUrl)throw new Error("Agnes ने task पूरा किया, लेकिन video URL नहीं मिला।");
           addMedia(state.videoUrl,"video");
-          statusMessage.textContent="वीडियो सफलतापूर्वक तैयार हो गया। नीचे Play और Download करें।";
+          statusMessage.querySelector(".message-text").textContent="वीडियो सफलतापूर्वक तैयार हो गया। नीचे Play और Download करें।";
           notify("वीडियो तैयार है।");
           return;
         }
@@ -180,7 +180,7 @@
       throw new Error("वीडियो अभी बन रहा है। 10 मिनट बाद Task ID "+created.videoId+" से status दोबारा जाँचें।");
     }catch(error){
       const message=error.message||"वीडियो जनरेशन नहीं हो सकी।";
-      if(statusMessage)statusMessage.textContent="Generation error: "+message;
+      if(statusMessage)statusMessage.querySelector(".message-text").textContent="Generation error: "+message;
       notify(message);
     }finally{
       generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
@@ -196,18 +196,18 @@
       statusMessage=addMessage("MiniMax को वीडियो अनुरोध भेजा जा रहा है…","assistant");
       const created=await requestJson(API_BASE+"/api/minimax/videos",{method:"POST",body:JSON.stringify({prompt:text})});
       if(!created.predictionId)throw new Error("MiniMax ने prediction ID नहीं लौटाई।");
-      statusMessage.textContent="MiniMax वीडियो बना रहा है…";
+      statusMessage.querySelector(".message-text").textContent="MiniMax वीडियो बना रहा है…";
       notify("MiniMax वीडियो जनरेशन शुरू हुई।");
       const deadline=Date.now()+12*60*1000;
       while(Date.now()<deadline){
         await wait(5000);
         const state=await requestJson(API_BASE+"/api/minimax/videos/"+encodeURIComponent(created.predictionId));
         const current=String(state.status||"processing").toLowerCase();
-        statusMessage.textContent="MiniMax वीडियो बन रहा है… स्थिति: "+current;
+        statusMessage.querySelector(".message-text").textContent="MiniMax वीडियो बन रहा है… स्थिति: "+current;
         if(current==="succeeded"){
           if(!state.videoUrl)throw new Error("MiniMax ने task पूरा किया, लेकिन वीडियो URL नहीं मिला।");
           addMedia(state.videoUrl,"video");
-          statusMessage.textContent="MiniMax वीडियो तैयार है। नीचे Play और Download करें।";
+          statusMessage.querySelector(".message-text").textContent="MiniMax वीडियो तैयार है। नीचे Play और Download करें।";
           notify("MiniMax वीडियो तैयार है।");
           return;
         }
@@ -216,7 +216,7 @@
       throw new Error("वीडियो अभी बन रहा है। कुछ देर बाद फिर status जाँचें।");
     }catch(error){
       const message=error.message||"MiniMax वीडियो जनरेशन नहीं हो सकी।";
-      if(statusMessage)statusMessage.textContent="Generation error: "+message;
+      if(statusMessage)statusMessage.querySelector(".message-text").textContent="Generation error: "+message;
       notify(message);
     }finally{
       generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
@@ -261,13 +261,13 @@
           const result=await requestJson(API_BASE+"/api/text",{method:"POST",body:JSON.stringify({prompt:agentPrompt})});
           const answer=String(result.text||"").trim();
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
-          thinking.textContent=answer;
+          thinking.querySelector(".message-text").textContent=answer;
           agentHistory.push({role:"assistant",content:answer});
           notify("जवाब तैयार है।");
         }
       }catch(error){
         agentHistory.pop();
-        thinking.textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
+        thinking.querySelector(".message-text").textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
         notify(error.message||"Agent काम पूरा नहीं कर पाया।");
       }finally{
         agentBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
@@ -282,7 +282,7 @@
         imageStatus.querySelector(".message-text").textContent=referenceFile?"फोटो सफलतापूर्वक एडिट हो गई।":"फोटो सफलतापूर्वक बन गई।";
         notify("फोटो तैयार है।");
       }catch(error){
-        imageStatus.textContent="Image error: "+(error.message||"फोटो नहीं बन सकी।");
+        imageStatus.querySelector(".message-text").textContent="Image error: "+(error.message||"फोटो नहीं बन सकी।");
         notify(error.message||"फोटो नहीं बन सकी।");
       }finally{
         send.disabled=false;send.removeAttribute("aria-busy");

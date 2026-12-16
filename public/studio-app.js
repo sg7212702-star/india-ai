@@ -4,7 +4,7 @@
   const app = $("flowApp");
   if (!app) return;
   let mode="video", workspace="agents", ratio="9:16", quality="720p", count=1, referenceFile=null, referenceUrl="";
-  const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), suggestions=$("agentSuggestions"), status=$("composerStatus");
+  const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), status=$("composerStatus");
   const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
   const notify=message=>{status.textContent=message;};
   const addMessage=(text,kind="user")=>{
@@ -27,17 +27,15 @@
   function setMode(next){
     mode=next;
     app.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
-    if(mode==="agent"){suggestions.classList.add("show");prompt.placeholder="Ask the AI agent to plan or create…";}
-    else{suggestions.classList.remove("show");prompt.placeholder=mode==="image"?"Describe the image you want to create…":referenceFile?"Describe how this image should move…":"What do you want to make?";}
+    if(mode==="agent"){prompt.placeholder="अपना सवाल या काम यहाँ लिखें…";}
+    else{prompt.placeholder=mode==="image"?"Describe the image you want to create…":referenceFile?"Describe how this image should move…":"What do you want to make?";}
     $("durationRange").disabled=mode==="image";
     notify("");
   }
   function setWorkspace(next){
     workspace=next;
     app.querySelectorAll("[data-workspace]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.workspace===workspace)));
-    suggestions.classList.toggle("show",workspace==="agents" && mode==="agent");
-    if(workspace==="tools"){setMode("video");suggestions.classList.add("show");}
-    else if(mode==="agent")suggestions.classList.add("show");
+    if(workspace==="tools"){setMode("video");}
   }
   app.querySelectorAll("[data-workspace]").forEach(b=>b.addEventListener("click",()=>setWorkspace(b.dataset.workspace)));
   app.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
@@ -62,7 +60,6 @@
   app.querySelectorAll("[data-quality]").forEach(b=>b.addEventListener("click",()=>{quality=b.dataset.quality;app.querySelectorAll("[data-quality]").forEach(x=>x.classList.toggle("selected",x===b));}));
   app.querySelectorAll("[data-count]").forEach(b=>b.addEventListener("click",()=>{count=Number(b.dataset.count);app.querySelectorAll("[data-count]").forEach(x=>x.classList.toggle("selected",x===b));}));
   $("durationRange").addEventListener("input",e=>{const n=Number(e.target.value);$("durationLabel").textContent=n<60?n+"s":n%60?Math.floor(n/60)+"m "+n%60+"s":n/60+"m";});
-  app.querySelectorAll("[data-agent]").forEach(b=>b.addEventListener("click",()=>{setMode("agent");prompt.value=b.dataset.agent+": ";prompt.focus();}));
   $("languageButton").addEventListener("click",()=>notify("Prompt language: Hindi or English. Type naturally in either language."));
   $("historyButton").addEventListener("click",()=>notify("Your completed creations will appear in this chat history when generation storage is connected."));
   $("micButton").addEventListener("click",()=>{
@@ -119,6 +116,8 @@
   }
   const API_BASE = "https://india-ai-afcy.onrender.com";
   let generationBusy = false;
+  let agentBusy = false;
+  const agentHistory = [];
   const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   async function requestJson(url, options={}){
     const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
@@ -213,7 +212,29 @@
     const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
     if(mode==="video")addMessage("आपके प्रॉम्प्ट के अनुसार वीडियो सेटिंग अपने-आप चुनी गई हैं।","assistant");
     if(mode==="agent"){
-      addMessage("Agent request तैयार है। इसके लिए INDIA AI के साथ एक वास्तविक AI chat/agent API कनेक्ट करना बाकी है।","assistant");return;
+      if(agentBusy)return;
+      agentBusy=true;
+      const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
+      const thinking=addMessage("Gemini 2.5 Flash जवाब तैयार कर रहा है…","assistant");
+      agentHistory.push({role:"user",content:text});
+      const recent=agentHistory.slice(-12);
+      const conversation=recent.map(item=>(item.role==="user"?"यूज़र":"INDIA AI Agent")+": "+item.content).join("\n\n");
+      const agentPrompt="तुम INDIA AI के मददगार AI Agent हो। यूज़र से स्वाभाविक हिंदी या अंग्रेज़ी में बातचीत करो और उसी भाषा में जवाब दो। वीडियो प्रॉम्प्ट, कहानी, सीन, डायलॉग, कैमरा निर्देश, क्रिएटिव लेखन और सामान्य सवालों में मदद करो। यूज़र के निर्देशों का पालन करो, अनावश्यक सेटिंग या विकल्प मत थोपो। यदि यूज़र वीडियो प्रॉम्प्ट माँगे तो एक स्पष्ट, पूरा और सीधे इस्तेमाल करने योग्य प्रॉम्प्ट दो। अभी केवल टेक्स्ट उत्तर दे सकते हो; खुद वीडियो या इमेज जनरेट करने का दावा मत करो। बातचीत का संदर्भ बनाए रखो.\n\nबातचीत:\n"+conversation+"\n\nINDIA AI Agent का अगला जवाब:";
+      try{
+        const result=await requestJson(API_BASE+"/api/text",{method:"POST",body:JSON.stringify({prompt:agentPrompt})});
+        const answer=String(result.text||"").trim();
+        if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
+        thinking.textContent=answer;
+        agentHistory.push({role:"assistant",content:answer});
+        notify("जवाब तैयार है।");
+      }catch(error){
+        agentHistory.pop();
+        thinking.textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
+        notify(error.message||"Agent जवाब नहीं दे पाया।");
+      }finally{
+        agentBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
+      }
+      return;
     }
     if(mode==="image"){
       addMessage("Image generation के लिए अभी वास्तविक image API connection बाकी है।","assistant");return;

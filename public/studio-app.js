@@ -34,13 +34,20 @@
       ["सूर्यास्त का रास्ता","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=520&auto=format&fit=crop&q=82","सूर्यास्त का दृश्य"],
       ["घर का आंगन","https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=520&auto=format&fit=crop&q=82","घर और परिवार का दृश्य"]]}
   ];
+  const storyVisualSet={title:"आपकी कहानी के अगले सीन के फोटो",items:[
+    ["कहानी की लोकेशन","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=520&auto=format&fit=crop&q=82","कहानी की मुख्य लोकेशन का सिनेमैटिक दृश्य"],
+    ["मुख्य किरदार","https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=520&auto=format&fit=crop&q=82","कहानी के मुख्य किरदार का 3D कैरेक्टर कॉन्सेप्ट"],
+    ["अगला एक्शन सीन","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=520&auto=format&fit=crop&q=82","कहानी का अगला रोमांचक एक्शन सीन"],
+    ["भावनात्मक पल","https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=520&auto=format&fit=crop&q=82","कहानी का भावनात्मक सिनेमैटिक पल"]]};
   const defaultVisualSet={title:"आप क्या बनाना चाहते हैं?",items:[
     ["कहानी का मुख्य दृश्य","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=520&auto=format&fit=crop&q=82","कहानी का सिनेमैटिक मुख्य दृश्य"],
     ["काल्पनिक दुनिया","https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=520&auto=format&fit=crop&q=82","एक शानदार काल्पनिक दुनिया"],
     ["एक्शन सीन","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=520&auto=format&fit=crop&q=82","कहानी का एक्शन दृश्य"],
     ["नया कैरेक्टर","https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=520&auto=format&fit=crop&q=82","कहानी के लिए नया कैरेक्टर"]]};
   function updateVisualSuggestions(latestText){
-    const set=visualSets.find(item=>item.test.test(latestText))||visualSets.find(item=>item.test.test(agentHistory.slice(-6).map(x=>x.content).join(" ")))||defaultVisualSet;
+    const historyText=agentHistory.slice(-6).map(x=>x.content).join(" ");
+    const storyContext=/कहानी|स्टोरी|स्क्रिप्ट|सीन|दृश्य|पात्र|किरदार|story|script|scene|character/i.test(latestText+" "+historyText);
+    const set=visualSets.find(item=>item.test.test(latestText))||visualSets.find(item=>item.test.test(historyText))||(storyContext?storyVisualSet:defaultVisualSet);
     visualTitle.textContent=set.title;visualTrack.replaceChildren();
     set.items.forEach(([label,src,promptText])=>{
       const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";

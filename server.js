@@ -330,7 +330,7 @@ app.post('/api/image', async (req, res) => {
       ? [{ inlineData: { mimeType: inputMime, data: imageData } }, { text: 'Edit the uploaded image according to these instructions. Preserve all parts not mentioned by the user. Return the edited image. Instructions: ' + prompt }]
       : prompt;
     const response = await ai.models.generateContent({
-      model: 'gemini-3.1-flash-image-preview',
+      model: 'gemini-3.1-flash-image',
       contents,
       config: { responseModalities: ['TEXT', 'IMAGE'] }
     });

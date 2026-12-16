@@ -37,25 +37,45 @@
           <input type="file" id="flowUpload" accept="image/png,image/jpeg,image/webp" hidden>
           <button class="round-icon plus-button" id="attachButton" type="button" aria-label="Attach image">＋</button>
           <button class="inline-select" id="languageButton" type="button" aria-label="Prompt language">HI <span>⌄</span></button>
-          <select class="inline-select model-select" id="flowModel" aria-label="AI model">
-            <option value="">Model…</option>
-            <optgroup label="FREE API / LIMITED">
-              <option value="agnes-video-2.5-flash">Agnes Video 2.5 Flash · Free limited</option>
-              <option value="cogvideox-flash">CogVideoX-Flash · Free API</option>
-            </optgroup>
-            <optgroup label="FREE TRIAL / TEST RUNS">
-              <option value="seedance-1-0-pro-250528">Seedance 1.0 Pro · Trial credits</option>
-              <option value="seedance-1-0-pro-fast-251015">Seedance 1.0 Pro Fast · Trial credits</option>
-              <option value="minimax-video-01">MiniMax Video-01 · Free test runs</option>
-            </optgroup>
-            <optgroup label="OPEN-WEIGHT · GPU HOSTING REQUIRED">
-              <option value="wan-2.2">Wan 2.2 · Self-host</option>
-              <option value="hunyuanvideo-1.5">HunyuanVideo 1.5 · Self-host</option>
-              <option value="ltx-2">LTX-2 · Self-host</option>
-              <option value="mochi-1">Mochi 1 · Self-host</option>
-              <option value="cogvideox">CogVideoX · Self-host</option>
-            </optgroup>
-          </select>
+          <div class="model-picker" id="modelPicker">
+            <select class="model-native-select" id="flowModel" aria-label="AI model">
+              <option value="">Auto · Choose model</option>
+              <option value="agnes-video-2.5-flash">Agnes Video 2.5 Flash</option>
+              <option value="cogvideox-flash">CogVideoX-Flash</option>
+              <option value="seedance-1-0-pro-250528">Seedance 1.0 Pro</option>
+              <option value="seedance-1-0-pro-fast-251015">Seedance 1.0 Pro Fast</option>
+              <option value="minimax-video-01">MiniMax Video-01</option>
+              <option value="wan-2.2">Wan 2.2</option>
+              <option value="hunyuanvideo-1.5">HunyuanVideo 1.5</option>
+              <option value="ltx-2">LTX-2</option>
+              <option value="mochi-1">Mochi 1</option>
+              <option value="cogvideox">CogVideoX</option>
+            </select>
+            <button type="button" class="model-picker-trigger" id="modelPickerTrigger" aria-expanded="false" aria-controls="modelPickerPanel">
+              <span class="model-trigger-icon">✦</span><span class="model-trigger-copy"><small>MODEL</small><b id="modelPickerLabel">Auto select</b></span><span class="model-trigger-chevron">⌄</span>
+            </button>
+            <div class="model-picker-panel" id="modelPickerPanel" hidden>
+              <div class="model-panel-head"><div><small>INDIA AI STUDIO</small><h3>Choose a model</h3></div><button type="button" id="modelPickerClose" aria-label="Close model picker">×</button></div>
+              <div class="model-panel-note">Choose a model based on its access type. Availability depends on provider limits.</div>
+              <section class="model-group"><div class="model-group-title"><span class="model-status-dot free"></span>FREE API · LIMITED</div>
+                <button type="button" class="model-option" data-model="agnes-video-2.5-flash"><span class="model-option-icon">A</span><span class="model-option-text"><b>Agnes Video 2.5 Flash</b><small>Limited free API access</small></span><span class="model-option-tag free-tag">FREE</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cogvideox-flash"><span class="model-option-icon">C</span><span class="model-option-text"><b>CogVideoX-Flash</b><small>Free API tier · rate limits apply</small></span><span class="model-option-tag free-tag">FREE</span><span class="model-option-check">✓</span></button>
+              </section>
+              <section class="model-group"><div class="model-group-title"><span class="model-status-dot trial"></span>FREE TRIAL · TEST RUNS</div>
+                <button type="button" class="model-option" data-model="seedance-1-0-pro-250528"><span class="model-option-icon">S</span><span class="model-option-text"><b>Seedance 1.0 Pro</b><small>New-user trial credits</small></span><span class="model-option-tag trial-tag">TRIAL</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="seedance-1-0-pro-fast-251015"><span class="model-option-icon">S</span><span class="model-option-text"><b>Seedance 1.0 Pro Fast</b><small>New-user trial credits</small></span><span class="model-option-tag trial-tag">TRIAL</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="minimax-video-01"><span class="model-option-icon">M</span><span class="model-option-text"><b>MiniMax Video-01</b><small>Limited free test runs</small></span><span class="model-option-tag trial-tag">TEST</span><span class="model-option-check">✓</span></button>
+              </section>
+              <section class="model-group"><div class="model-group-title"><span class="model-status-dot host"></span>OPEN-WEIGHT · GPU REQUIRED</div>
+                <button type="button" class="model-option" data-model="wan-2.2"><span class="model-option-icon">W</span><span class="model-option-text"><b>Wan 2.2</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="hunyuanvideo-1.5"><span class="model-option-icon">H</span><span class="model-option-text"><b>HunyuanVideo 1.5</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="ltx-2"><span class="model-option-icon">L</span><span class="model-option-text"><b>LTX-2</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="mochi-1"><span class="model-option-icon">M</span><span class="model-option-text"><b>Mochi 1</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cogvideox"><span class="model-option-icon">C</span><span class="model-option-text"><b>CogVideoX</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+              </section>
+              <div class="model-panel-foot">Model selection only · API connection is a separate setup step</div>
+            </div>
+          </div>
           <button class="inline-select settings-inline" id="settingsButton" type="button" aria-label="Generation settings"><span>⚙</span> Settings</button>
           <button class="round-icon mic-button" id="micButton" type="button" aria-label="Voice input">🎙</button>
           <button class="round-icon send-button" id="generateButton" type="button" aria-label="Send prompt">↑</button>
@@ -263,5 +283,6 @@
   <script type="module" src="./auth.js"></script>
   <script type="module" src="./studio-app.js"></script>
   <script defer src="./menu.js"></script>
+  <script defer src="./model-picker.js"></script>
 </body>
 </html>

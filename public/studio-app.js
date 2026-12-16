@@ -144,22 +144,15 @@
   }
   function enhanceProcessingCard(statusMessage, provider){
     statusMessage.classList.add("generation-card");
-    const visual=document.createElement("div");
-    visual.className="magic-loader";
-    visual.setAttribute("aria-hidden","true");
-    visual.innerHTML='<div class="magic-orbit orbit-one"></div><div class="magic-orbit orbit-two"></div><div class="magic-core">✦</div><span class="magic-spark spark-one">✧</span><span class="magic-spark spark-two">✦</span><span class="magic-spark spark-three">✧</span>';
-    const heading=document.createElement("div");
-    heading.className="generation-heading";
-    heading.textContent="✨ आपका सिनेमैटिक वीडियो तैयार हो रहा है";
-    const sub=document.createElement("div");
-    sub.className="generation-subtitle";
-    sub.textContent="AI आपकी कहानी को जादुई दृश्यों में बदल रहा है";
     const body=statusMessage.querySelector(".message-text");
-    statusMessage.insertBefore(visual,body);
-    statusMessage.insertBefore(heading,body);
-    statusMessage.insertBefore(sub,body);
-    body.classList.add("generation-detail");
-    body.textContent=provider+" से कनेक्शन हो गया है। दृश्य, रोशनी और रंग तैयार किए जा रहे हैं…";
+    const row=document.createElement("div");
+    row.className="generation-status-row";
+    const icon=document.createElement("span");
+    icon.className="generation-magic-icon";
+    icon.setAttribute("aria-hidden","true");
+    icon.textContent="✦";
+    row.append(body,icon);
+    statusMessage.insertBefore(row,body);
   }
   async function runAgnesVideo(text){
     if(generationBusy)return;

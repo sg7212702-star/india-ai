@@ -3,14 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#120b1c">
+  <meta name="theme-color" content="#050505">
   <meta name="description" content="INDIA AI — premium AI movie creation studio for story-led cinematic video projects.">
   <title>INDIA AI — Movie Creation Studio</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./india-ai-premium.css">
-  <link rel="stylesheet" href="./studio-app.css">
+  <link rel="stylesheet" href="./studio-app.css">\n  <link rel="stylesheet" href="./flow-app.css">
 </head>
 <body>
+  <main class="flow-app" id="flowApp">
+    <header class="flow-top">
+      <button class="round-icon" id="closeSettings" type="button" aria-label="Close settings" hidden>×</button>
+      <div class="flow-brand"><span class="flow-brand-icon">✦</span><span>INDIA AI</span></div>
+      <button class="round-icon" id="historyButton" type="button" aria-label="My creations">▤</button>
+    </header>
+
+    <section class="flow-stage" id="flowStage" aria-label="Creation preview">
+      <div class="stage-empty" id="stageEmpty">
+        <div class="stage-spark">✦</div>
+        <p>Your creations will appear here</p>
+        <span>Describe your idea below to get started</span>
+      </div>
+      <div class="stage-preview" id="stagePreview" hidden>
+        <img id="stageImage" alt="Selected image preview">
+      </div>
+      <div class="agent-suggestions" id="agentSuggestions" hidden>
+        <button type="button" data-agent="Create a few versions of an image"><span class="suggestion-icon">▧</span><span>Create a few versions of an image</span><b>›</b></button>
+        <button type="button" data-agent="Build a visual moodboard"><span class="suggestion-icon">▦</span><span>Build a visual moodboard</span><b>›</b></button>
+        <button type="button" data-agent="Develop a storyboard"><span class="suggestion-icon">▤</span><span>Develop a storyboard</span><b>›</b></button>
+      </div>
+    </section>
+
+    <section class="flow-composer" aria-label="Prompt composer">
+      <div class="mode-switch" role="group" aria-label="Creation mode">
+        <button type="button" data-mode="image" aria-pressed="false" aria-label="Image mode">▧</button>
+        <button type="button" data-mode="video" aria-pressed="true"><span>▣</span> Video</button>
+        <button type="button" data-mode="agent" aria-pressed="false"><span>✦</span> Agent</button>
+      </div>
+      <textarea id="flowPrompt" maxlength="5000" placeholder="What do you want to make?" aria-label="Describe what you want to create"></textarea>
+      <div class="composer-actions">
+        <input type="file" id="flowUpload" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="round-icon plus-button" id="attachButton" type="button" aria-label="Add reference image">＋</button>
+        <div class="composer-spacer"></div>
+        <button class="model-chip" id="modelButton" type="button"><span id="modelLabel">Choose model</span><small>⌄</small></button>
+        <button class="round-icon settings-button" id="settingsButton" type="button" aria-label="Generation settings">⚙</button>
+        <button class="round-icon send-button" id="generateButton" type="button" aria-label="Generate">➜</button>
+      </div>
+      <p class="composer-status" id="composerStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="settings-sheet" id="settingsSheet" aria-label="Generation settings" hidden>
+      <div class="sheet-handle"></div>
+      <div class="credit-line">Generation settings <span id="creditEstimate">Model connection required</span></div>
+      <div class="setting-group">
+        <div class="setting-label">Aspect ratio</div>
+        <div class="choice-grid two">
+          <button type="button" data-ratio="16:9">▭ &nbsp;16:9</button>
+          <button type="button" data-ratio="9:16" class="selected">▯ &nbsp;9:16</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Resolution</div>
+        <div class="choice-grid two">
+          <button type="button" data-quality="360p">360p</button>
+          <button type="button" data-quality="720p" class="selected">720p</button>
+        </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-label">Number of results</div>
+        <div class="choice-grid four">
+          <button type="button" data-count="1" class="selected">x1</button>
+          <button type="button" data-count="2">x2</button>
+          <button type="button" data-count="3">x3</button>
+          <button type="button" data-count="4">x4</button>
+        </div>
+      </div>
+      <div class="setting-group duration-setting">
+        <div class="setting-label">Video duration <strong id="durationLabel">8s</strong></div>
+        <input id="durationRange" type="range" min="4" max="120" step="4" value="8">
+        <div class="range-labels"><span>4 sec</span><span>2 min max</span></div>
+      </div>
+      <div class="setting-group" id="modelSettingGroup">
+        <div class="setting-label">AI model</div>
+        <select id="flowModel">
+          <option value="">Select a connected model</option>
+          <option value="veo">Google Veo · connect API</option>
+          <option value="other">Other video model · connect API</option>
+        </select>
+      </div>
+      <div class="setting-group" id="imageSettingGroup" hidden>
+        <div class="setting-label">Image model</div>
+        <select id="flowImageModel"><option value="">Select a connected image model</option><option value="gemini">Gemini image · connect API</option></select>
+      </div>
+      <div class="sheet-bottom"><span>Settings apply to your next generation</span><button type="button" id="doneSettings">Done</button></div>
+    </section>
+  </main>
+
+  <div class="flow-toast" id="flowToast" role="status" aria-live="polite"></div>
+  <div id="legacyWorkspace" hidden>
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark">✦</div><div>INDIA AI<small>Movie Creation Studio</small></div></div>
@@ -163,6 +253,8 @@
     </div>
     <footer class="footer">AI Animation Studio · Project setup preview · Account sync, admin tools and real rendering are not connected yet.</footer>
   </main>
+
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>

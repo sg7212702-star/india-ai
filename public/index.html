@@ -13,8 +13,8 @@
 <body>
   <main class="flow-app" id="flowApp">
     <header class="flow-top">
-      <div class="flow-brand"><span class="flow-brand-icon">✦</span><span>INDIA AI</span></div>
-      <button class="round-icon" id="historyButton" type="button" aria-label="My creations">▤</button>
+      <div class="flow-brand"><span class="flow-brand-icon">✦</span><span>INDIA AI</span><small>CREATE STUDIO</small></div>
+      <button class="round-icon" id="historyButton" type="button" aria-label="My creations"><span class="history-glyph">▤</span></button>
     </header>
     <section class="chat-thread" id="chatThread" aria-label="Creation chat">
       <div class="chat-welcome" id="chatWelcome">
@@ -39,15 +39,15 @@
         <div class="composer-controls">
           <input type="file" id="flowUpload" accept="image/png,image/jpeg,image/webp" hidden>
           <button class="round-icon plus-button" id="attachButton" type="button" aria-label="Attach image">＋</button>
-          <button class="inline-select" id="languageButton" type="button" aria-label="Prompt language">Ch…⌄</button>
+          <button class="inline-select" id="languageButton" type="button" aria-label="Prompt language">HI <span>⌄</span></button>
           <select class="inline-select model-select" id="flowModel" aria-label="AI model">
             <option value="">Model…</option>
             <option value="veo">Google Veo · API needed</option>
             <option value="gemini">Gemini · API needed</option>
             <option value="other">Other model · API needed</option>
           </select>
-          <button class="inline-select settings-inline" id="settingsButton" type="button" aria-label="Generation settings">⌄ Settings</button>
-          <button class="round-icon mic-button" id="micButton" type="button" aria-label="Voice input">♩</button>
+          <button class="inline-select settings-inline" id="settingsButton" type="button" aria-label="Generation settings"><span>⚙</span> Settings</button>
+          <button class="round-icon mic-button" id="micButton" type="button" aria-label="Voice input">🎙</button>
           <button class="round-icon send-button" id="generateButton" type="button" aria-label="Send prompt">↑</button>
         </div>
         <div class="attached-reference" id="attachedReference" hidden><img id="attachedThumb" alt="Attached reference"><span id="attachedName"></span><button id="removeAttachment" type="button" aria-label="Remove attachment">×</button></div>

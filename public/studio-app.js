@@ -4,6 +4,7 @@
   const app = $("flowApp");
   if (!app) return;
   let mode="video", workspace="agents", ratio="9:16", quality="720p", count=1, referenceFile=null, referenceUrl="";
+  let animateSourceImageUrl="";
   const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), status=$("composerStatus");
   const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
   const visualSuggestions=$("visualSuggestions"), visualTrack=$("visualSuggestionsTrack"), visualTitle=$("visualSuggestionsTitle");
@@ -111,7 +112,7 @@
     const footer=document.createElement("div");footer.className="result-footer";
     const label=document.createElement("span");label.textContent=type==="video"?"Generated video":"Generated image";
     const link=document.createElement("a");link.href=url;link.download=type==="video"?"india-ai-video.mp4":"india-ai-image.png";link.textContent="↓ Download";
-    const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));footer.append(label,link,copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
+    const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
   };
   function setMode(next){
     mode=next;
@@ -359,6 +360,43 @@
       generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
     }
   }
+  async function runImageToVideo(animationPrompt,sourceImageUrl){
+    if(generationBusy)return;
+    generationBusy=true;
+    const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
+    let statusMessage=null;
+    try{
+      statusMessage=addMessage("आपकी फोटो को वीडियो में animate किया जा रहा है…","assistant");
+      enhanceProcessingCard(statusMessage,"MiniMax Image-to-Video");
+      const motionPrompt="Animate the supplied first-frame image. Preserve the exact identity, face, body proportions, clothing, colors, objects, and scene composition from the source image. Do not replace or redesign the subject. Only add the motion explicitly requested by the user. Natural realistic movement, stable identity and visual continuity. User's motion instructions: "+animationPrompt;
+      const created=await requestJson(API_BASE+"/api/minimax/videos",{method:"POST",body:JSON.stringify({prompt:motionPrompt,firstFrameImage:sourceImageUrl})});
+      if(!created.predictionId)throw new Error("MiniMax ने video task ID नहीं लौटाई।");
+      statusMessage.querySelector(".message-text").textContent="MiniMax आपकी फोटो को animate कर रहा है…";
+      notify("Photo animation शुरू हो गई।");
+      const deadline=Date.now()+12*60*1000;
+      while(Date.now()<deadline){
+        await wait(5000);
+        const state=await requestJson(API_BASE+"/api/minimax/videos/"+encodeURIComponent(created.predictionId));
+        const current=String(state.status||"processing").toLowerCase();
+        statusMessage.querySelector(".message-text").textContent="फोटो animate हो रही है… स्थिति: "+current;
+        if(current==="succeeded"){
+          if(!state.videoUrl)throw new Error("MiniMax ने task पूरा किया, लेकिन video URL नहीं मिला।");
+          addMedia(state.videoUrl,"video");
+          statusMessage.querySelector(".message-text").textContent="आपकी फोटो का वीडियो तैयार है। नीचे Play और Download करें।";
+          notify("Photo animation तैयार है।");
+          return;
+        }
+        if(["failed","canceled"].includes(current))throw new Error(state.error||"Photo animation असफल हुई।");
+      }
+      throw new Error("वीडियो अभी बन रहा है। कुछ देर बाद फिर status जाँचें।");
+    }catch(error){
+      const message=error.message||"Photo animation नहीं बन सकी।";
+      if(statusMessage)statusMessage.querySelector(".message-text").textContent="Animation error: "+message;
+      notify(message);
+    }finally{
+      generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
+    }
+  }
   function isAgentImageRequest(text){
     return /image|photo|picture|portrait|फोटो|तस्वीर|चित्र|इमेज/i.test(text);
   }
@@ -375,6 +413,12 @@
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
+    if(animateSourceImageUrl){
+      const sourceImage=animateSourceImageUrl;
+      animateSourceImageUrl="";
+      await runImageToVideo(text,sourceImage);
+      return;
+    }
     const model=$("flowModel").value;
     const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
     if(mode==="video")addMessage("आपके प्रॉम्प्ट के अनुसार वीडियो सेटिंग अपने-आप चुनी गई हैं।","assistant");

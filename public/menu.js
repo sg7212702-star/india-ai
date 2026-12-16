@@ -27,11 +27,11 @@
     shade.addEventListener("click",close);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open"))close();});
     menu.addEventListener("click",e=>{
-      const button=e.target.closest("button[data-menu-action]"); if(!button||!menu.contains(button))return;
+      const button=e.target.closest("button[data-menu-action],#closeAppMenu"); if(!button||!menu.contains(button))return;
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
-      const action=button.getAttribute("data-menu-action");
+      const action=button.id==="closeAppMenu"?"close":button.getAttribute("data-menu-action");
       if(action==="close"){close();return;}
       if(action==="back"){showRoot();return;}
       if(action==="new-chat"){

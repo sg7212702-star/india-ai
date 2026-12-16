@@ -114,3 +114,54 @@
   .landing-hero h1{font-size:43px}
   .landing-actions{align-items:flex-start;flex-direction:column}
 }
+
+/* v6: premium responsive landing + restore document scrolling */
+html{scroll-behavior:smooth}
+body:not(.studio-entered):has(#indiaLanding:not([hidden])){
+  height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:auto;
+}
+body:not(.studio-entered):has(#indiaLanding:not([hidden])) #indiaLanding{
+  min-height:100vh;min-height:100svh;overflow-x:clip;overflow-y:visible;
+}
+#indiaLanding .landing-nav{position:relative;z-index:4;backdrop-filter:blur(18px)}
+#indiaLanding .landing-models{padding-top:18px;padding-bottom:28px}
+#indiaLanding .landing-models-heading{margin-bottom:13px}
+#indiaLanding .landing-model-chip{
+  border-color:rgba(147,180,255,.22);
+  background:linear-gradient(145deg,rgba(30,45,78,.82),rgba(12,19,39,.9));
+  box-shadow:0 12px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.07);
+}
+#indiaLanding .landing-hero{
+  min-height:clamp(430px,58vw,620px);
+  padding-top:clamp(58px,8vw,100px);
+  padding-bottom:72px;
+}
+#indiaLanding .landing-pill{backdrop-filter:blur(12px);box-shadow:0 0 28px rgba(88,231,226,.08),inset 0 1px rgba(255,255,255,.08)}
+#indiaLanding .landing-hero h1{max-width:760px;text-shadow:0 10px 55px rgba(91,129,255,.13)}
+#indiaLanding .landing-lead{font-size:clamp(14px,1.5vw,17px);max-width:510px}
+#indiaLanding .landing-start{
+  min-height:52px;padding:15px 23px;border:1px solid rgba(255,255,255,.34);
+  background:linear-gradient(110deg,#8df4e8 0%,#9db6ff 52%,#d8a5ff 100%);
+  box-shadow:0 12px 38px rgba(105,139,255,.3),inset 0 1px rgba(255,255,255,.8);
+}
+#indiaLanding .landing-secondary{padding:13px 3px}
+#indiaLanding .landing-features{padding-top:76px;padding-bottom:66px}
+#indiaLanding .landing-feature{
+  border-color:rgba(159,185,255,.2);
+  background:linear-gradient(145deg,rgba(27,40,70,.88),rgba(10,17,34,.94));
+  box-shadow:0 22px 60px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.05);
+}
+#indiaLanding .landing-bottom-cta{
+  border-color:rgba(157,185,255,.26);
+  box-shadow:0 20px 55px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08);
+}
+#indiaLanding .landing-footer{padding-bottom:34px}
+@media(max-width:760px){
+  #indiaLanding .landing-nav{height:66px}
+  #indiaLanding .landing-models{padding:12px 14px 17px}
+  #indiaLanding .landing-hero{min-height:0;padding:34px 20px 52px}
+  #indiaLanding .landing-features{padding:42px 18px 40px}
+  #indiaLanding .landing-feature{border-radius:19px}
+  #indiaLanding .landing-bottom-cta{margin-top:32px}
+}

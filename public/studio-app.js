@@ -20,10 +20,11 @@
       notify("कॉपी हो गया।");
     }catch{notify("कॉपी नहीं हो सका। टेक्स्ट को चुनकर कॉपी करें।");}
   }
-  const addMessage=(text,kind="user")=>{
+  const addMessage=(text,kind="user",branded=false)=>{
     $("chatWelcome").hidden=true;
     const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");
     const body=document.createElement("div");body.className="message-text";body.textContent=text;
+    if(kind==="assistant"&&branded){const brand=document.createElement("div");brand.className="india-ai-brand";const mark=document.createElement("span");mark.className="india-ai-brand-mark";mark.textContent="✦";const name=document.createElement("span");name.textContent="INDIA AI";brand.append(mark,name);el.appendChild(brand);}
     const copy=document.createElement("button");copy.type="button";copy.className="message-copy";copy.textContent="Copy";
     copy.addEventListener("click",()=>copyText(body.textContent,copy));
     el.append(body,copy);messages.appendChild(el);scrollBottom();return el;
@@ -260,7 +261,7 @@
       agentBusy=true;
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
       const wantsImage=isAgentImageRequest(text)||Boolean(referenceFile);
-      const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"Gemini Agent जवाब तैयार कर रहा है…","assistant");
+      const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"Gemini Agent जवाब तैयार कर रहा है…","assistant",true);
       agentHistory.push({role:"user",content:text});
       try{
         if(wantsImage){

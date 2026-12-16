@@ -73,6 +73,34 @@
     rec.onerror=()=>notify("Could not capture voice. Please try again.");
     rec.start();notify("Listening… बोलना शुरू करें।");
   });
+  // Local prompt composer: richer motion/camera direction, without paid AI calls.
+  function buildVideoPrompt(source){
+    const style=$("videoStyle")?.value||"3d-realistic";
+    const camera=$("cameraStyle")?.value||"dynamic-cinematic";
+    const styleGuide={
+      "3d-realistic":"Premium realistic 3D animation, physically based materials, natural anatomy and proportions, detailed skin/fur/fabric, expressive eyes, subtle facial animation, cinematic global illumination, volumetric lighting, realistic shadows and feature-film rendering.",
+      "2d-animation":"Professional 2D animated film, consistent character designs, expressive clean linework, illustrated backgrounds, fluid hand-crafted motion, appealing poses and professional animation timing.",
+      "live-action-realistic":"Photorealistic live-action cinema, natural movement, authentic environment, realistic lens response, physically plausible lighting, fine texture detail, natural motion blur and cinematic color grading."
+    }[style];
+    const cameraGuide={
+      "dynamic-cinematic":"Use a moving camera: establish the location, smoothly track the main action, add a controlled push-in or pull-back, and finish on a readable composition. Avoid a static locked shot.",
+      "orbit-360":"Use a smooth wide 360-degree orbit around the subject, revealing front, side and rear angles while keeping the action readable.",
+      "drone-aerial":"Begin with a wide aerial establishing move, descend or crane toward the subject, then smoothly track the action.",
+      "close-action":"Use a medium full-body action view, brief expressive close-ups only when useful, then return to a clear wider composition."
+    }[camera];
+    const format=ratio==="9:16"?"vertical 9:16 portrait framing for Shorts/Reels":"horizontal 16:9 cinematic widescreen framing";
+    return [
+      "Generate a real motion video, not a still image, slideshow or frozen-frame sequence.",
+      "VISUAL STYLE: "+styleGuide,
+      "CAMERA: "+cameraGuide,
+      "FORMAT: "+format+". Keep the main subject fully and safely inside the frame.",
+      "ACTION: Show a clear beginning, continuous action and visible ending. The subject must move naturally; include meaningful body movement, facial expression changes and secondary motion where appropriate.",
+      "CINEMATIC QUALITY: coherent lighting, detailed environment, depth, stable exposure, natural motion blur and consistent color grading.",
+      "CONTINUITY: Preserve the described characters, face, body proportions, clothing, props and location throughout. Do not add or duplicate unrequested characters.",
+      "AVOID: frozen poses, static camera, abrupt morphing, flicker, warped anatomy, extra limbs, duplicate subjects, random scene changes, text overlays, logos and watermarks.",
+      "USER'S ORIGINAL SCENE: "+source
+    ].join("\n\n");
+  }
   const API_BASE = "https://india-ai-afcy.onrender.com";
   let generationBusy = false;
   const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
@@ -166,14 +194,16 @@
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
     const model=$("flowModel").value;
+    const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
+    if(mode==="video")addMessage("आपकी चुनी हुई वीडियो स्टाइल और कैमरा मूवमेंट के अनुसार सिनेमैटिक प्रॉम्प्ट तैयार किया गया है।","assistant");
     if(mode==="agent"){
       addMessage("Agent request तैयार है। इसके लिए INDIA AI के साथ एक वास्तविक AI chat/agent API कनेक्ट करना बाकी है।","assistant");return;
     }
     if(mode==="image"){
       addMessage("Image generation के लिए अभी वास्तविक image API connection बाकी है।","assistant");return;
     }
-    if(model==="minimax-video-01"){await runMiniMaxVideo(text);return;}
-    if(!model || model==="agnes-video-2.5-flash"){await runAgnesVideo(text);return;}
+    if(model==="minimax-video-01"){await runMiniMaxVideo(finalPrompt);return;}
+    if(!model || model==="agnes-video-2.5-flash"){await runAgnesVideo(finalPrompt);return;}
     notify("यह मॉडल अभी वास्तविक API से कनेक्ट नहीं है। Agnes या MiniMax चुनें।");
   }
   $("generateButton").addEventListener("click",sendPrompt);

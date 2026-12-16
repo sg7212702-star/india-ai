@@ -1,6 +1,10 @@
-# AI Animation Studio
+# INDIA AI — Movie Creation Studio
 
-A work-in-progress project builder for story-led 2D and realistic 3D animation.
+A work-in-progress AI movie creation studio for story-led 2D and realistic 3D video projects. The frontend uses the premium pink-violet glass visual theme in `public/india-ai-premium.css`.
+
+## Brand and interface
+
+The application is branded as **INDIA AI**. Its responsive interface keeps the existing project builder, account, queue, and security foundations while adding a premium pink/purple/blue glass visual layer. The theme is additive and loaded after `public/styles.css`.
 
 ## Current status
 

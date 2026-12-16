@@ -385,3 +385,20 @@ body.menu-open{overflow:hidden}
     border-radius:17px 17px 0 0;
   }
 }
+
+
+/* Match the model picker to the compact height and visual weight of nearby controls */
+@media(max-width:440px){
+  .model-picker{flex:0 1 90px;min-width:0}
+  .model-picker-trigger{height:35px;min-height:35px;padding:0 6px;gap:4px;border-radius:10px}
+  .model-trigger-icon{width:19px;height:19px;flex:0 0 19px;border-radius:7px;font-size:11px}
+  .model-trigger-copy{gap:1px}
+  .model-trigger-copy small{font-size:7px;letter-spacing:.08em}
+  .model-trigger-copy b{font-size:8px;line-height:1.1}
+  .model-trigger-chevron{font-size:12px}
+}
+@media(max-width:360px){
+  .model-picker{flex-basis:84px}
+  .model-picker-trigger{padding:0 5px;gap:3px}
+  .model-trigger-copy b{font-size:7.5px}
+}

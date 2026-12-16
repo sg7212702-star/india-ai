@@ -78,18 +78,18 @@
     const p=String(source||"").toLowerCase();
     const styleSelect=$("videoStyle"), cameraSelect=$("cameraStyle");
     let style="3d-realistic";
-    if(/\\b(2d|two[- ]?d|anime|cartoon|hand[- ]drawn|illustrat(ed|ion))\\b/.test(p)) style="2d-animation";
-    else if(/\\b(live[- ]?action|photoreal(istic)?|real[- ]?footage|真人)\\b/.test(p)) style="live-action-realistic";
+    if(/\b(2d|two[- ]?d|anime|cartoon|hand[- ]drawn|illustrat(ed|ion))\b/.test(p)) style="2d-animation";
+    else if(/\b(live[- ]?action|photoreal(istic)?|real[- ]?footage|真人)\b/.test(p)) style="live-action-realistic";
     if(styleSelect) styleSelect.value=style;
 
     let camera="dynamic-cinematic";
-    if(/\\b(drone|aerial|bird'?s[- ]eye|ऊपर से|हवाई दृश्य)\\b/.test(p)) camera="drone-aerial";
-    else if(/\\b(360|orbit|चारों तरफ|चारों ओर घूम)\\b/.test(p)) camera="orbit-360";
-    else if(/\\b(tracking shot|follow camera|chase camera|action tracking|पीछा करते हुए)\\b/.test(p)) camera="close-action";
+    if(/\b(drone|aerial|bird'?s[- ]eye|ऊपर से|हवाई दृश्य)\b/.test(p)) camera="drone-aerial";
+    else if(/\b(360|orbit|चारों तरफ|चारों ओर घूम)\b/.test(p)) camera="orbit-360";
+    else if(/\b(tracking shot|follow camera|chase camera|action tracking|पीछा करते हुए)\b/.test(p)) camera="close-action";
     if(cameraSelect) cameraSelect.value=camera;
 
-    if(/\\b(16\\s*:\\s*9|landscape|horizontal|widescreen)\\b/.test(p)) ratio="16:9";
-    else if(/\\b(9\\s*:\\s*16|vertical|portrait|shorts|reels)\\b/.test(p)) ratio="9:16";
+    if(/\b(16\s*:\s*9|landscape|horizontal|widescreen)\b/.test(p)) ratio="16:9";
+    else if(/\b(9\s*:\s*16|vertical|portrait|shorts|reels)\b/.test(p)) ratio="9:16";
     app.querySelectorAll("[data-ratio]").forEach(b=>b.classList.toggle("selected",b.dataset.ratio===ratio));
     return {style,camera};
   }

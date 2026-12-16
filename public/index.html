@@ -10,10 +10,38 @@
   <link rel="stylesheet" href="./india-ai-premium.css">
   <link rel="stylesheet" href="./flow-app.css">
   <link rel="stylesheet" href="./chat-composer.css?v=india-ai-inline-agent-20261216-6">
-  <link rel="stylesheet" href="./india-ai-global-theme.css?v=visual-suggestions-20261216-1">
+  <link rel="stylesheet" href="./india-ai-global-theme.css?v=landing-motion-20261216-1">
 </head>
 <body>
-  <main class="flow-app" id="flowApp">
+  <main class="india-landing" id="indiaLanding">
+    <div class="landing-aurora aurora-one"></div><div class="landing-aurora aurora-two"></div><div class="landing-grid"></div>
+    <header class="landing-nav">
+      <a class="landing-brand" href="#" aria-label="INDIA AI home"><span class="landing-brand-mark">✦</span><span>INDIA <b>AI</b><small>CREATE WITHOUT LIMITS</small></span></a>
+      <a class="landing-nav-link" href="#landingFeatures">Explore features <span>↗</span></a>
+    </header>
+    <section class="landing-hero">
+      <div class="landing-pill"><i></i> YOUR CREATIVE AI STUDIO</div>
+      <h1>Imagine it.<br><span class="landing-gradient-text">Create beyond.</span></h1>
+      <p class="landing-lead">Turn your imagination into stunning visuals, cinematic videos and ideas with one intelligent creative studio.</p>
+      <div class="landing-actions"><button class="landing-start" id="landingStart" type="button"><span>✦</span> Start Creating <b>→</b></button><a class="landing-secondary" href="#landingFeatures">Discover INDIA AI <span>↓</span></a></div>
+      <div class="landing-orbit-scene" aria-hidden="true">
+        <div class="landing-orbit orbit-a"></div><div class="landing-orbit orbit-b"></div><div class="landing-orbit orbit-c"></div>
+        <div class="landing-core"><span>✦</span><b>AI</b><small>INDIA AI</small></div>
+        <span class="landing-float float-image">▧ <small>IMAGE</small></span><span class="landing-float float-video">▷ <small>VIDEO</small></span><span class="landing-float float-agent">✧ <small>AGENT</small></span>
+      </div>
+    </section>
+    <section class="landing-features" id="landingFeatures">
+      <div class="landing-section-kicker">ONE STUDIO · MANY POSSIBILITIES</div><h2>Your ideas, <span class="landing-gradient-text">in motion.</span></h2>
+      <div class="landing-feature-grid">
+        <article class="landing-feature feature-image"><div class="feature-art art-image"><span>✧</span><i></i><b></b></div><h3>AI Image Studio</h3><p>Bring characters, concepts and visual ideas to life.</p><span class="feature-number">01 / CREATE</span></article>
+        <article class="landing-feature feature-video"><div class="feature-art art-video"><span>▶</span><i></i><b></b></div><h3>Cinematic Video</h3><p>Shape your prompts into cinematic video concepts.</p><span class="feature-number">02 / MOTION</span></article>
+        <article class="landing-feature feature-agent"><div class="feature-art art-agent"><span>✦</span><i></i><b></b></div><h3>AI Agent</h3><p>Chat, plan and develop ideas with an AI assistant.</p><span class="feature-number">03 / THINK</span></article>
+      </div>
+      <div class="landing-bottom-cta"><div><small>READY WHEN YOU ARE</small><h2>Make your next idea real.</h2></div><button class="landing-start landing-start-small" id="landingStartBottom" type="button">Open Studio <b>→</b></button></div>
+    </section>
+    <footer class="landing-footer"><span>✦ INDIA AI</span><span>Imagine · Create · Explore</span></footer>
+  </main>
+  <main class="flow-app" id="flowApp" hidden>
     <header class="flow-top">
       <div class="flow-brand"><span class="flow-brand-icon">✦</span><span>INDIA AI</span><small>CREATE STUDIO</small></div>
       <button class="round-icon" id="historyButton" type="button" aria-label="Chat menu"><span class="history-glyph">☰</span></button>
@@ -280,6 +308,7 @@
 
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script defer src="./landing.js?v=landing-motion-1"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>

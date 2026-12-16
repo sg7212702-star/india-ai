@@ -29,6 +29,8 @@
     menu.addEventListener("click",e=>{
       const button=e.target.closest("button[data-menu-action]"); if(!button||!menu.contains(button))return;
       e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
       const action=button.getAttribute("data-menu-action");
       if(action==="close"){close();return;}
       if(action==="back"){showRoot();return;}
@@ -44,7 +46,7 @@
         close();if(modeButton)modeButton.click();const prompt=byId("flowPrompt");if(prompt)prompt.focus();return;
       }
       if(pages[action])showPage(action);
-    });
+    }, true);
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready,{once:true});else ready();
 })();

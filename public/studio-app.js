@@ -402,8 +402,8 @@
   }
   function strengthenImagePrompt(userPrompt){
     const p=String(userPrompt||"").trim();
-    const female=/(\\bgirl\\b|\\bwoman\\b|\\blady\\b|\\bfemale\\b|\\bmother\\b|\\bdaughter\\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
-    const male=/(\\bboy\\b|\\bman\\b|\\bmale\\b|\\bgentleman\\b|\\bfather\\b|\\bson\\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const female=/(\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
+    const male=/(\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
     const subjectRule=female&&!male
       ? "MANDATORY SUBJECT: depict one clearly female person, an Indian girl/woman as requested. Do not depict a boy, man, or male person."
       : male&&!female

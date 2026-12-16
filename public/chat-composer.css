@@ -298,3 +298,19 @@ body.menu-open{overflow:hidden}
 .message-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .message-copy,.result-footer button{align-self:flex-end;border:1px solid #45464d;border-radius:9px;background:#292a30;color:#e9e9ee;padding:6px 11px;font-size:11px;font-weight:600;cursor:pointer}
 .message-copy:active,.result-footer button:active{transform:scale(.97)}
+
+/* Magical cinematic video-generation status card */
+.chat-message.generation-card{width:min(100%,560px);max-width:100%;padding:22px 18px 18px;overflow:hidden;position:relative;text-align:center;border:1px solid rgba(185,135,255,.42);border-radius:23px;background:radial-gradient(ellipse at 50% 0%,rgba(112,67,210,.35),transparent 62%),linear-gradient(145deg,#17152b 0%,#10172c 48%,#21132d 100%);box-shadow:0 12px 36px rgba(68,39,142,.24),inset 0 1px rgba(255,255,255,.12)}
+.generation-card:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 15%,rgba(255,255,255,.055) 48%,transparent 78%);background-size:220% 100%;animation:magic-shimmer 3.2s linear infinite;pointer-events:none}
+.magic-loader{height:112px;width:100%;position:relative;display:grid;place-items:center;margin:0 auto 8px}
+.magic-core{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;font-size:31px;color:#fff4c7;background:radial-gradient(circle,#fff8d6 0%,#f9a8ff 17%,#8755ff 50%,#36206e 76%);box-shadow:0 0 18px #e5a4ff,0 0 42px #8755ff,0 0 75px #3e9dff;animation:magic-pulse 1.8s ease-in-out infinite}
+.magic-orbit{position:absolute;width:92px;height:92px;border:1px solid rgba(157,190,255,.65);border-radius:50%;box-shadow:0 0 16px rgba(151,120,255,.32);transform:rotate(-28deg) scaleY(.42);animation:magic-spin 4s linear infinite}
+.magic-orbit.orbit-two{width:124px;height:124px;border-color:rgba(255,177,231,.55);transform:rotate(48deg) scaleY(.38);animation-duration:5.5s;animation-direction:reverse}
+.magic-spark{position:absolute;color:#fff4c5;text-shadow:0 0 12px #f8a7ff;animation:magic-float 2s ease-in-out infinite}
+.spark-one{left:calc(50% - 65px);top:19px;font-size:22px}.spark-two{left:calc(50% + 51px);top:60px;font-size:17px;animation-delay:.6s}.spark-three{left:calc(50% + 29px);top:5px;font-size:14px;animation-delay:1s}
+.generation-heading{position:relative;color:#fff;font-size:15px;font-weight:800;letter-spacing:.01em;line-height:1.5}
+.generation-subtitle{position:relative;color:#c9bdf4;font-size:11px;margin:5px 0 10px}
+.generation-detail{position:relative;color:#d8d7f1!important;font-size:11px!important;line-height:1.6!important}
+.generation-card .message-copy{position:relative;margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#eae7ff}
+@keyframes magic-spin{to{rotate:360deg}}@keyframes magic-pulse{0%,100%{transform:scale(.92);filter:hue-rotate(0)}50%{transform:scale(1.12);filter:hue-rotate(35deg)}}@keyframes magic-float{0%,100%{transform:translateY(0) scale(.85);opacity:.55}50%{transform:translateY(-9px) scale(1.2);opacity:1}}@keyframes magic-shimmer{to{background-position:-220% 0}}
+@media(prefers-reduced-motion:reduce){.magic-loader *,.generation-card:before{animation:none!important}}

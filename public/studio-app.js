@@ -206,7 +206,7 @@
     }
   }
   function isAgentImageRequest(text){
-    return /\\b(create|generate|make|draw|design|edit|modify|change|remove|replace|add)\\b.{0,80}\\b(image|photo|picture|portrait|background)\\b|\\b(image|photo|picture|portrait)\\b.{0,80}\\b(create|generate|make|draw|design|edit|modify|change|remove|replace|add)\\b|फोटो|तस्वीर|चित्र|इमेज|बैकग्राउंड बदल|फोटो बदल|फोटो एडिट|तस्वीर एडिट|फोटो बनाओ|फोटो बना|इमेज बनाओ|इमेज बना/i.test(text);
+    return /image|photo|picture|portrait|फोटो|तस्वीर|चित्र|इमेज/i.test(text);
   }
   async function runAgentImage(promptText){
     const body={prompt:promptText};

@@ -14,7 +14,7 @@
     },260);
   };
   document.getElementById("landingStart")?.addEventListener("click",openStudio);
-  document.getElementById("landingStartBottom")?.addEventListener("click',openStudio);
+  document.getElementById("landingStartBottom")?.addEventListener("click",openStudio);
   landing.querySelectorAll('a[href^="#"]').forEach(link=>{
     link.addEventListener("click",event=>{
       const target=document.querySelector(link.getAttribute("href"));

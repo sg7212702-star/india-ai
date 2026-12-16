@@ -374,3 +374,14 @@ body.menu-open{overflow:hidden}
  .composer-controls .plus-button,.composer-controls .mic-button,.composer-controls .send-button{width:33px;height:33px;min-width:33px}
  .composer-controls .inline-select{font-size:8px}
 }
+
+
+/* Mobile composer spans the full screen width without side gutters */
+@media(max-width:440px){
+  .chat-composer{padding-left:0!important;padding-right:0!important}
+  .composer-card{
+    width:100%;max-width:none;margin-left:0;margin-right:0;
+    border-left:0;border-right:0;
+    border-radius:17px 17px 0 0;
+  }
+}

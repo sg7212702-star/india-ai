@@ -73,7 +73,7 @@
     rec.onerror=()=>notify("Could not capture voice. Please try again.");
     rec.start();notify("Listening… बोलना शुरू करें।");
   });
-  const API_BASE = "https://india-ai-api.onrender.com";
+  const API_BASE = "https://india-ai-afcy.onrender.com";
   let generationBusy = false;
   const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   async function requestJson(url, options={}){

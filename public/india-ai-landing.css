@@ -59,3 +59,22 @@
 @keyframes landPulse{50%{opacity:.35;transform:scale(.72)}}
 @media(max-width:760px){.landing-nav{height:70px;padding:0 18px}.landing-nav-link{font-size:10px}.landing-hero{min-height:760px;padding:75px 22px 20px}.landing-hero h1{font-size:clamp(54px,14vw,82px)}.landing-lead{font-size:14px;max-width:390px}.landing-orbit-scene{width:min(88vw,430px);height:min(88vw,430px);top:395px;right:5%;opacity:.92}.landing-core{width:125px;height:125px;border-radius:34px}.landing-features{padding:35px 18px 35px}.landing-feature-grid{grid-template-columns:1fr;gap:13px}.landing-feature{min-height:0;padding:16px}.feature-art{height:115px}.landing-bottom-cta{padding:22px;align-items:flex-start;flex-direction:column}.landing-bottom-cta h2{font-size:22px}.landing-footer{padding:20px 18px 25px}}
 @media(prefers-reduced-motion:reduce){.india-landing *, .india-landing *:before,.india-landing *:after{animation:none!important;transition:none!important}}
+
+/* Animated model marquee and reliable landing-to-studio handoff */
+.landing-models{max-width:1160px;margin:0 auto;padding:6px 28px 58px;overflow:hidden}
+.landing-models-heading{display:flex;align-items:baseline;gap:13px;flex-wrap:wrap;margin-bottom:17px}
+.landing-models-heading>span{font-size:9px;letter-spacing:2px;color:#8ce9ed;font-weight:900}
+.landing-models-heading strong{font-size:16px;color:#eaf2ff}.landing-models-heading small{font-size:10px;color:#8295b6}
+.landing-models-window{overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.landing-models-track{display:flex;align-items:center;gap:13px;width:max-content;animation:modelMarquee 52s linear infinite;will-change:transform;padding:5px 0 12px}
+.landing-models-window:hover .landing-models-track{animation-play-state:paused}
+.landing-model-chip{min-width:205px;min-height:70px;display:grid;grid-template-columns:43px 1fr;grid-template-rows:1fr 1fr;align-items:center;column-gap:11px;padding:11px 14px;border:1px solid #b4caff30;border-radius:16px;background:linear-gradient(135deg,#1b2a48e8,#10182de8);box-shadow:0 9px 25px #0003;backdrop-filter:blur(14px)}
+.model-logo{grid-row:1/3;width:41px;height:41px;display:grid;place-items:center;border-radius:13px;font-size:19px;font-weight:900;color:#071321;background:linear-gradient(135deg,#80eee4,#91a9ff);box-shadow:0 0 20px #84baff35}
+.logo-cog{background:linear-gradient(135deg,#ffce80,#ff8fbd)}.logo-seed{background:linear-gradient(135deg,#b8a1ff,#7ed9ff)}.logo-mini{background:linear-gradient(135deg,#ff9d9d,#ffd18a)}.logo-wan{background:linear-gradient(135deg,#9be8b7,#79c8ff)}.logo-hunyuan{background:linear-gradient(135deg,#f6b4ff,#a4a1ff)}.logo-ltx{background:linear-gradient(135deg,#a4f0f2,#8ba9ff)}.logo-mochi{background:linear-gradient(135deg,#ffc4e1,#b9a4ff)}.logo-flux{background:linear-gradient(135deg,#ffe08b,#ff9d9d)}.logo-gemini{background:linear-gradient(135deg,#8be9ff,#b8a0ff)}
+.landing-model-chip b{font-size:11px;line-height:1.25;color:#edf4ff;white-space:nowrap}.landing-model-chip small{font-size:8px;letter-spacing:1.5px;color:#8ee6e5;font-weight:900}
+@keyframes modelMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.landing-exit{opacity:0;transform:translateY(-12px) scale(.99);filter:blur(5px);transition:opacity .24s ease,transform .24s ease,filter .24s ease;pointer-events:none}
+#flowApp{opacity:1;transform:none}#flowApp.studio-entering{animation:studioReveal .38s ease both}
+@keyframes studioReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.landing-models{padding:0 18px 35px}.landing-models-heading{gap:7px}.landing-models-heading strong{font-size:13px}.landing-models-heading small{width:100%}.landing-model-chip{min-width:180px}}
+@media(prefers-reduced-motion:reduce){.landing-models-track{animation:none!important}.landing-exit{transition:none!important}#flowApp.studio-entering{animation:none!important}}

@@ -58,3 +58,49 @@
 .settings-hint{font-size:10px;color:#96979e;line-height:1.4;margin:11px 2px 0}
 .flow-toast{bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(max-width:440px){.chat-thread{padding:13px 12px}.chat-composer{padding-left:10px;padding-right:10px}.composer-card{padding:10px;border-radius:23px}.composer-controls{gap:3px}.plus-button,.mic-button,.send-button{width:44px;height:44px;flex:0 0 44px}.inline-select{font-size:11px;max-width:62px}.model-select{max-width:86px}.settings-inline{max-width:58px}.agent-tools-switch button{font-size:14px;min-height:44px}.setting-grid{grid-template-columns:1fr}.settings-sheet{left:10px;right:10px}}
+
+/* Premium control polish for the highlighted areas */
+.flow-top{height:68px;flex-basis:68px;padding:0 19px;border-bottom:1px solid rgba(255,255,255,.055);background:linear-gradient(180deg,#0b0c0f 0%,#050505 100%)}
+.flow-brand{position:relative;gap:11px;font-size:15px;font-weight:800;letter-spacing:.16em;color:#f6f6f8}
+.flow-brand-icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:23px;color:#fff;background:linear-gradient(145deg,#393b43,#18191e);border:1px solid #4a4c55;box-shadow:0 5px 18px #0008,inset 0 1px #ffffff22}
+.flow-brand small{font-size:8px;letter-spacing:.2em;font-weight:600;color:#777a84;margin-left:-4px;align-self:flex-end;padding-bottom:3px}
+#historyButton{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#25272d,#141519);border:1px solid #41434b;color:#e9e9ed;box-shadow:0 6px 18px #0008,inset 0 1px #ffffff12;transition:transform .18s,border-color .18s}
+#historyButton:active,.round-icon:active{transform:scale(.96)}
+.history-glyph{font-size:22px;line-height:1}
+.agent-tools-switch{width:min(100%,470px);padding:5px;gap:5px;margin-bottom:13px;background:linear-gradient(145deg,#202126,#151619);border:1px solid #303138;box-shadow:0 7px 22px #0006,inset 0 1px #ffffff0b}
+.agent-tools-switch button{min-height:48px;border:1px solid transparent;font-size:15px;font-weight:550;letter-spacing:.01em;transition:background .18s,box-shadow .18s,color .18s}
+.agent-tools-switch button span{font-size:19px;opacity:.9}
+.agent-tools-switch button[aria-pressed=true]{background:linear-gradient(135deg,#4b4d55,#35373e);border-color:#5a5c65;color:#fff;box-shadow:0 4px 14px #0008,inset 0 1px #ffffff24}
+.composer-card{padding:12px 13px 11px;border:1px solid #51535c;border-radius:27px;background:linear-gradient(150deg,#202125 0%,#17181b 65%,#1d1e22 100%);box-shadow:0 14px 38px #0009,inset 0 1px #ffffff13}
+.composer-mode-row{gap:6px;margin:0 0 8px;padding:3px;width:max-content;max-width:100%;border:1px solid #303138;border-radius:99px;background:#131417}
+.mode-chip{min-height:36px;padding:0 14px;border:1px solid transparent;border-radius:99px;color:#aeb0b8;font-size:12px;font-weight:600;letter-spacing:.01em;transition:all .18s}
+.mode-chip.active{background:linear-gradient(135deg,#45474f,#303239);border-color:#555761;color:#fff;box-shadow:0 3px 10px #0007,inset 0 1px #ffffff1c}
+#flowPrompt{height:104px;padding:14px 8px 8px;font-size:19px;line-height:1.5;letter-spacing:-.025em}
+.composer-controls{display:grid;grid-template-columns:42px 43px minmax(66px,1fr) minmax(65px,1fr) 42px 44px;gap:5px;min-height:54px;align-items:center}
+.composer-controls .plus-button,.composer-controls .mic-button,.composer-controls .send-button{width:42px;height:42px;min-width:42px;border-radius:50%;display:grid;place-items:center;padding:0}
+.composer-controls .plus-button{font-size:28px;background:linear-gradient(145deg,#454750,#292b32);border:1px solid #5b5d67;box-shadow:0 4px 12px #0006,inset 0 1px #ffffff22}
+.composer-controls .inline-select{width:100%;max-width:none;min-width:0;height:39px;padding:0 7px;border-radius:12px;background:#24262b;border:1px solid #3b3d45;color:#e6e7eb;font-size:11px;font-weight:650;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.composer-controls .inline-select span{color:#aeb0b8;font-size:10px}
+.composer-controls .model-select{display:block;appearance:none;text-align:center;padding:0 3px;font-size:10px}
+.composer-controls .settings-inline{font-size:10px;letter-spacing:-.02em}
+.composer-controls .settings-inline span{font-size:14px}
+.composer-controls .mic-button{font-size:18px;background:linear-gradient(145deg,#41434b,#282a30);border:1px solid #555761;box-shadow:0 4px 12px #0006}
+.composer-controls .send-button{background:linear-gradient(145deg,#ff8bd5 0%,#f04fbd 48%,#d92da7 100%);border:1px solid #ff9cde;color:white;font-size:26px;box-shadow:0 5px 16px #e53baa55,inset 0 1px #ffffff65}
+.composer-controls .send-button:active{transform:scale(.95)}
+.attached-reference{margin-top:8px;padding:9px 9px 2px;border-top:1px solid #34353b;gap:11px}
+.attached-reference img{width:46px;height:46px;border-radius:12px;border:1px solid #51535b;box-shadow:0 3px 10px #0008}
+.attached-reference span{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attached-reference button{width:30px;height:30px;border:1px solid #4a4c54;background:#303137}
+.composer-status{padding:0 5px;color:#d3d4da}
+@media(max-width:390px){
+ .flow-top{padding:0 14px}
+ .flow-brand{font-size:13px;gap:8px}
+ .flow-brand-icon{width:35px;height:35px}
+ .flow-brand small{font-size:7px}
+ .composer-card{padding:10px;border-radius:24px}
+ .composer-controls{grid-template-columns:40px 38px minmax(57px,1fr) minmax(60px,1fr) 40px 42px;gap:4px}
+ .composer-controls .plus-button,.composer-controls .mic-button,.composer-controls .send-button{width:40px;height:40px;min-width:40px}
+ .composer-controls .inline-select{height:37px;padding:0 4px;font-size:10px}
+ .composer-controls .model-select{font-size:9px}
+ .mode-chip{padding:0 11px;font-size:11px}
+}

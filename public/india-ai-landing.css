@@ -84,3 +84,33 @@
 .landing-hero{position:relative;z-index:1}
 .landing-models{position:relative;z-index:2}
 .landing-start{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation}
+
+/* v5 compact mobile landing: keep CTA in the first view */
+@media(max-width:760px){
+  .landing-models{padding:2px 14px 18px}
+  .landing-models-heading{margin-bottom:9px;gap:5px}
+  .landing-models-heading>span{font-size:8px}
+  .landing-models-heading strong{font-size:11px}
+  .landing-models-heading small{font-size:9px}
+  .landing-models-track{gap:8px;padding:3px 0 7px;animation-duration:68s}
+  .landing-model-chip{min-width:142px;min-height:48px;grid-template-columns:29px 1fr;column-gap:7px;padding:7px 9px;border-radius:11px}
+  .model-logo{width:28px;height:28px;border-radius:9px;font-size:13px}
+  .landing-model-chip b{font-size:9px}
+  .landing-model-chip small{font-size:7px;letter-spacing:1px}
+  .landing-hero{min-height:0;padding:34px 20px 42px}
+  .landing-pill{font-size:8px;padding:7px 10px}
+  .landing-hero h1{font-size:clamp(43px,12vw,58px);line-height:1;margin:19px 0 13px}
+  .landing-lead{font-size:12px;line-height:1.55;max-width:340px}
+  .landing-actions{margin-top:21px;gap:14px}
+  .landing-start{padding:13px 17px;font-size:13px;border-radius:12px}
+  .landing-secondary{font-size:10px}
+  /* Hide the large orbit artwork on small screens so it cannot cover or push the CTA. */
+  .landing-orbit-scene{display:none!important}
+}
+@media(max-width:380px){
+  .landing-nav{height:62px}
+  .landing-models{padding-bottom:14px}
+  .landing-hero{padding-top:27px}
+  .landing-hero h1{font-size:43px}
+  .landing-actions{align-items:flex-start;flex-direction:column}
+}

@@ -387,7 +387,7 @@ app.post('/api/text', async (req, res) => {
 
 app.get('/api/download/image/:filename', async (req, res) => {
   const filename = String(req.params.filename || '');
-  if (!/^[a-f0-9-]{36}\\.jpg$/i.test(filename)) {
+  if (!/^[a-f0-9-]{36}\.jpg$/i.test(filename)) {
     return res.status(400).send('Invalid image filename.');
   }
   const filePath = path.join(generatedDir, filename);

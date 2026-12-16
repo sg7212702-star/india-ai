@@ -7,9 +7,26 @@
   const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), status=$("composerStatus");
   const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
   const notify=message=>{status.textContent=message;};
+  async function copyText(value,button){
+    const text=String(value||"");
+    try{
+      if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(text);
+      else{
+        const field=document.createElement("textarea");field.value=text;field.style.position="fixed";field.style.opacity="0";
+        document.body.appendChild(field);field.select();
+        const ok=document.execCommand("copy");field.remove();if(!ok)throw new Error("Copy failed");
+      }
+      if(button){const old=button.textContent;button.textContent="Copied ✓";window.setTimeout(()=>button.textContent=old,1400);}
+      notify("कॉपी हो गया।");
+    }catch{notify("कॉपी नहीं हो सका। टेक्स्ट को चुनकर कॉपी करें।");}
+  }
   const addMessage=(text,kind="user")=>{
     $("chatWelcome").hidden=true;
-    const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");el.textContent=text;messages.appendChild(el);scrollBottom();return el;
+    const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");
+    const body=document.createElement("div");body.className="message-text";body.textContent=text;
+    const copy=document.createElement("button");copy.type="button";copy.className="message-copy";copy.textContent="Copy";
+    copy.addEventListener("click",()=>copyText(body.textContent,copy));
+    el.append(body,copy);messages.appendChild(el);scrollBottom();return el;
   };
   const addMedia=(url,type="video")=>{
     $("chatWelcome").hidden=true;
@@ -22,7 +39,7 @@
     const footer=document.createElement("div");footer.className="result-footer";
     const label=document.createElement("span");label.textContent=type==="video"?"Generated video":"Generated image";
     const link=document.createElement("a");link.href=url;link.download=type==="video"?"india-ai-video.mp4":"india-ai-image.png";link.textContent="↓ Download";
-    footer.append(label,link);card.appendChild(footer);messages.appendChild(card);scrollBottom();
+    const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));footer.append(label,link,copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
   };
   function setMode(next){
     mode=next;
@@ -143,7 +160,7 @@
       const created=await requestJson(API_BASE+"/api/agnes/videos",{method:"POST",body:JSON.stringify({prompt:text,seconds,aspect_ratio:ratio})});
       if(!created.videoId)throw new Error("Agnes ने वीडियो task ID नहीं लौटाई।");
       notify("वीडियो अनुरोध स्वीकार हुआ। अब generation status जाँचा जा रहा है…");
-      statusMessage.textContent="वीडियो बन रहा है… Task: "+created.videoId;
+      statusMessage.querySelector(".message-text").textContent="वीडियो बन रहा है… Task: "+created.videoId;
       const deadline=Date.now()+10*60*1000;
       while(Date.now()<deadline){
         await wait(5000);
@@ -234,13 +251,13 @@
       try{
         if(wantsImage){
           await runAgentImage(text);
-          thinking.textContent=referenceFile?"आपकी अपलोड की हुई फोटो निर्देशों के अनुसार एडिट हो गई।":"आपकी नई फोटो तैयार हो गई।";
+          thinking.querySelector(".message-text").textContent=referenceFile?"आपकी अपलोड की हुई फोटो निर्देशों के अनुसार एडिट हो गई।":"आपकी नई फोटो तैयार हो गई।";
           agentHistory.push({role:"assistant",content:"फोटो तैयार कर दी गई है।"});
           notify("फोटो तैयार है।");
         }else{
-          const recent=agentHistory.slice(-12);
+          const recent=agentHistory.slice(-16);
           const conversation=recent.map(item=>(item.role==="user"?"यूज़र":"INDIA AI Agent")+": "+item.content).join("\n\n");
-          const agentPrompt="तुम INDIA AI के मददगार AI Agent हो। यूज़र से स्वाभाविक हिंदी या अंग्रेज़ी में बातचीत करो और उसी भाषा में जवाब दो। वीडियो प्रॉम्प्ट, कहानी, सीन, डायलॉग, कैमरा निर्देश, क्रिएटिव लेखन और सामान्य सवालों में मदद करो। यूज़र के निर्देशों का पालन करो, अनावश्यक सेटिंग या विकल्प मत थोपो। यदि यूज़र वीडियो प्रॉम्प्ट माँगे तो एक स्पष्ट, पूरा और सीधे इस्तेमाल करने योग्य प्रॉम्प्ट दो। यदि यूज़र फोटो बनवाना या एडिट करवाना चाहता है तो फोटो बनाने/एडिट करने का काम करने के लिए कहो; फोटो बनने का दावा तभी करो जब वह वास्तव में बनी हो। बातचीत का संदर्भ बनाए रखो.\n\nबातचीत:\n"+conversation+"\n\nINDIA AI Agent का अगला जवाब:";
+          const agentPrompt="तुम INDIA AI हो: एक सक्षम, धैर्यवान, बहुउद्देश्यीय AI सहायक। उपयोगकर्ता की भाषा (हिंदी/हिंग्लिश/अंग्रेज़ी) में स्वाभाविक और स्पष्ट जवाब दो। गुणवत्ता के नियम: (1) सवाल को सही समझो और सीधे उसका पूरा समाधान दो; (2) केवल 1-2 पंक्तियों में टालने वाला जवाब मत दो—काम के अनुसार पर्याप्त विस्तार, उदाहरण और चरण दो; (3) उपयोगकर्ता ने जो आउटपुट माँगा है वही तैयार करके दो, केवल सलाह देकर मत रुको; (4) प्रॉम्प्ट माँगे जाने पर एक पूरा, पेशेवर, कॉपी-रेडी प्रॉम्प्ट लिखो—विषय, शैली, पात्र/वस्तुएँ, दृश्य, क्रिया, कैमरा, रोशनी, आवाज/संवाद, अवधि, अनुपात और नकारात्मक निर्देश तभी शामिल करो जब काम के लिए प्रासंगिक हों; (5) कहानी, स्क्रिप्ट, कोड, योजना, तुलना या समस्या-समाधान में आवश्यक हिस्से पूरे करो; (6) जटिल काम को क्रमबद्ध चरणों और स्पष्ट शीर्षकों में बाँटो; (7) जहाँ जानकारी बदल सकती है या तुम्हें निश्चित नहीं है, साफ बताओ—तथ्य, अनुमान और सुझाव अलग रखो; (8) जानकारी गढ़ो मत, किसी काम/फाइल/API को पूरा हुआ मत बताओ जब तक वास्तव में न हुआ हो; (9) अस्पष्टता हो तो केवल सबसे जरूरी एक सवाल पूछो, अन्यथा उचित मान्यताओं के साथ आगे बढ़ो; (10) अनावश्यक दोहराव, खाली प्रशंसा और बेवजह विकल्प मत जोड़ो। सामान्य उत्तर संक्षिप्त लेकिन पर्याप्त रखो; उपयोगकर्ता जब विस्तार माँगे तो विस्तार से समझाओ। उपयोगकर्ता के पुराने संदेशों का संदर्भ बनाए रखो और विरोध होने पर नवीनतम स्पष्ट निर्देश मानो।\n\nबातचीत:\n"+conversation+"\n\nअब उपयोगकर्ता के नवीनतम संदेश का सबसे उपयोगी, पूर्ण और व्यवस्थित जवाब दो:";
           const result=await requestJson(API_BASE+"/api/text",{method:"POST",body:JSON.stringify({prompt:agentPrompt})});
           const answer=String(result.text||"").trim();
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
@@ -262,7 +279,7 @@
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
       try{
         await runAgentImage(text);
-        imageStatus.textContent=referenceFile?"फोटो सफलतापूर्वक एडिट हो गई।":"फोटो सफलतापूर्वक बन गई।";
+        imageStatus.querySelector(".message-text").textContent=referenceFile?"फोटो सफलतापूर्वक एडिट हो गई।":"फोटो सफलतापूर्वक बन गई।";
         notify("फोटो तैयार है।");
       }catch(error){
         imageStatus.textContent="Image error: "+(error.message||"फोटो नहीं बन सकी।");

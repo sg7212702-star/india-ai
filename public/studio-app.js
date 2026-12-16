@@ -205,6 +205,27 @@
       generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
     }
   }
+  function isAgentImageRequest(text){
+    return /\\b(create|generate|make|draw|design|edit|modify|change|remove|replace|add)\\b.{0,80}\\b(image|photo|picture|portrait|background)\\b|\\b(image|photo|picture|portrait)\\b.{0,80}\\b(create|generate|make|draw|design|edit|modify|change|remove|replace|add)\\b|फोटो|तस्वीर|चित्र|इमेज|बैकग्राउंड बदल|फोटो बदल|फोटो एडिट|तस्वीर एडिट|फोटो बनाओ|फोटो बना|इमेज बनाओ|इमेज बना/i.test(text);
+  }
+  async function runAgentImage(promptText){
+    const body={prompt:promptText};
+    if(referenceFile){
+      const imageData=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");
+        reader.onerror=()=>reject(new Error("अपलोड की हुई फोटो पढ़ी नहीं जा सकी।"));
+        reader.readAsDataURL(referenceFile);
+      });
+      body.imageData=imageData;
+      body.mimeType=referenceFile.type;
+    }
+    const result=await requestJson(API_BASE+"/api/image",{method:"POST",body:JSON.stringify(body)});
+    if(!result.url)throw new Error("Image API ने फोटो URL नहीं लौटाया।");
+    const imageUrl=new URL(result.url,API_BASE).href;
+    addMedia(imageUrl,"image");
+    return imageUrl;
+  }
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
@@ -215,29 +236,49 @@
       if(agentBusy)return;
       agentBusy=true;
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
-      const thinking=addMessage("Gemini 2.5 Flash जवाब तैयार कर रहा है…","assistant");
+      const wantsImage=isAgentImageRequest(text)||Boolean(referenceFile);
+      const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"Gemini Agent जवाब तैयार कर रहा है…","assistant");
       agentHistory.push({role:"user",content:text});
-      const recent=agentHistory.slice(-12);
-      const conversation=recent.map(item=>(item.role==="user"?"यूज़र":"INDIA AI Agent")+": "+item.content).join("\n\n");
-      const agentPrompt="तुम INDIA AI के मददगार AI Agent हो। यूज़र से स्वाभाविक हिंदी या अंग्रेज़ी में बातचीत करो और उसी भाषा में जवाब दो। वीडियो प्रॉम्प्ट, कहानी, सीन, डायलॉग, कैमरा निर्देश, क्रिएटिव लेखन और सामान्य सवालों में मदद करो। यूज़र के निर्देशों का पालन करो, अनावश्यक सेटिंग या विकल्प मत थोपो। यदि यूज़र वीडियो प्रॉम्प्ट माँगे तो एक स्पष्ट, पूरा और सीधे इस्तेमाल करने योग्य प्रॉम्प्ट दो। अभी केवल टेक्स्ट उत्तर दे सकते हो; खुद वीडियो या इमेज जनरेट करने का दावा मत करो। बातचीत का संदर्भ बनाए रखो.\n\nबातचीत:\n"+conversation+"\n\nINDIA AI Agent का अगला जवाब:";
       try{
-        const result=await requestJson(API_BASE+"/api/text",{method:"POST",body:JSON.stringify({prompt:agentPrompt})});
-        const answer=String(result.text||"").trim();
-        if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
-        thinking.textContent=answer;
-        agentHistory.push({role:"assistant",content:answer});
-        notify("जवाब तैयार है।");
+        if(wantsImage){
+          await runAgentImage(text);
+          thinking.textContent=referenceFile?"आपकी अपलोड की हुई फोटो निर्देशों के अनुसार एडिट हो गई।":"आपकी नई फोटो तैयार हो गई।";
+          agentHistory.push({role:"assistant",content:"फोटो तैयार कर दी गई है।"});
+          notify("फोटो तैयार है।");
+        }else{
+          const recent=agentHistory.slice(-12);
+          const conversation=recent.map(item=>(item.role==="user"?"यूज़र":"INDIA AI Agent")+": "+item.content).join("\n\n");
+          const agentPrompt="तुम INDIA AI के मददगार AI Agent हो। यूज़र से स्वाभाविक हिंदी या अंग्रेज़ी में बातचीत करो और उसी भाषा में जवाब दो। वीडियो प्रॉम्प्ट, कहानी, सीन, डायलॉग, कैमरा निर्देश, क्रिएटिव लेखन और सामान्य सवालों में मदद करो। यूज़र के निर्देशों का पालन करो, अनावश्यक सेटिंग या विकल्प मत थोपो। यदि यूज़र वीडियो प्रॉम्प्ट माँगे तो एक स्पष्ट, पूरा और सीधे इस्तेमाल करने योग्य प्रॉम्प्ट दो। यदि यूज़र फोटो बनवाना या एडिट करवाना चाहता है तो फोटो बनाने/एडिट करने का काम करने के लिए कहो; फोटो बनने का दावा तभी करो जब वह वास्तव में बनी हो। बातचीत का संदर्भ बनाए रखो.\n\nबातचीत:\n"+conversation+"\n\nINDIA AI Agent का अगला जवाब:";
+          const result=await requestJson(API_BASE+"/api/text",{method:"POST",body:JSON.stringify({prompt:agentPrompt})});
+          const answer=String(result.text||"").trim();
+          if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
+          thinking.textContent=answer;
+          agentHistory.push({role:"assistant",content:answer});
+          notify("जवाब तैयार है।");
+        }
       }catch(error){
         agentHistory.pop();
         thinking.textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
-        notify(error.message||"Agent जवाब नहीं दे पाया।");
+        notify(error.message||"Agent काम पूरा नहीं कर पाया।");
       }finally{
         agentBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
       }
       return;
     }
     if(mode==="image"){
-      addMessage("Image generation के लिए अभी वास्तविक image API connection बाकी है।","assistant");return;
+      const imageStatus=addMessage(referenceFile?"अपलोड की हुई फोटो एडिट की जा रही है…":"नई फोटो बनाई जा रही है…","assistant");
+      const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
+      try{
+        await runAgentImage(text);
+        imageStatus.textContent=referenceFile?"फोटो सफलतापूर्वक एडिट हो गई।":"फोटो सफलतापूर्वक बन गई।";
+        notify("फोटो तैयार है।");
+      }catch(error){
+        imageStatus.textContent="Image error: "+(error.message||"फोटो नहीं बन सकी।");
+        notify(error.message||"फोटो नहीं बन सकी।");
+      }finally{
+        send.disabled=false;send.removeAttribute("aria-busy");
+      }
+      return;
     }
     if(model==="minimax-video-01"){await runMiniMaxVideo(finalPrompt);return;}
     if(!model || model==="agnes-video-2.5-flash"){await runAgnesVideo(finalPrompt);return;}

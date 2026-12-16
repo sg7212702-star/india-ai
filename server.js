@@ -68,6 +68,23 @@ const privateVideoBucket = firebaseApp && process.env.FIREBASE_STORAGE_BUCKET
   ? getStorage(firebaseApp).bucket(process.env.FIREBASE_STORAGE_BUCKET)
   : null;
 
+app.use((req, res, next) => {
+  const origin = req.get('origin') || '';
+  const allowedOrigins = new Set([
+    'https://sg7212702-star.github.io',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000'
+  ]);
+  if (allowedOrigins.has(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+  }
+  res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  return next();
+});
+
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
   contentSecurityPolicy: {

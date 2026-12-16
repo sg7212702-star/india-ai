@@ -187,7 +187,8 @@ app.get('/api/health', (_req, res) => res.json({
     referenceImageUploadEnabled,
     firebaseAdminConfigured: Boolean(firebaseApp),
     agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),
-    videoGenerationReady: Boolean(process.env.AGNES_API_KEY)
+    minimaxVideoConfigured: Boolean(process.env.REPLICATE_API_TOKEN),
+    videoGenerationReady: Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)
   }
 }));
 
@@ -648,6 +649,69 @@ app.get('/api/agnes/videos/:videoId', async (req, res) => {
   } catch (error) {
     console.error('Agnes status request error:', error?.message || error);
     return res.status(502).json({ error: 'Could not reach Agnes video service. Please retry.' });
+  }
+});
+
+// MiniMax Video-01 through Replicate. Replicate's free runs are limited;
+// once the provider free allowance is exhausted, requests are rejected unless
+// the account has billing enabled. This server never configures billing.
+const minimaxDailyUsage = new Map();
+app.post('/api/minimax/videos', async (req, res) => {
+  const token = process.env.REPLICATE_API_TOKEN;
+  if (!token) return res.status(503).json({ error: 'MiniMax is not configured yet. Add REPLICATE_API_TOKEN to the Render environment.' });
+  const prompt = String(req.body?.prompt || '').trim();
+  if (!prompt || prompt.length > 6000) return res.status(400).json({ error: 'Enter a video prompt up to 6000 characters.' });
+  if (req.body?.hasReferenceImage) return res.status(400).json({ error: 'MiniMax reference-image upload is not enabled in this first connection. Remove the image and use a text prompt.' });
+  const usageKey = `${identity(req)}:${today()}`;
+  const used = minimaxDailyUsage.get(usageKey) || 0;
+  if (used >= 2) return res.status(429).json({ error: 'Daily MiniMax safety limit reached for this IP (2 clips). Try again tomorrow.' });
+  try {
+    const upstream = await fetch('https://api.replicate.com/v1/models/minimax/video-01/predictions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'wait=1' },
+      body: JSON.stringify({ input: { prompt, prompt_optimizer: true } }),
+      signal: AbortSignal.timeout(30000)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      const message = String(data?.detail || data?.error || data?.title || 'Replicate rejected the MiniMax request.').slice(0, 400);
+      console.error('MiniMax create request failed:', upstream.status, message);
+      const safeMessage = upstream.status === 402 || upstream.status === 429
+        ? 'Replicate free runs or account allowance may be exhausted. No further generation will be attempted. Do not add billing if you want to keep using it for ₹0.'
+        : upstream.status === 401 || upstream.status === 403
+          ? 'Replicate API token is invalid or does not have permission. Check the token in Render.'
+          : message;
+      return res.status(upstream.status === 429 ? 429 : 502).json({ error: safeMessage, upstreamStatus: upstream.status });
+    }
+    if (!data.id) return res.status(502).json({ error: 'Replicate did not return a prediction ID.' });
+    minimaxDailyUsage.set(usageKey, used + 1);
+    res.set('Cache-Control', 'no-store');
+    return res.status(202).json({ ok: true, predictionId: String(data.id), status: data.status || 'starting', output: data.output || null });
+  } catch (error) {
+    console.error('MiniMax create request error:', error?.message || error);
+    return res.status(502).json({ error: 'Could not reach Replicate. Please try again later.' });
+  }
+});
+app.get('/api/minimax/videos/:predictionId', async (req, res) => {
+  const token = process.env.REPLICATE_API_TOKEN;
+  if (!token) return res.status(503).json({ error: 'MiniMax is not configured yet. Add REPLICATE_API_TOKEN to Render.' });
+  const predictionId = String(req.params.predictionId || '');
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(predictionId)) return res.status(400).json({ error: 'Invalid MiniMax prediction ID.' });
+  try {
+    const upstream = await fetch(`https://api.replicate.com/v1/predictions/${encodeURIComponent(predictionId)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(20000)
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) return res.status(502).json({ error: 'Could not retrieve MiniMax generation status.' });
+    const status = String(data.status || 'processing').toLowerCase();
+    const output = Array.isArray(data.output) ? data.output[0] : data.output;
+    const videoUrl = typeof output === 'string' ? output : (output?.url || null);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, predictionId, status, videoUrl: status === 'succeeded' ? videoUrl : null, error: status === 'failed' ? (data.error || 'MiniMax video generation failed.') : null });
+  } catch (error) {
+    console.error('MiniMax status request error:', error?.message || error);
+    return res.status(502).json({ error: 'Could not reach Replicate to check MiniMax status.' });
   }
 });
 

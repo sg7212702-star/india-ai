@@ -307,7 +307,7 @@ app.post('/api/text', async (req, res) => {
   if (!prompt || prompt.length > 8000) return res.status(400).json({ error: 'Enter a prompt up to 8000 characters.' });
   if (!spend(identity(req), 'text')) return res.status(429).json({ error: 'Daily text limit reached.' });
   try {
-    const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+    const response = await ai.models.generateContent({ model: 'gemini-3.5-flash-lite', contents: prompt });
     res.json({ text: response.text || '' });
   } catch (e) { res.status(500).json({ error: e?.message || 'Text generation failed.' }); }
 });

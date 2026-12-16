@@ -164,3 +164,39 @@
   #historyButton{width:38px;height:38px;min-width:38px;border-radius:12px}
   #historyButton .history-glyph{font-size:18px}
 }
+
+
+/* Colorful premium INDIA AI branding and compact gradient menu */
+.flow-brand{gap:10px;font-size:15px;font-weight:850;letter-spacing:.13em;color:#fff;text-shadow:0 2px 12px #8b5cf633}
+.flow-brand-icon{
+  width:39px;height:39px;border-radius:14px;display:grid;place-items:center;
+  color:#fff;font-size:23px;
+  background:linear-gradient(135deg,#ff4fc8 0%,#9b5cff 48%,#3d9bff 100%);
+  border:1px solid #ffffff55;
+  box-shadow:0 0 18px #a34fff55,inset 0 1px 3px #ffffff88;
+}
+.flow-brand small{color:#b6a2ff;font-size:8px;letter-spacing:.19em;font-weight:750}
+#historyButton{
+  width:39px;height:39px;min-width:39px;border-radius:13px;
+  border:1px solid #ffffff38;
+  background:linear-gradient(135deg,#292039,#171923 55%,#132333);
+  box-shadow:0 4px 16px #7c3aed35,inset 0 1px #ffffff22;
+}
+#historyButton .history-glyph{
+  color:transparent;
+  width:19px;height:15px;position:relative;display:block;
+  font-size:0;letter-spacing:0;transform:none;
+  background:linear-gradient(90deg,#ff70cf,#a78bfa,#60c8ff);
+  -webkit-mask:linear-gradient(#000 0 0) top/19px 2px no-repeat,
+              linear-gradient(#000 0 0) center/19px 2px no-repeat,
+              linear-gradient(#000 0 0) bottom/19px 2px no-repeat;
+  mask:linear-gradient(#000 0 0) top/19px 2px no-repeat,
+       linear-gradient(#000 0 0) center/19px 2px no-repeat,
+       linear-gradient(#000 0 0) bottom/19px 2px no-repeat;
+}
+@media(max-width:440px){
+ .flow-brand{font-size:13px;gap:8px}
+ .flow-brand-icon{width:36px;height:36px;border-radius:13px}
+ .flow-brand small{font-size:7px}
+ #historyButton{width:37px;height:37px;min-width:37px}
+}

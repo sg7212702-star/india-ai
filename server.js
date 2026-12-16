@@ -107,6 +107,7 @@ app.use(express.json({ limit: '12mb' }));
 app.use(express.static(publicDir));
 
 const daily = new Map();
+let cloudflareImageUsage = { day: today(), count: 0 };
 const limits = {
   text: Number(process.env.DAILY_TEXT_LIMIT || 20),
   image: Number(process.env.DAILY_IMAGE_LIMIT || 3),
@@ -310,6 +311,66 @@ app.post('/api/text', async (req, res) => {
     const response = await ai.models.generateContent({ model: 'gemini-3.5-flash-lite', contents: prompt });
     res.json({ text: response.text || '' });
   } catch (e) { res.status(500).json({ error: e?.message || 'Text generation failed.' }); }
+});
+
+app.post('/api/cloudflare/image', async (req, res) => {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+  if (!accountId || !apiToken) {
+    return res.status(503).json({ error: 'Cloudflare image generation is not configured. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Render environment variables.' });
+  }
+
+  const prompt = String(req.body?.prompt || '').trim();
+  if (!prompt || prompt.length > 2048) {
+    return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
+  }
+  if (req.body?.imageData) {
+    return res.status(400).json({ error: 'FLUX.1 Schnell currently supports new text-to-image generation only. Reference-image editing is not supported by this model.' });
+  }
+
+  // Conservative app-side cap below the documented 10,000-Neuron daily free allocation.
+  // Cloudflare still enforces the account-wide free allocation independently.
+  const day = today();
+  if (cloudflareImageUsage.day !== day) cloudflareImageUsage = { day, count: 0 };
+  if (cloudflareImageUsage.count >= 150) {
+    return res.status(429).json({ error: 'INDIA AI has reached its conservative daily free-image cap (150). Try again after the daily reset.' });
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ prompt, steps: 4 })
+      }
+    );
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) {
+      const detail = payload.errors?.[0]?.message || payload.messages?.[0]?.message || 'Cloudflare rejected the image request.';
+      const status = response.status === 401 || response.status === 403 ? 502 : response.status;
+      return res.status(status).json({ error: detail });
+    }
+    const base64 = payload.result?.image;
+    if (typeof base64 !== 'string' || !base64) {
+      return res.status(502).json({ error: 'Cloudflare did not return an image.' });
+    }
+    const filename = `${crypto.randomUUID()}.jpg`;
+    await fs.writeFile(path.join(generatedDir, filename), Buffer.from(base64, 'base64'));
+    cloudflareImageUsage.count += 1;
+    res.set('Cache-Control', 'no-store');
+    return res.json({
+      url: `/generated/${filename}`,
+      model: '@cf/black-forest-labs/flux-1-schnell',
+      dailyAppImagesRemaining: Math.max(0, 150 - cloudflareImageUsage.count)
+    });
+  } catch (error) {
+    console.error('Cloudflare FLUX image generation failed:', error);
+    return res.status(502).json({ error: 'Cloudflare image generation could not be completed. Check the provider status and try again.' });
+  }
 });
 
 app.post('/api/image', async (req, res) => {

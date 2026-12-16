@@ -249,6 +249,39 @@
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>
   <script type="module" src="./studio-app.js"></script>
-  <script defer src="./menu.js"></script>
+  <script>
+  (function () {
+    const startMenu = () => {
+      const button = document.getElementById('historyButton');
+      const drawer = document.getElementById('appMenu');
+      const shade = document.getElementById('menuBackdrop');
+      const close = document.getElementById('closeAppMenu');
+      if (!button || !drawer || !shade || button.dataset.menuReady) return;
+      button.dataset.menuReady = '1';
+      const open = () => {
+        drawer.classList.add('open');
+        drawer.style.visibility = 'visible';
+        drawer.style.transform = 'translateX(0)';
+        shade.hidden = false;
+        document.body.classList.add('menu-open');
+        drawer.setAttribute('aria-hidden', 'false');
+      };
+      const shut = () => {
+        drawer.classList.remove('open');
+        drawer.style.visibility = '';
+        drawer.style.transform = '';
+        shade.hidden = true;
+        document.body.classList.remove('menu-open');
+        drawer.setAttribute('aria-hidden', 'true');
+      };
+      button.addEventListener('click', function (e) { e.preventDefault(); open(); });
+      close && close.addEventListener('click', shut);
+      shade.addEventListener('click', shut);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startMenu);
+    else startMenu();
+  })();
+  </script>
 </body>
 </html>

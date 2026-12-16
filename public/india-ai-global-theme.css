@@ -145,3 +145,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .model-picker-panel,.menu-message,.flow-toast{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 button:disabled{opacity:.48;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Dedicated admin console finish */
+.admin-shell{color:var(--ui-text)}
+.admin-topbar{border-color:var(--ui-line)}
+.admin-brand{color:#f0f6ff}
+.admin-mark{background:linear-gradient(140deg,#70d7e8,#879eff 60%,#b0a1ff);color:#091321;box-shadow:0 5px 18px rgba(79,151,206,.2)}
+.admin-back,.admin-eyebrow{color:#8edee9}
+.admin-panel,.metric-card{
+  background:linear-gradient(145deg,rgba(22,36,57,.94),rgba(13,23,39,.96));
+  border-color:var(--ui-line);box-shadow:0 14px 42px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.035);
+}
+.admin-panel h2,.admin-toolbar h2,.admin-section-heading h2{color:#edf4ff}
+.admin-button{background:linear-gradient(145deg,#1b2d45,#142238);border-color:rgba(112,215,232,.22);color:#eaf4ff}
+.admin-button:hover{border-color:#70d7e8;background:rgba(112,215,232,.1)}
+.metric-number{color:#f0f6ff}
+.table-wrap{border-color:var(--ui-line)}
+th{background:rgba(112,215,232,.055);color:#b8cbe0}
+th,td{border-bottom-color:var(--ui-line)}
+select{background:#0e1a2c;color:#edf4ff;border-color:var(--ui-line)}
+.admin-footer{border-color:var(--ui-line);color:#91a3bc}

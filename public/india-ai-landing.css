@@ -78,3 +78,9 @@
 @keyframes studioReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.landing-models{padding:0 18px 35px}.landing-models-heading{gap:7px}.landing-models-heading strong{font-size:13px}.landing-models-heading small{width:100%}.landing-model-chip{min-width:180px}}
 @media(prefers-reduced-motion:reduce){.landing-models-track{animation:none!important}.landing-exit{transition:none!important}#flowApp.studio-entering{animation:none!important}}
+
+/* v4 mobile visibility and tap-target fix */
+.landing-orbit-scene{pointer-events:none!important;z-index:0}
+.landing-hero{position:relative;z-index:1}
+.landing-models{position:relative;z-index:2}
+.landing-start{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation}

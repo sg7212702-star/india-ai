@@ -307,14 +307,31 @@ app.post('/api/text', async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
   if (!prompt || prompt.length > 8000) return res.status(400).json({ error: 'Enter a prompt up to 8000 characters.' });
   if (!spend(identity(req), 'text')) return res.status(429).json({ error: 'Daily text limit reached.' });
-  try {
-    const response = await ai.models.generateContent({
-      model: process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite',
-      contents: prompt,
-      config: { maxOutputTokens: Math.min(8192, Math.max(1024, Number(process.env.GEMINI_TEXT_MAX_OUTPUT_TOKENS || 8192))) }
-    });
-    res.json({ text: response.text || '' });
-  } catch (e) { res.status(500).json({ error: e?.message || 'Text generation failed.' }); }
+  const model = process.env.GEMINI_TEXT_MODEL || 'gemini-3.5-flash-lite';
+  const config = { maxOutputTokens: Math.min(8192, Math.max(1024, Number(process.env.GEMINI_TEXT_MAX_OUTPUT_TOKENS || 8192))) };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await ai.models.generateContent({ model, contents: prompt, config });
+      return res.json({ text: response.text || '', model });
+    } catch (e) {
+      const message = String(e?.message || '');
+      const status = Number(e?.status || e?.code || message.match(/HTTP\\s*(\\d{3})/i)?.[1] || 0);
+      const temporary = status === 503 || status === 502 || status === 504 ||
+        /UNAVAILABLE|high demand|overloaded|temporarily unavailable/i.test(message);
+      if (temporary && attempt < 2) {
+        await new Promise(resolve => setTimeout(resolve, 900 * (attempt + 1)));
+        continue;
+      }
+      console.error('Gemini text generation failed:', e);
+      return res.status(temporary ? 503 : (status >= 400 && status < 600 ? status : 500)).json({
+        error: temporary
+          ? 'Gemini is temporarily busy. Please wait a moment and try again.'
+          : (message || 'Text generation failed.'),
+        retryable: temporary,
+        model
+      });
+    }
+  }
 });
 
 app.post('/api/cloudflare/image', async (req, res) => {

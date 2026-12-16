@@ -242,3 +242,15 @@
 .menu-backdrop[hidden],.menu-message[hidden]{display:none!important}
 body.menu-open{overflow:hidden}
 @media(max-width:440px){.app-menu{width:min(340px,90vw);padding-left:14px;padding-right:14px}.menu-item{min-height:59px}}
+
+
+/* Functional drawer sub-pages */
+.menu-back{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #ffffff1c;border-radius:11px;background:#ffffff0b;color:#eee;font-size:23px}
+.menu-back span{font-size:9px;letter-spacing:.16em;font-weight:800;color:#aaa5bb}
+.menu-page{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 5px 30px}
+.menu-page-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:19px;margin-bottom:18px;font-size:30px;color:#fff;background:linear-gradient(135deg,#ed54bd,#8859ef 55%,#3b9fe9);box-shadow:0 8px 28px #9255e955}
+.menu-page h2{margin:0;color:#fff;font-size:23px;letter-spacing:-.035em;font-weight:800}
+.menu-page-sub{margin:8px 0 20px;color:#bcb7cc;font-size:12px;line-height:1.5}
+.menu-page-note{width:100%;padding:16px;border:1px solid #ffffff16;border-radius:16px;background:linear-gradient(145deg,#ffffff0b,#ffffff05);color:#c9c6d3;font-size:12px;line-height:1.75;white-space:normal}
+.menu-page-action{width:100%;min-height:49px;margin-top:18px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;border:1px solid #d5a2ff55;border-radius:14px;background:linear-gradient(105deg,#71358e,#49377e 55%,#245d83);color:white;font-size:13px;font-weight:750;box-shadow:0 7px 22px #7138a533}
+.menu-page-action span{font-size:19px}

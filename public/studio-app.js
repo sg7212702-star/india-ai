@@ -400,11 +400,23 @@
   function isAgentImageRequest(text){
     return /image|photo|picture|portrait|फोटो|तस्वीर|चित्र|इमेज/i.test(text);
   }
+  function strengthenImagePrompt(userPrompt){
+    const p=String(userPrompt||"").trim();
+    const female=/(\\bgirl\\b|\\bwoman\\b|\\blady\\b|\\bfemale\\b|\\bmother\\b|\\bdaughter\\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
+    const male=/(\\bboy\\b|\\bman\\b|\\bmale\\b|\\bgentleman\\b|\\bfather\\b|\\bson\\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const subjectRule=female&&!male
+      ? "MANDATORY SUBJECT: depict one clearly female person, an Indian girl/woman as requested. Do not depict a boy, man, or male person."
+      : male&&!female
+      ? "MANDATORY SUBJECT: depict one clearly male person as requested. Do not depict a girl, woman, or female person."
+      : "MANDATORY SUBJECT: follow the exact subject, number of people, and identity requested by the user. Do not substitute the subject.";
+    return "Follow the user's request literally. User prompt (preserve its meaning): "+p+". "+subjectRule+" Do not invent a different gender, age, character, setting, weather, clothing, props, or background. Use only details explicitly requested; if a detail is not specified, choose a natural, neutral, context-appropriate option and do not add dramatic scenery such as snow, ice, mountains, or fantasy elements without instruction. Make the requested subject the clear main focus. High-detail, photorealistic, polished image.";
+  }
   async function runAgentImage(promptText){
     if(referenceFile){
       throw new Error("FLUX.1 Schnell से अभी नई फोटो बन सकती है, अपलोड की हुई फोटो एडिट नहीं होती। फोटो एडिटिंग के लिए अलग मुफ्त मॉडल जोड़ना होगा।");
     }
-    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:promptText})});
+    const guardedPrompt=strengthenImagePrompt(promptText);
+    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt})});
     if(!result.url)throw new Error("FLUX Image API ने फोटो URL नहीं लौटाया।");
     const imageUrl=new URL(result.url,API_BASE).href;
     addMedia(imageUrl,"image");

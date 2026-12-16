@@ -8,6 +8,7 @@
   <title>INDIA AI — Movie Creation Studio</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./india-ai-premium.css">
+  <link rel="stylesheet" href="./studio-app.css">
 </head>
 <body>
   <main class="shell">
@@ -15,6 +16,11 @@
       <div class="brand"><div class="brand-mark">✦</div><div>INDIA AI<small>Movie Creation Studio</small></div></div>
       <div class="top-actions"><span class="pill"><strong>PREVIEW</strong> · generation engine not connected</span><button class="ghost" id="importDrafts" type="button">Import drafts</button><input id="draftImportFile" type="file" accept="application/json,.json" hidden><button class="ghost" id="downloadAll">Export drafts</button></div>
     </header>
+    <nav class="studio-nav" id="studioNav" aria-label="Main studio navigation">
+      <button type="button" data-view="video" aria-selected="true"><span>🎬</span> Create Video</button>
+      <button type="button" data-view="image" aria-selected="false"><span>✦</span> Create Image</button>
+      <button type="button" data-view="creations" aria-selected="false"><span>▣</span> My Creations</button>
+    </nav>
     <section class="auth-panel panel" aria-labelledby="accountTitle">
       <div class="auth-heading">
         <div><h2 id="accountTitle">Your account</h2><p>Sign in to see your private generation quota.</p></div>
@@ -44,6 +50,15 @@
       </div>
       <p class="auth-footnote">Firebase Web configuration is public project metadata. Admin credentials remain server-only and must never be placed in this page.</p>
     </section>
+    <section class="panel image-studio" id="imageStudio" hidden aria-labelledby="imageStudioTitle">
+      <div class="status-top"><h2 id="imageStudioTitle">AI Image Studio</h2><span class="engine-state" id="imageEngineState">Checking model…</span></div>
+      <p class="intro">अपने आइडिया से नई इमेज बनाएँ। प्रॉम्प्ट साफ और विस्तार से लिखें।</p>
+      <div class="field"><div class="label-row"><label for="imagePrompt">Image prompt</label><span class="hint">Up to 5,000 characters</span></div><textarea class="control" id="imagePrompt" maxlength="5000" placeholder="A cinematic, ultra-realistic 3D scene of…"></textarea></div>
+      <div class="image-actions"><button class="primary" id="generateImage" type="button">✦ Generate image</button><button class="secondary" id="downloadGeneratedImage" type="button">Download image</button></div>
+      <p class="jobs-status" id="imageStatus" role="status" aria-live="polite">Image model availability is checked automatically.</p>
+      <div class="image-output" id="imageOutput"><img id="generatedImage" alt="Generated image preview"><div class="output-meta">Generated with INDIA AI</div></div>
+      <div class="engine-note">ध्यान दें: इमेज जनरेशन तभी चलेगा जब सर्वर पर Gemini API और उसकी अनुमति कॉन्फ़िगर हो। API key वेबसाइट के कोड में नहीं रखी जाती।</div>
+    </section>
     <section class="panel jobs-panel" id="jobsDashboard" hidden aria-labelledby="jobsTitle">
       <div class="jobs-heading">
         <div><h2 id="jobsTitle">Your recent generations</h2><p>Private jobs from your account. Refreshes automatically while a job is active.</p></div>
@@ -66,7 +81,7 @@
             <div class="segmented" id="inputModes" role="group" aria-label="Input mode">
               <button type="button" data-mode="prompt" aria-pressed="true">Text prompt</button>
               <button type="button" data-mode="story" aria-pressed="false">Full story</button>
-              <button type="button" data-mode="photo-story" aria-pressed="false">Photo + story</button>
+              <button type="button" data-mode="photo-story" aria-pressed="false">Image + story</button>
             </div>
           </div>
           <div class="field" id="promptField"><div class="label-row"><label for="prompt">Describe your video</label><span class="hint">Up to 2,000 characters</span></div><textarea class="control" id="prompt" maxlength="2000" placeholder="Example: An old village temple at dusk, a mysterious blue light appears near the river..."></textarea></div>
@@ -86,7 +101,7 @@
           </div>
           <div class="two-col">
             <div class="field"><div class="label-row"><label for="ratio">Video format</label></div><select class="control select" id="ratio"><option value="9:16">9:16 · Shorts / Reels</option><option value="16:9">16:9 · YouTube landscape</option></select></div>
-            <div class="field"><div class="label-row"><label for="duration">Target length</label></div><select class="control select" id="duration"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes (target)</option></select></div>
+            <div class="field"><div class="label-row"><label for="duration">Target length</label></div><select class="control select" id="duration"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes · Maximum</option></select></div>
           </div>
           <div class="field">
             <div class="label-row"><label>Voice and sound</label><span class="hint">Audio plan</span></div>
@@ -152,5 +167,6 @@
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>
+  <script type="module" src="./studio-app.js"></script>
 </body>
 </html>

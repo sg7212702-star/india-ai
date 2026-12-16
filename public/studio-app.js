@@ -98,7 +98,7 @@
       "CINEMATIC QUALITY: coherent lighting, detailed environment, depth, stable exposure, natural motion blur and consistent color grading.",
       "CONTINUITY: Preserve the described characters, face, body proportions, clothing, props and location throughout. Do not add or duplicate unrequested characters.",
       "AVOID: frozen poses, static camera, abrupt morphing, flicker, warped anatomy, extra limbs, duplicate subjects, random scene changes, text overlays, logos and watermarks.",
-      "USER'S ORIGINAL SCENE: "+source
+      "USER'S ORIGINAL SCENE: "+source.slice(0,3800)
     ].join("\n\n");
   }
   const API_BASE = "https://india-ai-afcy.onrender.com";

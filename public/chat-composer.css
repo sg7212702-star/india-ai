@@ -136,3 +136,31 @@
  .duration-setting{grid-column:1/-1}
  .settings-hint{font-size:9px;margin-top:6px}
 }
+
+/* More room for the conversation: remove workspace switch and compact top menu */
+.agent-tools-switch{display:none!important}
+.chat-thread{padding-top:14px;padding-bottom:16px}
+.chat-welcome{margin:auto}
+.chat-composer{padding-top:7px}
+#historyButton{
+  width:40px;height:40px;min-width:40px;
+  border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#24262c,#15161a);
+  border:1px solid #383a42;
+  box-shadow:0 3px 10px #0007,inset 0 1px #ffffff12;
+}
+#historyButton .history-glyph{
+  display:block;font-family:Arial,sans-serif;
+  font-size:19px;font-weight:500;line-height:1;
+  letter-spacing:-2px;color:#e7e8ed;
+  transform:scaleX(.94);
+}
+.flow-top{height:60px;flex-basis:60px;padding:0 16px}
+@media(max-width:440px){
+  .chat-thread{padding-top:10px;padding-bottom:12px}
+  .chat-composer{padding-top:5px}
+  .flow-top{height:56px;flex-basis:56px;padding:0 14px}
+  #historyButton{width:38px;height:38px;min-width:38px;border-radius:12px}
+  #historyButton .history-glyph{font-size:18px}
+}

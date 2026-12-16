@@ -103,7 +103,7 @@ app.use(helmet({
 }));
 app.use(morgan('tiny'));
 app.use('/api/assets/reference-photo', express.json({ limit: '7mb' }));
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '12mb' }));
 app.use(express.static(publicDir));
 
 const daily = new Map();
@@ -315,23 +315,38 @@ app.post('/api/text', async (req, res) => {
 app.post('/api/image', async (req, res) => {
   if (!requireGeminiEnabled(res)) return;
   const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 5000) return res.status(400).json({ error: 'Enter an image prompt up to 5000 characters.' });
+  const imageData = typeof req.body?.imageData === 'string' ? req.body.imageData : '';
+  const inputMime = String(req.body?.mimeType || '');
+  if (!prompt || prompt.length > 5000) return res.status(400).json({ error: 'Enter an image instruction up to 5000 characters.' });
+  if (imageData && !['image/png', 'image/jpeg', 'image/webp'].includes(inputMime)) {
+    return res.status(400).json({ error: 'Upload a PNG, JPG or WebP image.' });
+  }
+  if (imageData && (imageData.length > 11_200_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(imageData))) {
+    return res.status(400).json({ error: 'The uploaded image is too large or invalid. Keep it under 8 MB.' });
+  }
   if (!spend(identity(req), 'image')) return res.status(429).json({ error: 'Daily image limit reached.' });
   try {
+    const contents = imageData
+      ? [{ inlineData: { mimeType: inputMime, data: imageData } }, { text: 'Edit the uploaded image according to these instructions. Preserve all parts not mentioned by the user. Return the edited image. Instructions: ' + prompt }]
+      : prompt;
     const response = await ai.models.generateContent({
       model: 'gemini-3.1-flash-image-preview',
-      contents: prompt,
+      contents,
       config: { responseModalities: ['TEXT', 'IMAGE'] }
     });
     const parts = response.candidates?.[0]?.content?.parts || [];
     const imagePart = parts.find(p => p.inlineData?.data);
     if (!imagePart) return res.status(502).json({ error: 'The model did not return an image.' });
     const mime = imagePart.inlineData.mimeType || 'image/png';
-    const ext = mime.includes('jpeg') ? 'jpg' : 'png';
+    const ext = mime.includes('jpeg') ? 'jpg' : mime.includes('webp') ? 'webp' : 'png';
     const filename = `${crypto.randomUUID()}.${ext}`;
     await fs.writeFile(path.join(generatedDir, filename), Buffer.from(imagePart.inlineData.data, 'base64'));
-    res.json({ url: `/generated/${filename}` });
-  } catch (e) { res.status(500).json({ error: e?.message || 'Image generation failed.' }); }
+    res.set('Cache-Control', 'no-store');
+    return res.json({ url: `/generated/${filename}`, edited: Boolean(imageData) });
+  } catch (e) {
+    console.error('Image generation/edit failed:', e);
+    return res.status(500).json({ error: e?.message || 'Image generation or editing failed.' });
+  }
 });
 
 function normalizeGenerationRequest(body = {}) {

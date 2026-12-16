@@ -39,9 +39,22 @@
           <button class="inline-select" id="languageButton" type="button" aria-label="Prompt language">HI <span>⌄</span></button>
           <select class="inline-select model-select" id="flowModel" aria-label="AI model">
             <option value="">Model…</option>
-            <option value="veo">Google Veo · API needed</option>
-            <option value="gemini">Gemini · API needed</option>
-            <option value="other">Other model · API needed</option>
+            <optgroup label="FREE API / LIMITED">
+              <option value="agnes-video-2.5-flash">Agnes Video 2.5 Flash · Free limited</option>
+              <option value="cogvideox-flash">CogVideoX-Flash · Free API</option>
+            </optgroup>
+            <optgroup label="FREE TRIAL / TEST RUNS">
+              <option value="seedance-1-0-pro-250528">Seedance 1.0 Pro · Trial credits</option>
+              <option value="seedance-1-0-pro-fast-251015">Seedance 1.0 Pro Fast · Trial credits</option>
+              <option value="minimax-video-01">MiniMax Video-01 · Free test runs</option>
+            </optgroup>
+            <optgroup label="OPEN-WEIGHT · GPU HOSTING REQUIRED">
+              <option value="wan-2.2">Wan 2.2 · Self-host</option>
+              <option value="hunyuanvideo-1.5">HunyuanVideo 1.5 · Self-host</option>
+              <option value="ltx-2">LTX-2 · Self-host</option>
+              <option value="mochi-1">Mochi 1 · Self-host</option>
+              <option value="cogvideox">CogVideoX · Self-host</option>
+            </optgroup>
           </select>
           <button class="inline-select settings-inline" id="settingsButton" type="button" aria-label="Generation settings"><span>⚙</span> Settings</button>
           <button class="round-icon mic-button" id="micButton" type="button" aria-label="Voice input">🎙</button>

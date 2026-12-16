@@ -142,6 +142,25 @@
     if(!response.ok)throw new Error(data.error||("Server request failed ("+response.status+")."));
     return data;
   }
+  function enhanceProcessingCard(statusMessage, provider){
+    statusMessage.classList.add("generation-card");
+    const visual=document.createElement("div");
+    visual.className="magic-loader";
+    visual.setAttribute("aria-hidden","true");
+    visual.innerHTML='<div class="magic-orbit orbit-one"></div><div class="magic-orbit orbit-two"></div><div class="magic-core">✦</div><span class="magic-spark spark-one">✧</span><span class="magic-spark spark-two">✦</span><span class="magic-spark spark-three">✧</span>';
+    const heading=document.createElement("div");
+    heading.className="generation-heading";
+    heading.textContent="✨ आपका सिनेमैटिक वीडियो तैयार हो रहा है";
+    const sub=document.createElement("div");
+    sub.className="generation-subtitle";
+    sub.textContent="AI आपकी कहानी को जादुई दृश्यों में बदल रहा है";
+    const body=statusMessage.querySelector(".message-text");
+    statusMessage.insertBefore(visual,body);
+    statusMessage.insertBefore(heading,body);
+    statusMessage.insertBefore(sub,body);
+    body.classList.add("generation-detail");
+    body.textContent=provider+" से कनेक्शन हो गया है। दृश्य, रोशनी और रंग तैयार किए जा रहे हैं…";
+  }
   async function runAgnesVideo(text){
     if(generationBusy)return;
     if(referenceFile){notify("Agnes text-to-video endpoint अभी reference image upload स्वीकार नहीं करता। Attachment हटाकर text prompt से प्रयास करें।");return;}
@@ -157,6 +176,7 @@
     let statusMessage=null;
     try{
       statusMessage=addMessage("Agnes को वीडियो अनुरोध भेजा जा रहा है…","assistant");
+      enhanceProcessingCard(statusMessage,"Agnes");
       const created=await requestJson(API_BASE+"/api/agnes/videos",{method:"POST",body:JSON.stringify({prompt:text,seconds,aspect_ratio:ratio})});
       if(!created.videoId)throw new Error("Agnes ने वीडियो task ID नहीं लौटाई।");
       notify("वीडियो अनुरोध स्वीकार हुआ। अब generation status जाँचा जा रहा है…");
@@ -194,6 +214,7 @@
     let statusMessage=null;
     try{
       statusMessage=addMessage("MiniMax को वीडियो अनुरोध भेजा जा रहा है…","assistant");
+      enhanceProcessingCard(statusMessage,"MiniMax");
       const created=await requestJson(API_BASE+"/api/minimax/videos",{method:"POST",body:JSON.stringify({prompt:text})});
       if(!created.predictionId)throw new Error("MiniMax ने prediction ID नहीं लौटाई।");
       statusMessage.querySelector(".message-text").textContent="MiniMax वीडियो बना रहा है…";

@@ -597,8 +597,23 @@ app.post('/api/agnes/videos', async (req, res) => {
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error('Agnes create request failed:', upstream.status, data?.error?.message || data?.message || 'upstream error');
-      return res.status(upstream.status === 429 ? 429 : 502).json({ error: 'Agnes could not accept the video request. Check the Agnes account quota and try again later.' });
+      const upstreamMessage = String(
+        data?.error?.message || data?.message || data?.error || 'No error details returned by Agnes.'
+      ).slice(0, 500);
+      const upstreamCode = String(data?.error?.code || data?.code || '').slice(0, 100);
+      console.error('Agnes create request failed:', upstream.status, upstreamCode, upstreamMessage);
+      const retryable = [408, 429, 500, 502, 503, 504, 520, 522, 524].includes(upstream.status);
+      const safeMessage = upstream.status === 401 || upstream.status === 403
+        ? 'Agnes rejected the API key or its permissions. Check the key in the Agnes account.'
+        : upstream.status === 429 || upstream.status === 503
+          ? 'Agnes is rate-limiting requests or its video queue is busy. Wait and retry.'
+          : upstreamMessage;
+      return res.status(upstream.status === 429 ? 429 : 502).json({
+        error: `Agnes API rejected the request (HTTP ${upstream.status}): ${safeMessage}`,
+        upstreamStatus: upstream.status,
+        upstreamCode: upstreamCode || null,
+        retryable
+      });
     }
     const videoId = data.video_id || data.id || data.task_id;
     if (!videoId) return res.status(502).json({ error: 'Agnes response did not include a video task ID.' });

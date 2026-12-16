@@ -44,12 +44,24 @@
     ["काल्पनिक दुनिया","https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=520&auto=format&fit=crop&q=82","एक शानदार काल्पनिक दुनिया"],
     ["एक्शन सीन","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=520&auto=format&fit=crop&q=82","कहानी का एक्शन दृश्य"],
     ["नया कैरेक्टर","https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=520&auto=format&fit=crop&q=82","कहानी के लिए नया कैरेक्टर"]]};
+  let visualSuggestionCycle=0;
   function updateVisualSuggestions(latestText){
     const historyText=agentHistory.slice(-6).map(x=>x.content).join(" ");
-    const storyContext=/कहानी|स्टोरी|स्क्रिप्ट|सीन|दृश्य|पात्र|किरदार|story|script|scene|character/i.test(latestText+" "+historyText);
-    const set=visualSets.find(item=>item.test.test(latestText))||visualSets.find(item=>item.test.test(historyText))||(storyContext?storyVisualSet:defaultVisualSet);
-    visualTitle.textContent=set.title;visualTrack.replaceChildren();
-    set.items.forEach(([label,src,promptText])=>{
+    const combinedText=latestText+" "+historyText;
+    const storyContext=/कहानी|स्टोरी|स्क्रिप्ट|सीन|दृश्य|पात्र|किरदार|story|script|scene|character/i.test(combinedText);
+    const matched=visualSets.find(item=>item.test.test(latestText))||visualSets.find(item=>item.test.test(historyText));
+    const baseSet=matched||(storyContext?storyVisualSet:defaultVisualSet);
+    const cycle=visualSuggestionCycle++;
+    const angleIdeas=["नया वाइड-एंगल कैमरा दृश्य","ड्रोन कैमरा से ऊपर का दृश्य","लो-एंगल सिनेमैटिक दृश्य","रात का नया सिनेमैटिक दृश्य","बारिश और धुंध वाला नया दृश्य","क्लोज-अप डिटेल दृश्य"];
+    const items=baseSet.items.map(([label,src,promptText],index)=>{
+      const idea=angleIdeas[(cycle+index)%angleIdeas.length];
+      return [idea+" — "+label,src,promptText+"; "+idea];
+    });
+    const shift=cycle%items.length;
+    const rotated=items.slice(shift).concat(items.slice(0,shift));
+    visualTitle.textContent=baseSet.title+" · नए विजुअल आइडिया";
+    visualTrack.replaceChildren();
+    rotated.forEach(([label,src,promptText])=>{
       const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";
       const img=document.createElement("img");img.src=src;img.alt=label;img.loading="lazy";
       const caption=document.createElement("span");caption.textContent=label;

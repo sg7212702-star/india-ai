@@ -169,7 +169,8 @@ app.get('/api/health', (_req, res) => res.json({
     generationQueueEnabled,
     referenceImageUploadEnabled,
     firebaseAdminConfigured: Boolean(firebaseApp),
-    agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),\n    videoGenerationReady: false
+    agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),
+    videoGenerationReady: false
   }
 }));
 

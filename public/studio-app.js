@@ -6,6 +6,55 @@
   let mode="video", workspace="agents", ratio="9:16", quality="720p", count=1, referenceFile=null, referenceUrl="";
   const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), status=$("composerStatus");
   const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
+  const visualSuggestions=$("visualSuggestions"), visualTrack=$("visualSuggestionsTrack"), visualTitle=$("visualSuggestionsTitle");
+  const visualSets=[
+    {test:/जंगल|वन|शेर|बाघ|हाथी|लोमड़ी|भेड़िया|पक्षी|जानवर|lion|tiger|forest|jungle|animal/i,title:"आपकी कहानी के जंगल वाले दृश्य",items:[
+      ["घना रहस्यमयी जंगल","https://images.unsplash.com/photo-1448375240586-882707db888b?w=520&auto=format&fit=crop&q=82","जंगल का सिनेमैटिक दृश्य"],
+      ["शेर का क्लोज सीन","https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=520&auto=format&fit=crop&q=82","शेर का दमदार सिनेमैटिक दृश्य"],
+      ["पहाड़ी रास्ता","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=520&auto=format&fit=crop&q=82","पहाड़ी रास्ते पर अगला दृश्य"],
+      ["नदी किनारे का सीन","https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?w=520&auto=format&fit=crop&q=82","जंगल की नदी का दृश्य"]]},
+    {test:/राजा|रानी|महल|किला|युद्ध|तलवार|योद्धा|king|castle|warrior|sword/i,title:"कहानी के शाही और एक्शन दृश्य",items:[
+      ["भव्य किला","https://images.unsplash.com/photo-1520637836862-4d197d17c50a?w=520&auto=format&fit=crop&q=82","किले का सिनेमैटिक दृश्य"],
+      ["युद्ध का मैदान","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=520&auto=format&fit=crop&q=82","युद्धभूमि का दृश्य"],
+      ["रहस्यमयी महल","https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=520&auto=format&fit=crop&q=82","महल का अगला दृश्य"],
+      ["पहाड़ी किला","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=520&auto=format&fit=crop&q=82","किले के आसपास का दृश्य"]]},
+    {test:/अंतरिक्ष|रोबोट|भविष्य|साइंस|स्पेस|ग्रह|space|robot|future|sci.?fi/i,title:"आपके आइडिया के साइंस-फिक्शन दृश्य",items:[
+      ["अंतरिक्ष स्टेशन","https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=520&auto=format&fit=crop&q=82","अंतरिक्ष स्टेशन का दृश्य"],
+      ["दूर का ग्रह","https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=520&auto=format&fit=crop&q=82","दूर ग्रह का सिनेमैटिक दृश्य"],
+      ["भविष्य का शहर","https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=520&auto=format&fit=crop&q=82","फ्यूचरिस्टिक शहर का दृश्य"],
+      ["टेक्नोलॉजी लैब","https://images.unsplash.com/photo-1518770660439-4636190af475?w=520&auto=format&fit=crop&q=82","हाई-टेक लैब का दृश्य"]]},
+    {test:/गेम|game|योद्धा|फाइट|लड़ाई|ओपन.?वर्ल्ड|मैप|गेमिंग/i,title:"आपके गेम के कॉन्सेप्ट फोटो",items:[
+      ["ओपन वर्ल्ड मैप","https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=520&auto=format&fit=crop&q=82","ओपन-वर्ल्ड गेम मैप का कॉन्सेप्ट"],
+      ["प्राचीन युद्धभूमि","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=520&auto=format&fit=crop&q=82","गेम की युद्धभूमि"],
+      ["पहाड़ी गेम वर्ल्ड","https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=520&auto=format&fit=crop&q=82","गेम का पहाड़ी वातावरण"],
+      ["रहस्यमयी जंगल मैप","https://images.unsplash.com/photo-1448375240586-882707db888b?w=520&auto=format&fit=crop&q=82","गेम का जंगल मैप"]]},
+    {test:/प्यार|दोस्ती|परिवार|दादा|दादी|बच्चा|बचाव|मदद|गांव|village|family|friend|love/i,title:"कहानी के भावनात्मक दृश्य",items:[
+      ["गांव की सुबह","https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=520&auto=format&fit=crop&q=82","गांव की सुबह का दृश्य"],
+      ["बारिश का दृश्य","https://images.unsplash.com/photo-1501691223387-dd0500403074?w=520&auto=format&fit=crop&q=82","बारिश में भावनात्मक दृश्य"],
+      ["सूर्यास्त का रास्ता","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=520&auto=format&fit=crop&q=82","सूर्यास्त का दृश्य"],
+      ["घर का आंगन","https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=520&auto=format&fit=crop&q=82","घर और परिवार का दृश्य"]]}
+  ];
+  const defaultVisualSet={title:"आप क्या बनाना चाहते हैं?",items:[
+    ["कहानी का मुख्य दृश्य","https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=520&auto=format&fit=crop&q=82","कहानी का सिनेमैटिक मुख्य दृश्य"],
+    ["काल्पनिक दुनिया","https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=520&auto=format&fit=crop&q=82","एक शानदार काल्पनिक दुनिया"],
+    ["एक्शन सीन","https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=520&auto=format&fit=crop&q=82","कहानी का एक्शन दृश्य"],
+    ["नया कैरेक्टर","https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=520&auto=format&fit=crop&q=82","कहानी के लिए नया कैरेक्टर"]]};
+  function updateVisualSuggestions(latestText){
+    const set=visualSets.find(item=>item.test.test(latestText))||visualSets.find(item=>item.test.test(agentHistory.slice(-6).map(x=>x.content).join(" ")))||defaultVisualSet;
+    visualTitle.textContent=set.title;visualTrack.replaceChildren();
+    set.items.forEach(([label,src,promptText])=>{
+      const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";
+      const img=document.createElement("img");img.src=src;img.alt=label;img.loading="lazy";
+      const caption=document.createElement("span");caption.textContent=label;
+      button.append(img,caption);
+      button.addEventListener("click",()=>{
+        prompt.value="मेरी चल रही बातचीत/कहानी के अनुसार "+promptText+" की एक शानदार, हाई-क्वालिटी 3D सिनेमैटिक फोटो बनाओ। कहानी के पात्रों और उनके लुक की निरंतरता बनाए रखो।";
+        setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");
+      });
+      visualTrack.appendChild(button);
+    });
+    visualSuggestions.hidden=false;
+  }
   const notify=message=>{status.textContent=message;};
   async function copyText(value,button){
     const text=String(value||"");
@@ -253,6 +302,7 @@
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
+    updateVisualSuggestions(text);
     const model=$("flowModel").value;
     const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
     if(mode==="video")addMessage("आपके प्रॉम्प्ट के अनुसार वीडियो सेटिंग अपने-आप चुनी गई हैं।","assistant");

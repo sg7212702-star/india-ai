@@ -314,3 +314,12 @@ body.menu-open{overflow:hidden}
 .generation-card .message-copy{position:relative;margin-top:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#eae7ff}
 @keyframes magic-spin{to{rotate:360deg}}@keyframes magic-pulse{0%,100%{transform:scale(.92);filter:hue-rotate(0)}50%{transform:scale(1.12);filter:hue-rotate(35deg)}}@keyframes magic-float{0%,100%{transform:translateY(0) scale(.85);opacity:.55}50%{transform:translateY(-9px) scale(1.2);opacity:1}}@keyframes magic-shimmer{to{background-position:-220% 0}}
 @media(prefers-reduced-motion:reduce){.magic-loader *,.generation-card:before{animation:none!important}}
+
+/* Compact transparent glass status: keep the original live status wording */
+.chat-message.generation-card{width:min(100%,560px);max-width:100%;padding:12px 14px;border:1px solid rgba(190,180,255,.28);border-radius:16px;background:linear-gradient(115deg,rgba(255,255,255,.075),rgba(153,125,255,.075),rgba(255,255,255,.035));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 7px 22px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.12)}
+.generation-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.generation-status-row .message-text{flex:1;min-width:0;color:#f0edff;font-size:13px;line-height:1.55}
+.generation-magic-icon{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:9px;color:#fff;font-size:17px;background:linear-gradient(135deg,rgba(95,219,255,.32),rgba(178,111,255,.42),rgba(255,130,206,.35));border:1px solid rgba(226,205,255,.42);box-shadow:0 0 13px rgba(174,123,255,.25);animation:small-magic-glow 2.4s ease-in-out infinite}
+.generation-card .message-copy{margin-top:7px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+@keyframes small-magic-glow{0%,100%{filter:saturate(.9);transform:scale(.96)}50%{filter:saturate(1.35);transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.generation-magic-icon{animation:none}}

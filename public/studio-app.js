@@ -151,8 +151,8 @@
     icon.className="generation-magic-icon";
     icon.setAttribute("aria-hidden","true");
     icon.textContent="✦";
-    row.append(body,icon);
     statusMessage.insertBefore(row,body);
+    row.append(body,icon);
   }
   async function runAgnesVideo(text){
     if(generationBusy)return;

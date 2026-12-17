@@ -511,25 +511,47 @@
   }
   function strengthenImagePrompt(userPrompt){
     const p=String(userPrompt||"").trim();
-    const female=/(\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
-    const male=/(\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
-    const peopleRequested=/(\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट)/i.test(p);
+    const lower=p.toLowerCase();
+    // Exact named-subject recipes put the requested object first because image models
+    // often overweight early prompt tokens. Keep this list additive and deterministic.
+    const exactSubjects=[
+      {match:/तरबूज|तरबूज़|watermelon|water melon/i,subject:"WATERMELON (तरबूज)",prompt:"A premium photorealistic studio product photograph of ONE clearly recognizable ripe watermelon as the sole main subject. Show the watermelon with its natural dark-green striped rind, oval round shape and realistic surface texture, on a simple clean neutral studio surface. The watermelon must dominate the frame and be unmistakably a watermelon."},
+      {match:/संतरा|नारंगी फल|orange fruit|oranges?/i,subject:"ORANGE FRUIT",prompt:"A premium photorealistic studio product photograph of the exact orange fruit requested, with natural orange peel texture, as the sole main subject on a simple clean neutral studio surface."},
+      {match:/सेब|apple|apples/i,subject:"APPLE",prompt:"A premium photorealistic studio product photograph of the exact apple fruit requested, with natural skin texture, as the sole main subject on a simple clean neutral studio surface."},
+      {match:/आम|mango|mangos|mangoes/i,subject:"MANGO",prompt:"A premium photorealistic studio product photograph of the exact ripe mango fruit requested, with natural mango skin texture, as the sole main subject on a simple clean neutral studio surface."},
+      {match:/केला|banana|bananas/i,subject:"BANANA",prompt:"A premium photorealistic studio product photograph of the exact banana fruit requested, with natural yellow peel and realistic details, as the sole main subject on a simple clean neutral studio surface."},
+      {match:/अंगूर|grape|grapes/i,subject:"GRAPES",prompt:"A premium photorealistic studio product photograph of the exact grapes requested, with realistic individual grapes and stems, as the sole main subject on a simple clean neutral studio surface."},
+      {match:/अनानास|pineapple/i,subject:"PINEAPPLE",prompt:"A premium photorealistic studio product photograph of one clearly recognizable pineapple with textured golden rind and green crown, as the sole main subject on a simple clean neutral studio surface."},
+      {match:/नारियल|coconut/i,subject:"COCONUT",prompt:"A premium photorealistic studio product photograph of the exact coconut requested, with realistic fibrous husk and natural details, as the sole main subject on a simple clean neutral studio surface."}
+    ];
+    const exact=exactSubjects.find(item=>item.match.test(p));
+    if(exact){
+      return [
+        exact.prompt,
+        "SUBJECT IDENTITY IS NON-NEGOTIABLE: the requested subject is "+exact.subject+". Generate that exact object and nothing else as the subject.",
+        "STRICT EXCLUSIONS: absolutely no people, human faces, hands, animals, other fruits, vegetables, diamonds, gemstones, jewelry, decorative objects, text, labels, logos, collage, split-screen, or unrelated props. In particular, do NOT generate an orange or a diamond when the requested subject is watermelon.",
+        "Do not reinterpret the subject based on associations. Do not substitute a similar-looking object. Do not add a second main subject. Keep the background simple and unobtrusive.",
+        "High-end commercial product photography, premium realistic detail, accurate natural color and texture, sharp focus, professional softbox lighting, refined composition. Follow the user's selected aspect ratio."
+      ].join(" ");
+    }
+    const female=/( \bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
+    const male=/( \bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const peopleRequested=/\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट/i.test(p);
     const subjectRule=female&&!male
-      ? "PEOPLE SUBJECT LOCK: show exactly the female person/persons requested; do not add male people."
+      ? "Show exactly the female person/persons requested; do not add male people."
       : male&&!female
-      ? "PEOPLE SUBJECT LOCK: show exactly the male person/persons requested; do not add female people."
+      ? "Show exactly the male person/persons requested; do not add female people."
       : peopleRequested
-      ? "PEOPLE SUBJECT LOCK: include people only if and exactly as the user explicitly describes; preserve the requested count and roles. Never add extra people."
-      : "NO-UNREQUESTED-HUMANS RULE: the user did not request any human. Do not generate people, human faces, bodies, hands, silhouettes, crowds, or human-like characters anywhere in the image.";
+      ? "Include people only if and exactly as the user explicitly describes; preserve requested count and roles. Never add extra people."
+      : "The user did not request humans. Do not generate people, human faces, bodies, hands, silhouettes, crowds, or human-like characters.";
     return [
-      "STRICT SUBJECT-ACCURACY MODE. Treat the user's original prompt as the single source of truth. Identify the exact main subject explicitly requested and depict THAT subject—not an associated idea, stock-photo cliché, or a different subject.",
-      "USER'S ORIGINAL PROMPT (preserve meaning and every requested detail): "+p,
-      "EXACT SUBJECT LOCK: the named/requested subject must be the clear, dominant subject and occupy the main visual focus. Preserve its real-world identity, category, count, shape, color and defining features. Never replace it, reinterpret it as another subject, or add unrelated main subjects.",
+      "FIRST AND MOST IMPORTANT: reproduce the exact main subject explicitly named in the user's prompt. Do not substitute, decorate, or reinterpret it.",
+      "USER'S ORIGINAL REQUEST: "+p,
+      "Make the specifically requested subject the only dominant subject. Preserve its exact identity, category, count, shape, color and defining features.",
       subjectRule,
-      "If the request is for a fruit, food, plant, animal, object, product, vehicle, building, or landscape, make that exact requested thing the image subject. Do not turn it into a person, a person holding it, a person standing beside it, or a human portrait. For a single requested item, show one clear main item unless the user asks for more.",
-      "Do not invent extra characters, people, animals, props, text, logos, labels, scenery, weather, clothing, or story elements. Add only what the user asks for or what is essential to naturally photograph the requested subject. Keep the background simple and supportive; never let it replace or overpower the subject.",
-      "Keep the selected image composition and aspect ratio unchanged by this prompt enhancement. Professional premium photorealistic product/editorial photography, crisp details, realistic materials, clean lighting, polished quality, while faithfully matching the requested subject."
-    ].join("\n\n");
+      "Do not invent unrelated objects, characters, animals, props, text, logos, labels, scenery, weather, clothing, or story elements. Do not add a person holding or standing beside an object unless explicitly requested.",
+      "Premium professional photorealistic photography, crisp details, realistic materials, clean professional lighting. Follow the user's selected aspect ratio."
+    ].join(" ");
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
     const width=selectedRatio==="16:9"?1024:576;

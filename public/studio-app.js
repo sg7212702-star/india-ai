@@ -92,6 +92,48 @@
       notify("कॉपी हो गया।");
     }catch{notify("कॉपी नहीं हो सका। टेक्स्ट को चुनकर कॉपी करें।");}
   }
+  function appendFormattedInline(parent,text){
+    const parts=String(text||"").split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
+    for(const part of parts){
+      if(!part)continue;
+      let node;
+      if(part.startsWith("**")&&part.endsWith("**")){node=document.createElement("strong");node.textContent=part.slice(2,-2);}
+      else if(part.startsWith("`")&&part.endsWith("`")){node=document.createElement("code");node.textContent=part.slice(1,-1);}
+      else if(part.startsWith("*")&&part.endsWith("*")){node=document.createElement("em");node.textContent=part.slice(1,-1);}
+      else{node=document.createTextNode(part);}
+      parent.append(node);
+    }
+  }
+  function renderAgentReply(target,content){
+    target.replaceChildren();
+    const lines=String(content||"").replace(/\r/g,"").split("\n");
+    let paragraph=null,list=null,listType="",codeLines=null;
+    const flushParagraph=()=>{if(paragraph){target.append(paragraph);paragraph=null;}};
+    const flushList=()=>{if(list){target.append(list);list=null;listType="";}};
+    const flushCode=()=>{if(codeLines){const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=codeLines.join("\n");pre.append(code);target.append(pre);codeLines=null;}};
+    for(const line of lines){
+      if(/^\s*```/.test(line)){
+        flushParagraph();flushList();
+        if(codeLines===null)codeLines=[];
+        else flushCode();
+        continue;
+      }
+      if(codeLines!==null){codeLines.push(line);continue;}
+      const heading=line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
+      if(heading){flushParagraph();flushList();const h=document.createElement("h"+Math.min(4,Number(heading[1].length)+1));appendFormattedInline(h,heading[2]);target.append(h);continue;}
+      const bullet=line.match(/^\s*[-*]\s+(.+)$/);
+      const numbered=line.match(/^\s*\d+[.)]\s+(.+)$/);
+      if(bullet||numbered){
+        flushParagraph();const type=bullet?"ul":"ol";
+        if(!list||listType!==type){flushList();list=document.createElement(type);listType=type;}
+        const item=document.createElement("li");appendFormattedInline(item,(bullet||numbered)[1]);list.append(item);continue;
+      }
+      if(!line.trim()){flushParagraph();flushList();continue;}
+      flushList();if(!paragraph)paragraph=document.createElement("p");else paragraph.append(document.createTextNode(" "));
+      appendFormattedInline(paragraph,line.trim());
+    }
+    flushParagraph();flushList();flushCode();
+  }
   const addMessage=(text,kind="user",branded=false)=>{
     $("chatWelcome").hidden=true;
     const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");
@@ -475,7 +517,7 @@
           const result=await requestJson(API_BASE+"/api/agent/chat",{method:"POST",body:JSON.stringify({prompt:agentPrompt})});
           const answer=String(result.text||"").trim();
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
-          thinking.querySelector(".message-text").textContent=answer;
+          renderAgentReply(thinking.querySelector(".message-text"),answer);
           agentHistory.push({role:"assistant",content:answer});
           persistAgentMemory();
           notify("जवाब तैयार है।");

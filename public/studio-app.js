@@ -433,6 +433,32 @@
       generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
     }
   }
+  async function runPollinationsVideo(text){
+    if(generationBusy)return;
+    if(referenceFile || animateSourceImageUrl){
+      notify("Pollinations का यह कनेक्शन अभी Text-to-Video के लिए है। पहले reference image हटाएँ।");
+      return;
+    }
+    generationBusy=true;
+    const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
+    let statusMessage=null;
+    try{
+      statusMessage=addMessage("Pollinations के Free Video Model से अनुरोध भेजा जा रहा है…","assistant");
+      enhanceProcessingCard(statusMessage,"Pollinations Free Video");
+      const selectedDuration=Math.max(4,Math.min(8,Number($("durationRange")?.value||4)));
+      const created=await requestJson(API_BASE+"/api/pollinations/videos",{method:"POST",body:JSON.stringify({prompt:text,duration:selectedDuration,aspectRatio:ratio})});
+      if(!created.videoUrl)throw new Error("Pollinations ने MP4 वीडियो URL नहीं लौटाया।");
+      addMedia(new URL(created.videoUrl,API_BASE).href,"video");
+      statusMessage.querySelector(".message-text").textContent="Pollinations Free Video तैयार है। मॉडल: "+(created.model||"Free catalog");
+      notify("Pollinations वीडियो तैयार है।");
+    }catch(error){
+      const message=error.message||"Pollinations वीडियो जनरेशन नहीं हो सकी।";
+      if(statusMessage)statusMessage.querySelector(".message-text").textContent="Generation error: "+message;
+      notify(message);
+    }finally{
+      generationBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
+    }
+  }
   async function runMiniMaxVideo(text){
     if(generationBusy)return;
     if(referenceFile){notify("MiniMax के पहले कनेक्शन में अभी text-to-video उपलब्ध है। Reference image हटाकर फिर कोशिश करें।");return;}
@@ -590,13 +616,17 @@
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}
     addMessage(text,"user");prompt.value="";notify("");
+    const model=$("flowModel").value;
     if(animateSourceImageUrl){
+      if(model==="pollinations-free-video"){
+        notify("Pollinations का यह मॉडल अभी Text-to-Video के लिए है। फोटो animate करने के लिए MiniMax चुनें।");
+        return;
+      }
       const sourceImage=animateSourceImageUrl;
       animateSourceImageUrl="";
       await runImageToVideo(text,sourceImage);
       return;
     }
-    const model=$("flowModel").value;
     const finalPrompt=mode==="video"?buildVideoPrompt(text):text;
     if(mode==="video")addMessage("आपके प्रॉम्प्ट के अनुसार वीडियो सेटिंग अपने-आप चुनी गई हैं।","assistant");
     if(mode==="agent"){
@@ -657,6 +687,7 @@
       }
       return;
     }
+    if(model==="pollinations-free-video"){await runPollinationsVideo(finalPrompt);return;}
     if(model==="minimax-video-01"){await runMiniMaxVideo(finalPrompt);return;}
     if(!model || model==="agnes-video-2.5-flash"){await runAgnesVideo(finalPrompt);return;}
     notify("यह मॉडल अभी वास्तविक API से कनेक्ट नहीं है। Agnes या MiniMax चुनें।");

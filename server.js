@@ -431,10 +431,12 @@ app.post('/api/cloudflare/image', async (req, res) => {
     let base64;
     const extension = 'jpg';
     const model = '@cf/black-forest-labs/flux-1-schnell';
+    const aspectInstruction = ' Compose the scene specifically for a ' + aspectRatio + ' ' + (aspectRatio === '16:9' ? 'landscape widescreen' : 'portrait vertical') + ' frame; keep the main subject fully visible and centered with important details away from the edges.';
+    const modelPrompt = prompt.slice(0, 2048 - aspectInstruction.length) + aspectInstruction;
     const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: `${prompt} Compose the scene specifically for a ${aspectRatio} ${aspectRatio === "16:9" ? "landscape widescreen" : "portrait vertical"} frame; keep the main subject fully visible and centered with important details away from the edges.`, steps: 4 })
+      body: JSON.stringify({ prompt: modelPrompt, steps: 4 })
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok || payload.success === false) {

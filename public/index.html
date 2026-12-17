@@ -154,17 +154,18 @@
           <button class="inline-select" id="languageButton" type="button" aria-label="Prompt language">HI <span>⌄</span></button>
           <div class="model-picker" id="modelPicker">
             <select class="model-native-select" id="flowModel" aria-label="AI model">
-              <option value="">Auto · Choose model</option>
-              <option value="agnes-video-2.5-flash">Agnes Video 2.5 Flash</option>
-              <option value="cogvideox-flash">CogVideoX-Flash</option>
-              <option value="seedance-1-0-pro-250528">Seedance 1.0 Pro</option>
-              <option value="seedance-1-0-pro-fast-251015">Seedance 1.0 Pro Fast</option>
-              <option value="minimax-video-01">MiniMax Video-01</option>
-              <option value="wan-2.2">Wan 2.2</option>
-              <option value="hunyuanvideo-1.5">HunyuanVideo 1.5</option>
-              <option value="ltx-2">LTX-2</option>
-              <option value="mochi-1">Mochi 1</option>
-              <option value="cogvideox">CogVideoX</option>
+              <option value="" data-model-mode="video">Auto · Choose model</option>
+              <option value="agnes-video-2.5-flash" data-model-mode="video">Agnes Video 2.5 Flash</option>
+              <option value="cogvideox-flash" data-model-mode="video">CogVideoX-Flash</option>
+              <option value="seedance-1-0-pro-250528" data-model-mode="video">Seedance 1.0 Pro</option>
+              <option value="seedance-1-0-pro-fast-251015" data-model-mode="video">Seedance 1.0 Pro Fast</option>
+              <option value="minimax-video-01" data-model-mode="video">MiniMax Video-01</option>
+              <option value="wan-2.2" data-model-mode="video">Wan 2.2</option>
+              <option value="hunyuanvideo-1.5" data-model-mode="video">HunyuanVideo 1.5</option>
+              <option value="ltx-2" data-model-mode="video">LTX-2</option>
+              <option value="mochi-1" data-model-mode="video">Mochi 1</option>
+              <option value="cogvideox" data-model-mode="video">CogVideoX</option>
+              <option value="cloudflare-flux-1-schnell" data-model-mode="image">FLUX.1 Schnell · Image</option>
             </select>
             <button type="button" class="model-picker-trigger" id="modelPickerTrigger" aria-expanded="false" aria-controls="modelPickerPanel">
               <span class="model-trigger-icon">✦</span><span class="model-trigger-copy"><small>MODEL</small><b id="modelPickerLabel">Auto select</b></span><span class="model-trigger-chevron">⌄</span>
@@ -172,21 +173,25 @@
             <div class="model-picker-panel" id="modelPickerPanel" hidden>
               <div class="model-panel-head"><div><small>INDIA AI STUDIO</small><h3>Choose a model</h3></div><button type="button" id="modelPickerClose" aria-label="Close model picker">×</button></div>
               <div class="model-panel-note">Choose a model based on its access type. Availability depends on provider limits.</div>
-              <section class="model-group"><div class="model-group-title"><span class="model-status-dot free"></span>FREE API · LIMITED</div>
+              <section class="model-group" data-model-group="video"><div class="model-group-title"><span class="model-status-dot free"></span>FREE API · LIMITED</div>
                 <button type="button" class="model-option" data-model="agnes-video-2.5-flash"><span class="model-option-icon">A</span><span class="model-option-text"><b>Agnes Video 2.5 Flash</b><small>Limited free API access</small></span><span class="model-option-tag free-tag">FREE</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="cogvideox-flash"><span class="model-option-icon">C</span><span class="model-option-text"><b>CogVideoX-Flash</b><small>Free API tier · rate limits apply</small></span><span class="model-option-tag free-tag">FREE</span><span class="model-option-check">✓</span></button>
               </section>
-              <section class="model-group"><div class="model-group-title"><span class="model-status-dot trial"></span>FREE TRIAL · TEST RUNS</div>
+              <section class="model-group" data-model-group="video"><div class="model-group-title"><span class="model-status-dot trial"></span>FREE TRIAL · TEST RUNS</div>
                 <button type="button" class="model-option" data-model="seedance-1-0-pro-250528"><span class="model-option-icon">S</span><span class="model-option-text"><b>Seedance 1.0 Pro</b><small>New-user trial credits</small></span><span class="model-option-tag trial-tag">TRIAL</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="seedance-1-0-pro-fast-251015"><span class="model-option-icon">S</span><span class="model-option-text"><b>Seedance 1.0 Pro Fast</b><small>New-user trial credits</small></span><span class="model-option-tag trial-tag">TRIAL</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="minimax-video-01"><span class="model-option-icon">M</span><span class="model-option-text"><b>MiniMax Video-01</b><small>Limited free test runs</small></span><span class="model-option-tag trial-tag">TEST</span><span class="model-option-check">✓</span></button>
               </section>
-              <section class="model-group"><div class="model-group-title"><span class="model-status-dot host"></span>OPEN-WEIGHT · GPU REQUIRED</div>
+              <section class="model-group" data-model-group="video"><div class="model-group-title"><span class="model-status-dot host"></span>OPEN-WEIGHT · GPU REQUIRED</div>
                 <button type="button" class="model-option" data-model="wan-2.2"><span class="model-option-icon">W</span><span class="model-option-text"><b>Wan 2.2</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="hunyuanvideo-1.5"><span class="model-option-icon">H</span><span class="model-option-text"><b>HunyuanVideo 1.5</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="ltx-2"><span class="model-option-icon">L</span><span class="model-option-text"><b>LTX-2</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="mochi-1"><span class="model-option-icon">M</span><span class="model-option-text"><b>Mochi 1</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="cogvideox"><span class="model-option-icon">C</span><span class="model-option-text"><b>CogVideoX</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+              </section>
+              <section class="model-group" data-model-group="image" hidden>
+                <div class="model-group-title"><span class="model-status-dot free"></span>IMAGE GENERATION</div>
+                <button type="button" class="model-option" data-model="cloudflare-flux-1-schnell" data-model-mode="image"><span class="model-option-icon">✦</span><span class="model-option-text"><b>FLUX.1 Schnell</b><small>INDIA AI Image Studio · selected image engine</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
               </section>
               <div class="model-panel-foot">Model selection only · API connection is a separate setup step</div>
             </div>

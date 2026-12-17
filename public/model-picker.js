@@ -26,23 +26,25 @@
     };
     const syncMode = nextMode => {
       if (!["image", "video", "agent"].includes(nextMode)) return;
-      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell") {
+      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell" && select.value !== "gemini-agent") {
         lastVideoModel = select.value;
       }
       activeMode = nextMode;
-      const imageMode = activeMode === "image";
-      groups.forEach(group => { group.hidden = group.dataset.modelGroup !== (imageMode ? "image" : "video"); });
+      groups.forEach(group => { group.hidden = group.dataset.modelGroup !== activeMode; });
       options.forEach(option => {
-        const isImageOption = option.dataset.modelMode === "image";
-        option.hidden = imageMode ? !isImageOption : isImageOption;
+        const optionMode = option.dataset.modelMode || "video";
+        option.hidden = optionMode !== activeMode;
       });
       selectOptions.forEach(option => {
         const optionMode = option.dataset.modelMode || "video";
-        option.hidden = imageMode ? optionMode !== "image" : optionMode !== "video";
+        option.hidden = optionMode !== activeMode;
       });
-      if (imageMode) {
+      if (activeMode === "image") {
         select.value = "cloudflare-flux-1-schnell";
         trigger.setAttribute("aria-label", "Image model");
+      } else if (activeMode === "agent") {
+        select.value = "gemini-agent";
+        trigger.setAttribute("aria-label", "Agent model");
       } else {
         select.value = lastVideoModel || "";
         trigger.setAttribute("aria-label", "Video model");
@@ -54,7 +56,7 @@
     close.addEventListener("click", () => setOpen(false));
     options.forEach(el => el.addEventListener("click", () => {
       const optionMode = el.dataset.modelMode || "video";
-      if (optionMode !== activeMode && !(activeMode === "agent" && optionMode === "video")) return;
+      if (optionMode !== activeMode) return;
       select.value = el.dataset.model;
       if (activeMode === "video") lastVideoModel = select.value;
       select.dispatchEvent(new Event("change", {bubbles:true}));

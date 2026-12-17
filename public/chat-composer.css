@@ -575,3 +575,13 @@ body.menu-open{overflow:hidden}
 .visual-suggestion-card span{display:block;max-width:184px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .visual-suggestion-card:active{background:rgba(170,130,255,.16);border-color:rgba(190,160,255,.42)}
 @media(max-width:480px){.visual-suggestions{margin-top:8px}.visual-suggestions-head{margin-bottom:7px}.visual-suggestion-card{height:36px;max-width:185px;padding:0 11px;font-size:11px}}
+
+
+/* Hard override for the actual dynamically-created suggestion track. */
+#visualSuggestions{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden}
+#visualSuggestions[hidden]{display:none!important}
+#visualSuggestionsTrack{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;padding:4px 2px 10px!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+#visualSuggestionsTrack::-webkit-scrollbar{display:none!important}
+#visualSuggestionsTrack>.visual-suggestion-card{display:inline-flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;max-width:190px!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 12px!important;margin:0!important;overflow:hidden!important;border:1px solid rgba(190,190,210,.24)!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;color:#f0eff7!important;font-family:inherit!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important}
+#visualSuggestionsTrack>.visual-suggestion-card img{display:none!important;width:0!important;height:0!important}
+#visualSuggestionsTrack>.visual-suggestion-card span{display:block!important;max-width:164px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}

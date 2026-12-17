@@ -521,11 +521,9 @@
     return "Follow the user's request literally. User prompt (preserve its meaning): "+p+". "+subjectRule+" Do not invent a different gender, age, character, setting, weather, clothing, props, or background. Use only details explicitly requested; if a detail is not specified, choose a natural, neutral, context-appropriate option and do not add dramatic scenery such as snow, ice, mountains, or fantasy elements without instruction. Make the requested subject the clear main focus. High-detail, photorealistic, polished image.";
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
-    const [rw,rh]=selectedRatio==="16:9"?[16,9]:[9,16];
     const width=selectedRatio==="16:9"?1024:576;
     const height=selectedRatio==="16:9"?576:1024;
     const image=new Image();
-    // Load generated assets in CORS mode so canvas export remains permitted across the Pages/API origins.
     image.crossOrigin="anonymous";
     image.src=imageUrl;
     await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("Generated image could not be prepared for the selected aspect ratio."));});
@@ -533,15 +531,14 @@
     canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext("2d");
     if(!ctx)throw new Error("Your browser could not prepare the selected image size.");
+    // Fill the selected frame with the original image; crop excess edges instead of
+    // placing a square image over a separately generated/blurred background.
     const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
-    const bgW=image.naturalWidth*scale,bgH=image.naturalHeight*scale;
-    ctx.save();ctx.filter="blur(28px)";
-    ctx.drawImage(image,(width-bgW)/2,(height-bgH)/2,bgW,bgH);
-    ctx.restore();
-    ctx.fillStyle="rgba(0,0,0,.12)";ctx.fillRect(0,0,width,height);
-    const fit=Math.min(width/image.naturalWidth,height/image.naturalHeight);
-    const fgW=image.naturalWidth*fit,fgH=image.naturalHeight*fit;
-    ctx.drawImage(image,(width-fgW)/2,(height-fgH)/2,fgW,fgH);
+    const sourceWidth=width/scale;
+    const sourceHeight=height/scale;
+    const sourceX=(image.naturalWidth-sourceWidth)/2;
+    const sourceY=(image.naturalHeight-sourceHeight)/2;
+    ctx.drawImage(image,sourceX,sourceY,sourceWidth,sourceHeight,0,0,width,height);
     return canvas.toDataURL("image/jpeg",0.94);
   }
   async function runAgentImage(promptText){

@@ -444,7 +444,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
     if (requestedModel === 'cloudflare-flux-2-klein-4b') {
       // FLUX.2 Klein 4B requires multipart/form-data even for text-only generation.
       // No retry or paid-provider fallback is attempted if the free request is rejected.
-      const width = aspectRatio === '16:9' ? 1792 : 1024;
+      const width = aspectRatio === '16:9' ? 1792 : 1008;
       const height = aspectRatio === '16:9' ? 1008 : 1792;
       const form = new FormData();
       form.append('prompt', modelPrompt);

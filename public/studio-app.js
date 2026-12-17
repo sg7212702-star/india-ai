@@ -213,6 +213,7 @@
     if(mode==="agent"){prompt.placeholder="अपना सवाल या काम यहाँ लिखें…";}
     else{prompt.placeholder=mode==="image"?"Describe the image you want to create…":referenceFile?"Describe how this image should move…":"What do you want to make?";}
     const imageMode=mode==="image";
+    document.dispatchEvent(new CustomEvent("india-ai:modechange",{detail:{mode}}));
     app.querySelectorAll(".video-only-setting").forEach(group=>{group.hidden=imageMode;});
     const settingsHint=app.querySelector(".settings-hint");
     if(settingsHint)settingsHint.textContent=imageMode

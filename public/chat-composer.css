@@ -551,3 +551,11 @@ body.menu-open{overflow:hidden}
 .chat-message.assistant .message-text pre{margin:8px 0 14px;padding:13px 14px;max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(190,160,255,.28);border-radius:13px;background:linear-gradient(135deg,rgba(11,15,28,.96),rgba(38,25,53,.78));color:#f6f2ff;line-height:1.65}
 .chat-message.assistant .message-text pre code{padding:0;background:transparent;color:inherit;white-space:pre-wrap}
 .chat-message.assistant .message-text em{color:#d9d2ff}
+
+
+/* User bubbles stay compact; actions appear only on long-press / right-click. */
+.chat-message.user-message{align-items:flex-end;width:fit-content;max-width:min(88%,620px);padding:11px 14px}
+.chat-message.user-message .message-text{width:auto;max-width:100%;white-space:pre-wrap}
+.user-message-menu{position:fixed;z-index:99999;display:flex;gap:4px;padding:6px;border:1px solid #494b55;border-radius:14px;background:#17181d;box-shadow:0 12px 34px #000b;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.user-message-menu button{border:0;border-radius:9px;padding:10px 12px;background:#292b33;color:#f4f4f7;font:600 12px inherit;white-space:nowrap}
+.user-message-menu button:active{background:#494b58}

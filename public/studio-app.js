@@ -552,7 +552,7 @@
     const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt,aspectRatio:ratio})});
     if(!result.url)throw new Error("Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");
     const imageUrl=new URL(result.url,API_BASE).href;
-    const formattedImage=await formatImageForAspectRatio(imageUrl,ratio);
+    const formattedImage=await formatImageForAspectRatio(result.imageDataUrl || imageUrl,ratio);
     addMedia(formattedImage,"image",true,"Generated image · "+ratio,imageUrl);
     return formattedImage;
   }

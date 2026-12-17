@@ -134,14 +134,60 @@
     }
     flushParagraph();flushList();flushCode();
   }
+  function showUserMessageMenu(message, text, x, y){
+    document.querySelector(".user-message-menu")?.remove();
+    const menu=document.createElement("div");menu.className="user-message-menu";
+    const addAction=(label,action)=>{
+      const button=document.createElement("button");button.type="button";button.textContent=label;
+      button.addEventListener("click",()=>{
+        menu.remove();
+        if(action==="copy")copyText(text);
+        if(action==="edit"){prompt.value=text;prompt.focus();message.remove();}
+        if(action==="delete"){
+          message.remove();
+          for(let i=agentHistory.length-1;i>=0;i--){
+            if(agentHistory[i].role==="user"&&agentHistory[i].content===text){agentHistory.splice(i,1);break;}
+          }
+          persistAgentMemory();
+          notify("आपका मैसेज डिलीट हो गया।");
+        }
+      });
+      menu.appendChild(button);
+    };
+    addAction("✎  Edit","edit");addAction("⧉  Copy","copy");addAction("⌫  Delete","delete");
+    document.body.appendChild(menu);
+    const left=Math.max(8,Math.min(x,window.innerWidth-menu.offsetWidth-8));
+    const top=Math.max(8,Math.min(y,window.innerHeight-menu.offsetHeight-8));
+    menu.style.left=left+"px";menu.style.top=top+"px";
+    const close=e=>{if(!menu.contains(e.target)){menu.remove();document.removeEventListener("pointerdown",close,true);}};
+    setTimeout(()=>document.addEventListener("pointerdown",close,true),0);
+  }
   const addMessage=(text,kind="user",branded=false)=>{
     $("chatWelcome").hidden=true;
-    const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"");
+    const isUser=kind==="user";
+    const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"")+(isUser?" user-message":"");
     const body=document.createElement("div");body.className="message-text";body.textContent=text;
     if(kind==="assistant"&&branded){const brand=document.createElement("span");brand.className="india-ai-inline-brand";const mark=document.createElement("span");mark.className="india-ai-brand-mark";mark.textContent="✦";const name=document.createElement("span");name.className="india-ai-inline-name";name.textContent="INDIA AI";brand.append(mark,name);body.appendChild(brand);}
-    const copy=document.createElement("button");copy.type="button";copy.className="message-copy";copy.textContent="Copy";
-    copy.addEventListener("click",()=>copyText(body.textContent,copy));
-    el.append(body,copy);messages.appendChild(el);scrollBottom();return el;
+    el.append(body);
+    if(isUser){
+      let pressTimer=null,startX=0,startY=0;
+      const cancelPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
+      el.addEventListener("pointerdown",event=>{
+        if(event.pointerType==="mouse"&&event.button!==0)return;
+        startX=event.clientX;startY=event.clientY;
+        cancelPress();
+        pressTimer=setTimeout(()=>{pressTimer=null;showUserMessageMenu(el,text,startX,startY);},550);
+      });
+      el.addEventListener("pointermove",event=>{
+        if(Math.abs(event.clientX-startX)>10||Math.abs(event.clientY-startY)>10)cancelPress();
+      });
+      ["pointerup","pointercancel","pointerleave"].forEach(name=>el.addEventListener(name,cancelPress));
+      el.addEventListener("contextmenu",event=>{event.preventDefault();showUserMessageMenu(el,text,event.clientX,event.clientY);});
+    }else{
+      const copy=document.createElement("button");copy.type="button";copy.className="message-copy";copy.textContent="Copy";
+      copy.addEventListener("click",()=>copyText(body.textContent,copy));el.appendChild(copy);
+    }
+    messages.appendChild(el);scrollBottom();return el;
   };
   const addMedia=(url,type="video",external=false)=>{
     $("chatWelcome").hidden=true;

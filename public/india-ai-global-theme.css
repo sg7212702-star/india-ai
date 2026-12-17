@@ -101,3 +101,43 @@ input,textarea,select,.control,.select{
 @media(prefers-reduced-motion:reduce){
   button,.admin-button,.landing-start{transition:none!important}
 }
+
+
+/* INDIA AI header logo: subtle magical shimmer with continuously shifting color. */
+.flow-top .flow-brand{gap:10px}
+.flow-top .flow-brand-icon{
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  width:42px;height:42px;flex:0 0 42px;border-radius:14px;
+  color:#091321!important;
+  background:linear-gradient(125deg,#79e8f2,#8b9cff,#d58bff,#ff8fc9,#79e8f2)!important;
+  background-size:320% 320%!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  box-shadow:0 0 12px rgba(121,232,242,.38),0 0 24px rgba(183,139,255,.24),inset 0 1px 2px #ffffffa8!important;
+  animation:indiaLogoColorFlow 7s ease-in-out infinite,indiaLogoFloat 3.2s ease-in-out infinite;
+}
+.flow-top .flow-brand-icon::before{
+  content:"";position:absolute;inset:-5px;border-radius:17px;z-index:-1;
+  background:conic-gradient(from 0deg,#70e8f5,#9b8cff,#ff8ed0,#ffd47a,#70e8f5);
+  filter:blur(9px);opacity:.48;
+  animation:indiaLogoHalo 8s linear infinite;
+}
+.flow-top .flow-brand-icon::after{
+  content:"";position:absolute;inset:1px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.26);pointer-events:none;
+  animation:indiaLogoPulse 2.8s ease-in-out infinite;
+}
+.flow-top .flow-brand-icon{font-size:24px;text-shadow:0 0 9px rgba(255,255,255,.45)}
+.flow-top .flow-brand>span:nth-child(2){
+  background:linear-gradient(90deg,#f7fbff,#8beaf2,#b8a0ff,#ff9bd7,#f7fbff);
+  background-size:260% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:indiaLogoWordFlow 8s linear infinite;
+}
+@keyframes indiaLogoColorFlow{0%,100%{background-position:0% 50%;filter:hue-rotate(0deg)}50%{background-position:100% 50%;filter:hue-rotate(24deg)}}
+@keyframes indiaLogoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.035)}}
+@keyframes indiaLogoHalo{to{transform:rotate(360deg)}}
+@keyframes indiaLogoPulse{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:.8;transform:scale(1.04)}}
+@keyframes indiaLogoWordFlow{to{background-position:260% center}}
+@media(prefers-reduced-motion:reduce){
+ .flow-top .flow-brand-icon,.flow-top .flow-brand-icon::before,.flow-top .flow-brand-icon::after,.flow-top .flow-brand>span:nth-child(2){animation:none!important}
+}

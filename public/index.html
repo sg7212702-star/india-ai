@@ -166,6 +166,7 @@
               <option value="mochi-1" data-model-mode="video">Mochi 1</option>
               <option value="cogvideox" data-model-mode="video">CogVideoX</option>
               <option value="cloudflare-flux-1-schnell" data-model-mode="image">FLUX.1 Schnell · Image</option>
+              <option value="cloudflare-flux-2-klein-4b" data-model-mode="image">FLUX.2 Klein 4B · Image</option>
               <option value="gemini-agent" data-model-mode="agent">Gemini 3.5 Flash Lite · Agent</option>
             </select>
             <button type="button" class="model-picker-trigger" id="modelPickerTrigger" aria-expanded="false" aria-controls="modelPickerPanel">
@@ -196,7 +197,8 @@
               </section>
               <section class="model-group" data-model-group="image" hidden>
                 <div class="model-group-title"><span class="model-status-dot free"></span>IMAGE GENERATION</div>
-                <button type="button" class="model-option" data-model="cloudflare-flux-1-schnell" data-model-mode="image"><span class="model-option-icon">✦</span><span class="model-option-text"><b>FLUX.1 Schnell</b><small>INDIA AI Image Studio · selected image engine</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cloudflare-flux-1-schnell" data-model-mode="image"><span class="model-option-icon">✦</span><span class="model-option-text"><b>FLUX.1 Schnell</b><small>Existing fast image engine · unchanged</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cloudflare-flux-2-klein-4b" data-model-mode="image"><span class="model-option-icon">✧</span><span class="model-option-text"><b>FLUX.2 Klein 4B</b><small>New alternative · Cloudflare Workers AI free allowance</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
               </section>
               <div class="model-panel-foot">Model selection only · API connection is a separate setup step</div>
             </div>
@@ -402,8 +404,8 @@
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>
-   <script type="module" src="./studio-app.js?v=image-mode-settings-20261217-4"></script>
+   <script type="module" src="./studio-app.js?v=flux2-klein-20261218-1"></script>
   <script defer src="./menu.js"></script>
-  <script defer src="./model-picker.js?v=agent-filter-20261218-1"></script>
+  <script defer src="./model-picker.js?v=flux2-klein-20261218-1"></script>
 </body>
 </html>

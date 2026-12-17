@@ -53,7 +53,8 @@
     trigger.addEventListener("click", () => setOpen(panel.hidden));
     close.addEventListener("click", () => setOpen(false));
     options.forEach(el => el.addEventListener("click", () => {
-      if (el.dataset.modelMode !== activeMode) return;
+      const optionMode = el.dataset.modelMode || "video";
+      if (optionMode !== activeMode && !(activeMode === "agent" && optionMode === "video")) return;
       select.value = el.dataset.model;
       if (activeMode === "video") lastVideoModel = select.value;
       select.dispatchEvent(new Event("change", {bubbles:true}));

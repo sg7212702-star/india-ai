@@ -411,3 +411,80 @@ select{background:#211329;color:#fff1fa;border-color:rgba(255,174,225,.22)}
 }
 .result-animate-button:active{transform:scale(.96);filter:brightness(1.12)}
 @media(hover:hover){.result-animate-button:hover{filter:brightness(1.13);box-shadow:0 7px 22px rgba(217,70,168,.38),inset 0 1px rgba(255,255,255,.3)!important}}
+
+
+/* INDIA AI — unified pure-black canvas and vivid full-colour controls */
+:root{
+  --ui-bg:#000000;
+  --ui-surface:#101014;
+  --ui-surface-2:#17131d;
+  --ui-line:rgba(255,255,255,.15);
+  --ui-accent:#ff62c8;
+}
+html,body{background:#000!important}
+body{background:#000!important}
+.india-landing{background:#000!important}
+.landing-aurora,.landing-grid{display:none!important}
+.flow-app,.flow-stage,.chat-thread,.chat-composer,.flow-composer,
+.shell,.studio-bottom,.app-menu,.menu-page,.settings-sheet,
+.model-picker-panel,.panel,.status-card,.side-card,.auth-panel,.jobs-panel,
+.image-studio,.image-output,.admin-shell,.admin-panel,.metric-card{
+  background-color:#000!important;
+}
+.flow-app{background:#000!important}
+.chat-composer,.flow-composer,.studio-bottom{
+  background:#000!important;
+}
+.composer-card{
+  background:linear-gradient(125deg,rgba(255,55,171,.28),rgba(117,76,255,.28) 48%,rgba(35,205,220,.24)) padding-box,
+             linear-gradient(110deg,#ff62c8,#9a79ff,#48dce8) border-box!important;
+  border:1.5px solid transparent!important;
+  box-shadow:0 0 26px rgba(255,83,190,.13),0 0 34px rgba(104,103,255,.12),inset 0 1px rgba(255,255,255,.12)!important;
+}
+#flowPrompt{
+  background:linear-gradient(115deg,rgba(255,78,183,.13),rgba(125,91,255,.14),rgba(55,205,222,.12))!important;
+  color:#fff!important;
+}
+#flowPrompt:focus{border-color:#ff78ce!important;box-shadow:0 0 0 3px rgba(255,98,200,.15)!important}
+.chat-message:not(.assistant){
+  background:linear-gradient(120deg,#d92d98,#7549d8 58%,#287fba)!important;
+  border-color:rgba(255,255,255,.2)!important;color:#fff!important;
+}
+.chat-message.assistant{
+  background:linear-gradient(125deg,#211326,#17152b 58%,#10232b)!important;
+  border-color:rgba(192,139,255,.25)!important;color:#fff!important;
+}
+button,.admin-button,.landing-start,.menu-primary,.menu-page-action,.primary,
+.send-button,.plus-button,.mic-button,.settings-button,.model-chip,
+.agent-tools-switch button,.mode-switch button,.mode-chip,.segmented button,
+.studio-nav button,.choice-grid button,.result-footer button,.result-footer a{
+  transition:filter .18s ease,transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+button:not(:disabled),.admin-button,.menu-primary,.menu-page-action,.primary,
+.landing-start,.result-footer button,.result-footer a{
+  background-image:linear-gradient(115deg,#ff55b8 0%,#a45cff 52%,#35c9dc 100%)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  color:#fff!important;
+  box-shadow:0 5px 18px rgba(190,67,190,.2),inset 0 1px rgba(255,255,255,.2)!important;
+}
+button:not(:disabled):hover,.admin-button:hover,.landing-start:hover{
+  filter:brightness(1.13) saturate(1.12);
+}
+button:disabled{filter:saturate(.35);opacity:.5!important}
+button[aria-pressed=true],button[aria-selected=true],.mode-chip.active,.mode-switch button[aria-pressed=true],
+.agent-tools-switch button[aria-pressed=true],.segmented button[aria-pressed=true]{
+  background:linear-gradient(115deg,#ff4fb5,#8758ed 55%,#31bfd5)!important;color:#fff!important;
+}
+.plus-button,.mic-button,.settings-button,.send-button{
+  background:linear-gradient(135deg,#ff4fb5,#9255ed 58%,#35c9dc)!important;color:#fff!important;
+}
+.model-chip,.model-picker-trigger,.composer-controls .inline-select{
+  background:linear-gradient(110deg,rgba(255,76,183,.25),rgba(135,87,238,.25),rgba(49,191,213,.22))!important;
+  border:1px solid rgba(214,154,255,.3)!important;color:#fff!important;
+}
+input,textarea,select,.control,.select{
+  background-color:#101014!important;color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){
+  button,.admin-button,.landing-start{transition:none!important}
+}

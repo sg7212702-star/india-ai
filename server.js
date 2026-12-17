@@ -489,6 +489,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
       return res.status(502).json({ error: 'Cloudflare returned an unsupported image response.' });
     }
     if (!imageBuffer?.length) return res.status(502).json({ error: 'Image provider returned an empty image.' });
+    console.info(`[INDIA AI] Image model used: ${requestedModel} (${model})`);
     const extension = imageMime.includes('png') ? 'png' : imageMime.includes('webp') ? 'webp' : 'jpg';
     const filename = `${crypto.randomUUID()}.${extension}`;
     await fs.writeFile(path.join(generatedDir, filename), imageBuffer);

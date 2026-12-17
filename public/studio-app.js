@@ -57,9 +57,8 @@
     const photoPool=[...new Set([...visualSets.flatMap(set=>set.items.map(item=>item[1])),...storyVisualSet.items.map(item=>item[1]),...defaultVisualSet.items.map(item=>item[1])])];
     const items=baseSet.items.map(([label,src,promptText],index)=>{
       const idea=angleIdeas[(cycle+index)%angleIdeas.length];
-      const photoIndex=(cycle*baseSet.items.length+index)%photoPool.length;
-      const freshPhoto=photoPool[photoIndex];
-      return [idea+" — "+label,freshPhoto,promptText+"; "+idea];
+      // Keep each photo matched to the actual suggestion instead of rotating unrelated stock photos.
+      return [label,src,promptText+"; "+idea];
     });
     const shift=cycle%items.length;
     const rotated=items.slice(shift).concat(items.slice(0,shift));
@@ -68,8 +67,9 @@
     rotated.forEach(([label,src,promptText])=>{
       const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";
       button.setAttribute("aria-label",label);
+      const img=document.createElement("img");img.src=src;img.alt="";img.loading="lazy";
       const caption=document.createElement("span");caption.textContent=label;
-      button.append(caption);
+      button.append(img,caption);
       button.addEventListener("click",()=>{
         prompt.value="मेरी चल रही बातचीत/कहानी के अनुसार "+promptText+" की एक शानदार, हाई-क्वालिटी 3D सिनेमैटिक फोटो बनाओ। कहानी के पात्रों और उनके लुक की निरंतरता बनाए रखो।";
         setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");

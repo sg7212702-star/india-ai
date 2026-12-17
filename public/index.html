@@ -20,17 +20,13 @@
  color:#091321!important;background:linear-gradient(125deg,#79e8f2,#8b9cff,#d58bff,#ff8fc9,#79e8f2)!important;
  background-size:320% 320%!important;border:1px solid rgba(255,255,255,.55)!important;
  box-shadow:0 0 14px rgba(121,232,242,.5),0 0 28px rgba(183,139,255,.34),inset 0 1px 2px #ffffffa8!important;
- animation:indiaLogoColorFlow 7s ease-in-out infinite,indiaLogoFloat 3.2s ease-in-out infinite!important;
+ animation:indiaLogoColorFlow 7s ease-in-out infinite!important;
 }
 .flow-app .flow-top .flow-brand .flow-brand-icon:before{
- content:""!important;position:absolute!important;inset:-3px!important;border-radius:15px!important;z-index:-1!important;
- background:conic-gradient(#70e8f5,#9b8cff,#ff8ed0,#ffd47a,#70e8f5)!important;
- filter:blur(6px)!important;opacity:.5!important;animation:indiaLogoHalo 8s linear infinite!important;
-}
-.flow-app .flow-top .flow-brand .flow-brand-icon:after{
- content:""!important;position:absolute!important;inset:1px!important;border-radius:10px!important;
- border:1px solid rgba(255,255,255,.32)!important;pointer-events:none!important;
- animation:indiaLogoPulse 2.8s ease-in-out infinite!important;
+ content:""!important;position:absolute!important;inset:3px!important;border-radius:9px!important;z-index:0!important;
+ background:linear-gradient(120deg,rgba(255,255,255,.0),rgba(255,255,255,.45),rgba(255,255,255,0))!important;
+ background-size:220% 100%!important;filter:none!important;opacity:.7!important;
+ animation:indiaLogoInnerShimmer 3.2s ease-in-out infinite!important;pointer-events:none!important;
 }
 .flow-app .flow-top .flow-brand>span:nth-child(2){
  background:linear-gradient(90deg,#fff,#8beaf2,#b8a0ff,#ff9bd7,#fff)!important;
@@ -38,7 +34,7 @@
  -webkit-text-fill-color:transparent!important;animation:indiaLogoWordFlow 8s linear infinite!important;
 }
 @keyframes indiaLogoColorFlow{0%,100%{background-position:0% 50%;filter:hue-rotate(0deg)}50%{background-position:100% 50%;filter:hue-rotate(24deg)}}
-@keyframes indiaLogoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.035)}}
+@keyframes indiaLogoInnerShimmer{0%{background-position:-120% 0}100%{background-position:220% 0}}
 @keyframes indiaLogoHalo{to{transform:rotate(360deg)}}
 @keyframes indiaLogoPulse{0%,100%{opacity:.25;transform:scale(.96)}50%{opacity:.8;transform:scale(1.04)}}
 @keyframes indiaLogoWordFlow{to{background-position:260% center}}

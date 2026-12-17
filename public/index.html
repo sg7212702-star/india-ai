@@ -182,12 +182,12 @@
         <div class="setting-grid">
           <div class="setting-group"><div class="setting-label">Video style</div><select id="videoStyle" class="style-select" aria-label="Video style"><option value="3d-realistic">Realistic 3D animation</option><option value="2d-animation">2D animation</option><option value="live-action-realistic">Photorealistic live action</option></select></div>
           <div class="setting-group"><div class="setting-label">Camera movement</div><select id="cameraStyle" class="style-select" aria-label="Camera movement"><option value="dynamic-cinematic">Dynamic cinematic</option><option value="orbit-360">360° orbit</option><option value="drone-aerial">Drone / aerial</option><option value="close-action">Action tracking</option></select></div>
-          <div class="setting-group"><div class="setting-label">Aspect ratio</div><div class="choice-grid two"><button type="button" data-ratio="16:9">16:9</button><button type="button" data-ratio="9:16" class="selected">9:16</button></div></div>
+          <div class="setting-group"><div class="setting-label">Aspect ratio <small>(Image + Video)</small></div><div class="choice-grid two"><button type="button" data-ratio="16:9">16:9</button><button type="button" data-ratio="9:16" class="selected">9:16</button></div></div>
           <div class="setting-group"><div class="setting-label">Resolution</div><div class="choice-grid two"><button type="button" data-quality="360p">360p</button><button type="button" data-quality="720p" class="selected">720p</button></div></div>
           <div class="setting-group"><div class="setting-label">Results</div><div class="choice-grid four"><button type="button" data-count="1" class="selected">x1</button><button type="button" data-count="2">x2</button><button type="button" data-count="3">x3</button><button type="button" data-count="4">x4</button></div></div>
           <div class="setting-group duration-setting"><div class="setting-label">Video duration <strong id="durationLabel">8s</strong></div><input id="durationRange" type="range" min="4" max="120" step="4" value="8"><div class="range-labels"><span>4 sec</span><span>2 min max</span></div></div>
         </div>
-        <p class="settings-hint">Selected settings will be sent with your prompt when a compatible model is connected.</p>
+        <p class="settings-hint">Aspect ratio applies to both Image and Video generation. Other settings apply when supported by the selected video model.</p>
       </div>
     </section>
   </main>

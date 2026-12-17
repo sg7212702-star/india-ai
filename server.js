@@ -404,7 +404,7 @@ app.get('/api/download/image/:filename', async (req, res) => {
 app.post('/api/cloudflare/image', async (req, res) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-  if (!geminiApiEnabled && (!accountId || !apiToken)) {
+  if (!accountId || !apiToken) {
     return res.status(503).json({ error: 'Image generation is not configured. Enable Gemini image API or configure Cloudflare Workers AI.' });
   }
   const prompt = String(req.body?.prompt || '').trim();
@@ -415,33 +415,19 @@ app.post('/api/cloudflare/image', async (req, res) => {
   if (cloudflareImageUsage.count >= 150) return res.status(429).json({ error: 'INDIA AI has reached its conservative daily image cap (150). Try again after the daily reset.' });
   try {
     let base64;
-    let extension = 'jpg';
-    let model = '@cf/black-forest-labs/flux-1-schnell';
-    if (geminiApiEnabled) {
-      const generated = await ai.models.generateContent({
-        model: 'gemini-3.1-flash-image',
-        contents: prompt,
-        config: { responseModalities: ['TEXT', 'IMAGE'] }
-      });
-      const part = generated.candidates?.[0]?.content?.parts?.find(item => item.inlineData?.data);
-      if (!part) return res.status(502).json({ error: 'Gemini image model did not return an image. Check Gemini API access and quota.' });
-      base64 = part.inlineData.data;
-      const mime = part.inlineData.mimeType || 'image/png';
-      extension = mime.includes('jpeg') ? 'jpg' : mime.includes('webp') ? 'webp' : 'png';
-      model = 'gemini-3.1-flash-image';
-    } else {
-      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, steps: 4 })
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || payload.success === false) {
-        const detail = payload.errors?.[0]?.message || payload.messages?.[0]?.message || 'Cloudflare rejected the image request.';
-        return res.status(response.status === 401 || response.status === 403 ? 502 : response.status).json({ error: detail });
-      }
-      base64 = payload.result?.image;
+    const extension = 'jpg';
+    const model = '@cf/black-forest-labs/flux-1-schnell';
+    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, steps: 4 })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload.success === false) {
+      const detail = payload.errors?.[0]?.message || payload.messages?.[0]?.message || 'Cloudflare rejected the image request.';
+      return res.status(response.status === 401 || response.status === 403 ? 502 : response.status).json({ error: detail });
     }
+    base64 = payload.result?.image;
     if (typeof base64 !== 'string' || !base64) return res.status(502).json({ error: 'Image provider did not return an image.' });
     const filename = `${crypto.randomUUID()}.${extension}`;
     await fs.writeFile(path.join(generatedDir, filename), Buffer.from(base64, 'base64'));

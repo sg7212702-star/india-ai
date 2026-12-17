@@ -186,7 +186,7 @@
   color:transparent;
   width:19px;height:15px;position:relative;display:block;
   font-size:0;letter-spacing:0;transform:none;
-  background:linear-gradient(90deg,#ff70cf,#a78bfa,#60c8ff);
+  background:linear-gradient(90deg,#a78bfa 0%,#ec70c8 100%);
   -webkit-mask:linear-gradient(#000 0 0) top/19px 2px no-repeat,
               linear-gradient(#000 0 0) center/19px 2px no-repeat,
               linear-gradient(#000 0 0) bottom/19px 2px no-repeat;

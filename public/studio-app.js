@@ -533,8 +533,8 @@
         "High-end commercial product photography, premium realistic detail, accurate natural color and texture, sharp focus, professional softbox lighting, refined composition. Follow the user's selected aspect ratio."
       ].join(" ");
     }
-    const female=/( \bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
-    const male=/( \bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const female=/\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां/i.test(p);
+    const male=/\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता/i.test(p);
     const peopleRequested=/\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट/i.test(p);
     const subjectRule=female&&!male
       ? "Show exactly the female person/persons requested; do not add male people."

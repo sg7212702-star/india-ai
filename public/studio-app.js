@@ -212,7 +212,13 @@
     app.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
     if(mode==="agent"){prompt.placeholder="अपना सवाल या काम यहाँ लिखें…";}
     else{prompt.placeholder=mode==="image"?"Describe the image you want to create…":referenceFile?"Describe how this image should move…":"What do you want to make?";}
-    $("durationRange").disabled=mode==="image";
+    const imageMode=mode==="image";
+    app.querySelectorAll(".video-only-setting").forEach(group=>{group.hidden=imageMode;});
+    const settingsHint=app.querySelector(".settings-hint");
+    if(settingsHint)settingsHint.textContent=imageMode
+      ?"Image mode: choose 16:9 or 9:16. Video-only controls are hidden."
+      :"Video mode: style, camera movement, aspect ratio, resolution, results and duration settings are available.";
+    $("durationRange").disabled=imageMode;
     notify("");
   }
   function setWorkspace(next){

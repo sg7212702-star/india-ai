@@ -536,3 +536,18 @@ body.menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .composer-mode-row .mode-chip{transition:none!important}
 }
+
+/* Rich, readable INDIA AI Agent responses */
+.chat-message.assistant .message-text>p{margin:0 0 10px;line-height:1.72}
+.chat-message.assistant .message-text>p:last-child{margin-bottom:0}
+.chat-message.assistant .message-text h2,.chat-message.assistant .message-text h3,.chat-message.assistant .message-text h4{margin:16px 0 8px;color:#ffe0f4;line-height:1.35;font-weight:800}
+.chat-message.assistant .message-text h2{font-size:17px}
+.chat-message.assistant .message-text h3{font-size:15px}
+.chat-message.assistant .message-text h4{font-size:14px}
+.chat-message.assistant .message-text ul,.chat-message.assistant .message-text ol{margin:7px 0 13px;padding-left:23px}
+.chat-message.assistant .message-text li{padding:2px 0 4px;line-height:1.65}
+.chat-message.assistant .message-text strong{color:#fff;font-weight:800}
+.chat-message.assistant .message-text code{padding:2px 6px;border-radius:6px;background:#ffffff12;color:#b9f2ff;font-size:.92em}
+.chat-message.assistant .message-text pre{margin:8px 0 14px;padding:13px 14px;max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid rgba(190,160,255,.28);border-radius:13px;background:linear-gradient(135deg,rgba(11,15,28,.96),rgba(38,25,53,.78));color:#f6f2ff;line-height:1.65}
+.chat-message.assistant .message-text pre code{padding:0;background:transparent;color:inherit;white-space:pre-wrap}
+.chat-message.assistant .message-text em{color:#d9d2ff}

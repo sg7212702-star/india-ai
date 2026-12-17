@@ -418,24 +418,14 @@
   }
   async function runAgentImage(promptText){
     if(referenceFile){
-      throw new Error("Nano Banana 2 के इस कनेक्शन में अभी नई फोटो बनती है; अपलोड की हुई फोटो एडिटिंग बाद में जोड़ी जाएगी।");
+      throw new Error("इस इमेज API में फिलहाल नई फोटो बनती है; अपलोड की हुई फोटो एडिटिंग उपलब्ध नहीं है।");
     }
-    if(!window.puter?.ai?.txt2img)throw new Error("Puter इमेज सेवा लोड नहीं हुई। पेज refresh करके फिर कोशिश करें।");
     const guardedPrompt=strengthenImagePrompt(promptText);
-    try{
-      if(!window.puter.auth.isSignedIn())await window.puter.auth.signIn();
-      const generated=await window.puter.ai.txt2img(guardedPrompt,{model:"google/gemini-3.1-flash-image"});
-      const imageUrl=generated?.src||(typeof generated==="string"?generated:"");
-      if(!imageUrl)throw new Error("Nano Banana 2 ने इमेज URL नहीं लौटाया।");
-      addMedia(imageUrl,"image",true);
-      return imageUrl;
-    }catch(error){
-      const message=String(error?.message||error||"");
-      if(/allowance|payment|billing|quota|limit|credit/i.test(message)){
-        throw new Error("Puter अकाउंट की मुफ्त AI allowance उपलब्ध नहीं है या समाप्त हो गई है। INDIA AI ने कोई भुगतान नहीं किया। बाद में फिर कोशिश करें।");
-      }
-      throw error;
-    }
+    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt})});
+    if(!result.url)throw new Error("Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");
+    const imageUrl=new URL(result.url,API_BASE).href;
+    addMedia(imageUrl,"image");
+    return imageUrl;
   }
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}

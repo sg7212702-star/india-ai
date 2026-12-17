@@ -525,6 +525,8 @@
     const width=selectedRatio==="16:9"?1024:576;
     const height=selectedRatio==="16:9"?576:1024;
     const image=new Image();
+    // Load generated assets in CORS mode so canvas export remains permitted across the Pages/API origins.
+    image.crossOrigin="anonymous";
     image.src=imageUrl;
     await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("Generated image could not be prepared for the selected aspect ratio."));});
     const canvas=document.createElement("canvas");

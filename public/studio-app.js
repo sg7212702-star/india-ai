@@ -67,9 +67,9 @@
     visualTrack.replaceChildren();
     rotated.forEach(([label,src,promptText])=>{
       const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";
-      const img=document.createElement("img");img.src=src;img.alt=label;img.loading="lazy";
+      button.setAttribute("aria-label",label);
       const caption=document.createElement("span");caption.textContent=label;
-      button.append(img,caption);
+      button.append(caption);
       button.addEventListener("click",()=>{
         prompt.value="मेरी चल रही बातचीत/कहानी के अनुसार "+promptText+" की एक शानदार, हाई-क्वालिटी 3D सिनेमैटिक फोटो बनाओ। कहानी के पात्रों और उनके लुक की निरंतरता बनाए रखो।";
         setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");

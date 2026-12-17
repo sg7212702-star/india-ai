@@ -423,33 +423,79 @@ app.post('/api/cloudflare/image', async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
   if (!prompt || prompt.length > 2048) return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
   const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
+  const requestedModel = String(req.body?.model || 'cloudflare-flux-1-schnell');
+  const allowedModels = {
+    'cloudflare-flux-1-schnell': '@cf/black-forest-labs/flux-1-schnell',
+    'cloudflare-flux-2-klein-4b': '@cf/black-forest-labs/flux-2-klein-4b'
+  };
+  const model = allowedModels[requestedModel];
+  if (!model) return res.status(400).json({ error: 'Choose a supported image model.' });
   if (req.body?.imageData) return res.status(400).json({ error: 'Reference-image editing is not supported by this route.' });
   const day = today();
   if (cloudflareImageUsage.day !== day) cloudflareImageUsage = { day, count: 0 };
   if (cloudflareImageUsage.count >= 150) return res.status(429).json({ error: 'INDIA AI has reached its conservative daily image cap (150). Try again after the daily reset.' });
   try {
-    let base64;
-    const extension = 'jpg';
-    const model = '@cf/black-forest-labs/flux-1-schnell';
+    let imageBuffer;
+    let imageMime = 'image/jpeg';
     const aspectInstruction = ' Compose the scene specifically for a ' + aspectRatio + ' ' + (aspectRatio === '16:9' ? 'landscape widescreen' : 'portrait vertical') + ' frame; keep the main subject fully visible and centered with important details away from the edges.';
     const modelPrompt = prompt.slice(0, 2048 - aspectInstruction.length) + aspectInstruction;
-    const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: modelPrompt, steps: 4 })
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload.success === false) {
-      const detail = payload.errors?.[0]?.message || payload.messages?.[0]?.message || 'Cloudflare rejected the image request.';
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`;
+    let response;
+    if (requestedModel === 'cloudflare-flux-2-klein-4b') {
+      // FLUX.2 Klein 4B requires multipart/form-data even for text-only generation.
+      // No retry or paid-provider fallback is attempted if the free request is rejected.
+      const width = aspectRatio === '16:9' ? 1792 : 1024;
+      const height = aspectRatio === '16:9' ? 1008 : 1792;
+      const form = new FormData();
+      form.append('prompt', modelPrompt);
+      form.append('width', String(width));
+      form.append('height', String(height));
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiToken}` },
+        body: form
+      });
+    } else {
+      // Preserve the existing FLUX.1 Schnell JSON request exactly.
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: modelPrompt, steps: 4 })
+      });
+    }
+    const responseType = response.headers.get('content-type') || '';
+    if (!response.ok) {
+      const errorText = await response.text().catch(() => '');
+      let detail = errorText || 'Cloudflare rejected the image request.';
+      try {
+        const errorPayload = JSON.parse(errorText);
+        detail = errorPayload.errors?.[0]?.message || errorPayload.messages?.[0]?.message || detail;
+      } catch {}
       return res.status(response.status === 401 || response.status === 403 ? 502 : response.status).json({ error: detail });
     }
-    base64 = payload.result?.image;
-    if (typeof base64 !== 'string' || !base64) return res.status(502).json({ error: 'Image provider did not return an image.' });
+    if (responseType.includes('application/json')) {
+      const payload = await response.json().catch(() => ({}));
+      if (payload.success === false) {
+        const detail = payload.errors?.[0]?.message || payload.messages?.[0]?.message || 'Cloudflare rejected the image request.';
+        return res.status(502).json({ error: detail });
+      }
+      const base64 = payload.result?.image;
+      if (typeof base64 !== 'string' || !base64) return res.status(502).json({ error: 'Image provider did not return an image.' });
+      imageBuffer = Buffer.from(base64, 'base64');
+    } else if (responseType.startsWith('image/')) {
+      imageMime = responseType.split(';')[0];
+      imageBuffer = Buffer.from(await response.arrayBuffer());
+    } else {
+      return res.status(502).json({ error: 'Cloudflare returned an unsupported image response.' });
+    }
+    if (!imageBuffer?.length) return res.status(502).json({ error: 'Image provider returned an empty image.' });
+    const extension = imageMime.includes('png') ? 'png' : imageMime.includes('webp') ? 'webp' : 'jpg';
     const filename = `${crypto.randomUUID()}.${extension}`;
-    await fs.writeFile(path.join(generatedDir, filename), Buffer.from(base64, 'base64'));
+    await fs.writeFile(path.join(generatedDir, filename), imageBuffer);
+    const base64 = imageBuffer.toString('base64');
     cloudflareImageUsage.count += 1;
     res.set('Cache-Control', 'no-store');
-    return res.json({ url: `/generated/${filename}`, imageDataUrl: `data:image/jpeg;base64,${base64}`, model, dailyAppImagesRemaining: Math.max(0, 150 - cloudflareImageUsage.count) });
+    return res.json({ url: `/generated/${filename}`, imageDataUrl: `data:${imageMime};base64,${base64}`, model, dailyAppImagesRemaining: Math.max(0, 150 - cloudflareImageUsage.count) });
   } catch (error) {
     console.error('Image generation failed:', error);
     return res.status(502).json({ error: error?.message || 'Image generation could not be completed.' });

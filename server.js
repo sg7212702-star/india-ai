@@ -305,8 +305,8 @@ app.get('/api/generation/quota', requireFirebaseUser, async (req, res) => {
 app.post('/api/agent/chat', async (req, res) => {
   if (!requireGeminiEnabled(res)) return;
   const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 8000) {
-    return res.status(400).json({ error: 'Agent request must contain 1–8,000 characters.' });
+  if (!prompt || prompt.length > 20000) {
+    return res.status(400).json({ error: 'Agent request must contain 1–20,000 characters.' });
   }
   if (!spend(identity(req), 'text')) {
     return res.status(429).json({ error: 'Daily text limit reached.' });

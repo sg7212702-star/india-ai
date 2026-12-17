@@ -511,14 +511,25 @@
   }
   function strengthenImagePrompt(userPrompt){
     const p=String(userPrompt||"").trim();
-    const female=/(\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
-    const male=/(\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const female=/(\\b girl\\b|\\bwoman\\b|\\blady\\b|\\bfemale\\b|\\bmother\\b|\\bdaughter\\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
+    const male=/(\\bboy\\b|\\bman\\b|\\bmale\\b|\\bgentleman\\b|\\bfather\\b|\\bson\\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const peopleRequested=/(\\bpeople\\b|\\bperson\\b|\\bpersons\\b|\\bman\\b|\\bmen\\b|\\bwoman\\b|\\bwomen\\b|\\bboy\\b|\\bgirl\\b|\\bchild\\b|\\bchildren\\b|\\bfamily\\b|\\bcouple\\b|\\bportrait\\b|\\bhuman\\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट)/i.test(p);
     const subjectRule=female&&!male
-      ? "MANDATORY SUBJECT: depict one clearly female person, an Indian girl/woman as requested. Do not depict a boy, man, or male person."
+      ? "PEOPLE SUBJECT LOCK: show exactly the female person/persons requested; do not add male people."
       : male&&!female
-      ? "MANDATORY SUBJECT: depict one clearly male person as requested. Do not depict a girl, woman, or female person."
-      : "MANDATORY SUBJECT: follow the exact subject, number of people, and identity requested by the user. Do not substitute the subject.";
-    return "Follow the user's request literally. User prompt (preserve its meaning): "+p+". "+subjectRule+" Do not invent a different gender, age, character, setting, weather, clothing, props, or background. Use only details explicitly requested; if a detail is not specified, choose a natural, neutral, context-appropriate option and do not add dramatic scenery such as snow, ice, mountains, or fantasy elements without instruction. Make the requested subject the clear main focus. High-detail, photorealistic, polished image.";
+      ? "PEOPLE SUBJECT LOCK: show exactly the male person/persons requested; do not add female people."
+      : peopleRequested
+      ? "PEOPLE SUBJECT LOCK: include people only if and exactly as the user explicitly describes; preserve the requested count and roles. Never add extra people."
+      : "NO-UNREQUESTED-HUMANS RULE: the user did not request any human. Do not generate people, human faces, bodies, hands, silhouettes, crowds, or human-like characters anywhere in the image.";
+    return [
+      "STRICT SUBJECT-ACCURACY MODE. Treat the user's original prompt as the single source of truth. Identify the exact main subject explicitly requested and depict THAT subject—not an associated idea, stock-photo cliché, or a different subject.",
+      "USER'S ORIGINAL PROMPT (preserve meaning and every requested detail): "+p,
+      "EXACT SUBJECT LOCK: the named/requested subject must be the clear, dominant subject and occupy the main visual focus. Preserve its real-world identity, category, count, shape, color and defining features. Never replace it, reinterpret it as another subject, or add unrelated main subjects.",
+      subjectRule,
+      "If the request is for a fruit, food, plant, animal, object, product, vehicle, building, or landscape, make that exact requested thing the image subject. Do not turn it into a person, a person holding it, a person standing beside it, or a human portrait. For a single requested item, show one clear main item unless the user asks for more.",
+      "Do not invent extra characters, people, animals, props, text, logos, labels, scenery, weather, clothing, or story elements. Add only what the user asks for or what is essential to naturally photograph the requested subject. Keep the background simple and supportive; never let it replace or overpower the subject.",
+      "Keep the selected image composition and aspect ratio unchanged by this prompt enhancement. Professional premium photorealistic product/editorial photography, crisp details, realistic materials, clean lighting, polished quality, while faithfully matching the requested subject."
+    ].join("\\n\\n");
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
     const width=selectedRatio==="16:9"?1024:576;

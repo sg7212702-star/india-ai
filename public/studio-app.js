@@ -263,7 +263,17 @@
   const API_BASE = "https://india-ai-afcy.onrender.com";
   let generationBusy = false;
   let agentBusy = false;
-  const agentHistory = [];
+  const AGENT_MEMORY_KEY = "india-ai-agent-memory-v1";
+  function loadAgentMemory(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(AGENT_MEMORY_KEY)||"[]");
+      return Array.isArray(saved)?saved.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
+    }catch(_){return [];}
+  }
+  const agentHistory = loadAgentMemory();
+  function persistAgentMemory(){
+    try{localStorage.setItem(AGENT_MEMORY_KEY,JSON.stringify(agentHistory.slice(-30)));}catch(_){notify("इस browser में memory save नहीं हो सकी।");}
+  }
   const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   async function requestJson(url, options={}){
     const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
@@ -446,15 +456,17 @@
       const wantsImage=isAgentImageRequest(text)||Boolean(referenceFile);
       const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"Gemini Agent जवाब तैयार कर रहा है…","assistant",true);
       agentHistory.push({role:"user",content:text});
+      persistAgentMemory();
       try{
         if(wantsImage){
           await runAgentImage(text);
           thinking.querySelector(".message-text").textContent=referenceFile?"आपकी अपलोड की हुई फोटो निर्देशों के अनुसार एडिट हो गई।":"आपकी नई फोटो तैयार हो गई।";
           agentHistory.push({role:"assistant",content:"फोटो तैयार कर दी गई है।"});
+          persistAgentMemory();
           notify("फोटो तैयार है।");
         }else{
           // Keep the request below the server's 8,000-character limit even after a long chat.
-          const recent=agentHistory.slice(-8).map(item=>({
+          const recent=agentHistory.slice(-16).map(item=>({
             role:item.role,
             content:String(item.content||"").slice(-1100)
           }));
@@ -465,11 +477,13 @@
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
           thinking.querySelector(".message-text").textContent=answer;
           agentHistory.push({role:"assistant",content:answer});
+          persistAgentMemory();
           notify("जवाब तैयार है।");
         }
         updateVisualSuggestions(text);
       }catch(error){
         agentHistory.pop();
+        persistAgentMemory();
         thinking.querySelector(".message-text").textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
         notify(error.message||"Agent काम पूरा नहीं कर पाया।");
       }finally{

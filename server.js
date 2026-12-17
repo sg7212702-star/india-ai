@@ -929,6 +929,69 @@ app.get('/api/minimax/videos/:predictionId', async (req, res) => {
   }
 });
 
+// Pollinations: use only the provider's explicitly free video catalog; never fall back to paid models.
+const pollinationsDailyUsage = new Map();
+app.post('/api/pollinations/videos', async (req, res) => {
+  const apiKey = process.env.POLLINATIONS_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: 'Pollinations is not configured. Add POLLINATIONS_API_KEY to Render.' });
+  const prompt = String(req.body?.prompt || '').trim();
+  if (!prompt || prompt.length > 5000) return res.status(400).json({ error: 'Enter a video prompt up to 5000 characters.' });
+  const duration = Math.max(4, Math.min(8, Math.round(Number(req.body?.duration || 4) / 4) * 4));
+  const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
+  const usageKey = identity(req) + ':' + today();
+  const used = pollinationsDailyUsage.get(usageKey) || 0;
+  if (used >= 2) return res.status(429).json({ error: 'Daily Pollinations safety limit reached (2 clips). Try again tomorrow.' });
+  try {
+    const catalogResponse = await fetch('https://gen.pollinations.ai/video/models?free=true', {
+      headers: { Authorization: 'Bearer ' + apiKey, Accept: 'application/json' },
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!catalogResponse.ok) {
+      console.error('Pollinations free model catalog failed:', catalogResponse.status);
+      return res.status(502).json({ error: 'Could not verify Pollinations free video models. No generation was started.' });
+    }
+    const catalog = await catalogResponse.json();
+    const models = Array.isArray(catalog) ? catalog : (Array.isArray(catalog?.models) ? catalog.models : Array.isArray(catalog?.data) ? catalog.data : []);
+    const modelEntry = models.find(item => {
+      const id = typeof item === 'string' ? item : (item?.id || item?.name || item?.model);
+      return typeof id === 'string' && id.trim() && (typeof item === 'string' || item?.disabled !== true);
+    });
+    const model = typeof modelEntry === 'string' ? modelEntry : (modelEntry?.id || modelEntry?.name || modelEntry?.model);
+    if (!model) return res.status(503).json({ error: 'Pollinations did not return an eligible free video model. No paid model was used.' });
+    const params = new URLSearchParams({ model, duration: String(duration), aspectRatio });
+    const url = 'https://gen.pollinations.ai/video/' + encodeURIComponent(prompt) + '?' + params.toString();
+    const upstream = await fetch(url, {
+      headers: { Authorization: 'Bearer ' + apiKey, Accept: 'video/mp4' },
+      signal: AbortSignal.timeout(300000)
+    });
+    if (!upstream.ok) {
+      const detail = (await upstream.text().catch(() => '')).slice(0, 300);
+      console.error('Pollinations video request failed:', upstream.status, detail);
+      const message = upstream.status === 402
+        ? 'Pollinations ने eligible free balance की पुष्टि नहीं की (402). कोई paid मॉडल या भुगतान fallback नहीं किया गया।'
+        : upstream.status === 403
+          ? 'Pollinations Key को इस free model की अनुमति नहीं है। कोई दूसरा या paid मॉडल नहीं आजमाया गया।'
+          : upstream.status === 429
+            ? 'Pollinations की free request limit पूरी है। Retry-After के अनुसार बाद में कोशिश करें।'
+            : 'Pollinations वीडियो जनरेशन असफल हुई। कोई paid fallback नहीं किया गया।';
+      return res.status(upstream.status === 429 ? 429 : 502).json({ error: message, upstreamStatus: upstream.status });
+    }
+    const contentType = String(upstream.headers.get('content-type') || '').toLowerCase();
+    if (!contentType.includes('video/mp4')) return res.status(502).json({ error: 'Pollinations ने MP4 वीडियो नहीं लौटाया।' });
+    const bytes = Buffer.from(await upstream.arrayBuffer());
+    if (!bytes.length || bytes.length > 100 * 1024 * 1024) return res.status(502).json({ error: 'वीडियो खाली है या 100 MB की सुरक्षित सीमा से बड़ा है।' });
+    const filename = crypto.randomUUID() + '.mp4';
+    await fs.writeFile(path.join(generatedDir, filename), bytes, { flag: 'wx' });
+    pollinationsDailyUsage.set(usageKey, used + 1);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, model, videoUrl: '/generated/' + filename, duration, aspectRatio });
+  } catch (error) {
+    console.error('Pollinations video request error:', error?.message || error);
+    const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    return res.status(502).json({ error: timeout ? 'Pollinations का वीडियो अनुरोध समय सीमा में पूरा नहीं हुआ।' : 'Pollinations से संपर्क नहीं हो पाया।' });
+  }
+});
+
 // The old synchronous Veo endpoint is deliberately retired. All future renders
 // must use the durable queue and an explicitly configured worker.
 app.post('/api/video', (_req, res) => res.status(410).json({

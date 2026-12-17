@@ -15,8 +15,8 @@
 <!-- INDIA AI animated header logo override -->
 <style>
 .flow-app .flow-top .flow-brand{
- display:grid!important;grid-template-columns:36px max-content!important;grid-template-rows:36px!important;
- column-gap:10px!important;align-items:center!important;justify-content:start!important;
+ display:grid!important;grid-template-columns:36px max-content!important;grid-template-rows:40px!important;
+ column-gap:12px!important;align-items:center!important;justify-content:start!important;
 }
 .flow-app .flow-top .flow-brand .flow-brand-icon{
  position:relative!important;isolation:isolate!important;display:grid!important;place-items:center!important;
@@ -29,10 +29,22 @@
 }
 .flow-app .flow-top .flow-brand .flow-brand-icon:before,
 .flow-app .flow-top .flow-brand .flow-brand-icon:after{content:none!important;display:none!important}
-.flow-app .flow-top .flow-brand>span:nth-child(2){
+.flow-app .flow-top .flow-brand .flow-brand-copy{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:center!important;gap:5px!important;min-width:0!important;
+ line-height:1!important;padding:1px 0!important;
+}
+.flow-app .flow-top .flow-brand .flow-brand-copy>span{
+ display:block!important;font-size:13px!important;font-weight:800!important;
+ letter-spacing:.13em!important;line-height:1.15!important;
  background:linear-gradient(90deg,#fff,#8beaf2,#b8a0ff,#ff9bd7,#fff)!important;
  background-size:260% auto!important;-webkit-background-clip:text!important;background-clip:text!important;
  -webkit-text-fill-color:transparent!important;animation:indiaLogoWordFlow 8s linear infinite!important;
+}
+.flow-app .flow-top .flow-brand .flow-brand-copy>small{
+ display:block!important;margin:0!important;padding:0!important;
+ font-size:8px!important;font-weight:700!important;letter-spacing:.2em!important;
+ line-height:1.2!important;color:#9eb8d7!important;white-space:nowrap!important;
 }
 @keyframes indiaLogoColorFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes indiaLogoInnerShimmer{0%{background-position:-120% 0}100%{background-position:220% 0}}

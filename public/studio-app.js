@@ -511,9 +511,9 @@
   }
   function strengthenImagePrompt(userPrompt){
     const p=String(userPrompt||"").trim();
-    const female=/(\\b girl\\b|\\bwoman\\b|\\blady\\b|\\bfemale\\b|\\bmother\\b|\\bdaughter\\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
-    const male=/(\\bboy\\b|\\bman\\b|\\bmale\\b|\\bgentleman\\b|\\bfather\\b|\\bson\\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
-    const peopleRequested=/(\\bpeople\\b|\\bperson\\b|\\bpersons\\b|\\bman\\b|\\bmen\\b|\\bwoman\\b|\\bwomen\\b|\\bboy\\b|\\bgirl\\b|\\bchild\\b|\\bchildren\\b|\\bfamily\\b|\\bcouple\\b|\\bportrait\\b|\\bhuman\\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट)/i.test(p);
+    const female=/(\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां)/i.test(p);
+    const male=/(\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता)/i.test(p);
+    const peopleRequested=/(\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट)/i.test(p);
     const subjectRule=female&&!male
       ? "PEOPLE SUBJECT LOCK: show exactly the female person/persons requested; do not add male people."
       : male&&!female
@@ -529,7 +529,7 @@
       "If the request is for a fruit, food, plant, animal, object, product, vehicle, building, or landscape, make that exact requested thing the image subject. Do not turn it into a person, a person holding it, a person standing beside it, or a human portrait. For a single requested item, show one clear main item unless the user asks for more.",
       "Do not invent extra characters, people, animals, props, text, logos, labels, scenery, weather, clothing, or story elements. Add only what the user asks for or what is essential to naturally photograph the requested subject. Keep the background simple and supportive; never let it replace or overpower the subject.",
       "Keep the selected image composition and aspect ratio unchanged by this prompt enhancement. Professional premium photorealistic product/editorial photography, crisp details, realistic materials, clean lighting, polished quality, while faithfully matching the requested subject."
-    ].join("\\n\\n");
+    ].join("\n\n");
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
     const width=selectedRatio==="16:9"?1024:576;

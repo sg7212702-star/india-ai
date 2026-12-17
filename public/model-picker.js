@@ -13,7 +13,8 @@
     const selectOptions = [...select.options];
     const names = new Map(options.map(el => [el.dataset.model, el.querySelector("b").textContent]));
     let activeMode = document.querySelector('.mode-chip.active[data-mode]')?.dataset.mode || "video";
-    let lastVideoModel = select.value && select.value !== "cloudflare-flux-1-schnell" ? select.value : "";
+    let lastVideoModel = select.value && select.value !== "cloudflare-flux-1-schnell" && select.value !== "cloudflare-flux-2-klein-4b" ? select.value : "";
+    let lastImageModel = "cloudflare-flux-1-schnell";
     const setOpen = open => {
       panel.hidden = !open;
       trigger.setAttribute("aria-expanded", String(open));
@@ -26,8 +27,11 @@
     };
     const syncMode = nextMode => {
       if (!["image", "video", "agent"].includes(nextMode)) return;
-      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell" && select.value !== "gemini-agent") {
+      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell" && select.value !== "cloudflare-flux-2-klein-4b" && select.value !== "gemini-agent") {
         lastVideoModel = select.value;
+      }
+      if (activeMode === "image" && nextMode !== "image" && ["cloudflare-flux-1-schnell","cloudflare-flux-2-klein-4b"].includes(select.value)) {
+        lastImageModel = select.value;
       }
       activeMode = nextMode;
       groups.forEach(group => { group.hidden = group.dataset.modelGroup !== activeMode; });
@@ -40,7 +44,7 @@
         option.hidden = optionMode !== activeMode;
       });
       if (activeMode === "image") {
-        select.value = "cloudflare-flux-1-schnell";
+        select.value = lastImageModel;
         trigger.setAttribute("aria-label", "Image model");
       } else if (activeMode === "agent") {
         select.value = "gemini-agent";

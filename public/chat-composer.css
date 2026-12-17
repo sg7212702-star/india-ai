@@ -557,5 +557,5 @@ body.menu-open{overflow:hidden}
 .chat-message.user-message{align-items:flex-end;width:fit-content;max-width:min(88%,620px);padding:11px 14px}
 .chat-message.user-message .message-text{width:auto;max-width:100%;white-space:pre-wrap}
 .user-message-menu{position:fixed;z-index:99999;display:flex;gap:4px;padding:6px;border:1px solid #494b55;border-radius:14px;background:#17181d;box-shadow:0 12px 34px #000b;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.user-message-menu button{border:0;border-radius:9px;padding:10px 12px;background:#292b33;color:#f4f4f7;font:600 12px inherit;white-space:nowrap}
+.user-message-menu button{border:0;border-radius:9px;padding:10px 12px;background:#292b33;color:#f4f4f7;font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap}
 .user-message-menu button:active{background:#494b58}

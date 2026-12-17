@@ -9,7 +9,11 @@
     const panel = document.getElementById("modelPickerPanel");
     const close = document.getElementById("modelPickerClose");
     const options = [...panel.querySelectorAll("[data-model]")];
+    const groups = [...panel.querySelectorAll("[data-model-group]")];
+    const selectOptions = [...select.options];
     const names = new Map(options.map(el => [el.dataset.model, el.querySelector("b").textContent]));
+    let activeMode = document.querySelector('.mode-chip.active[data-mode]')?.dataset.mode || "video";
+    let lastVideoModel = select.value && select.value !== "cloudflare-flux-1-schnell" ? select.value : "";
     const setOpen = open => {
       panel.hidden = !open;
       trigger.setAttribute("aria-expanded", String(open));
@@ -20,10 +24,38 @@
       label.textContent = value ? (names.get(value) || "Selected model") : "Auto select";
       options.forEach(el => el.classList.toggle("selected", el.dataset.model === value));
     };
+    const syncMode = nextMode => {
+      if (!["image", "video", "agent"].includes(nextMode)) return;
+      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell") {
+        lastVideoModel = select.value;
+      }
+      activeMode = nextMode;
+      const imageMode = activeMode === "image";
+      groups.forEach(group => { group.hidden = group.dataset.modelGroup !== (imageMode ? "image" : "video"); });
+      options.forEach(option => {
+        const isImageOption = option.dataset.modelMode === "image";
+        option.hidden = imageMode ? !isImageOption : isImageOption;
+      });
+      selectOptions.forEach(option => {
+        const optionMode = option.dataset.modelMode || "video";
+        option.hidden = imageMode ? optionMode !== "image" : optionMode !== "video";
+      });
+      if (imageMode) {
+        select.value = "cloudflare-flux-1-schnell";
+        trigger.setAttribute("aria-label", "Image model");
+      } else {
+        select.value = lastVideoModel || "";
+        trigger.setAttribute("aria-label", "Video model");
+      }
+      sync();
+      setOpen(false);
+    };
     trigger.addEventListener("click", () => setOpen(panel.hidden));
     close.addEventListener("click", () => setOpen(false));
     options.forEach(el => el.addEventListener("click", () => {
+      if (el.dataset.modelMode !== activeMode) return;
       select.value = el.dataset.model;
+      if (activeMode === "video") lastVideoModel = select.value;
       select.dispatchEvent(new Event("change", {bubbles:true}));
       sync();
       setOpen(false);
@@ -35,7 +67,8 @@
       if (event.key === "Escape" && !panel.hidden) { setOpen(false); trigger.focus(); }
     });
     select.addEventListener("change", sync);
-    sync();
+    document.addEventListener("india-ai:modechange", event => syncMode(event.detail?.mode));
+    syncMode(activeMode);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();

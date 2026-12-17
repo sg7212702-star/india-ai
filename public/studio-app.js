@@ -511,7 +511,6 @@
   }
   function strengthenImagePrompt(userPrompt){
     const p=String(userPrompt||"").trim();
-    const lower=p.toLowerCase();
     // Exact named-subject recipes put the requested object first because image models
     // often overweight early prompt tokens. Keep this list additive and deterministic.
     const exactSubjects=[

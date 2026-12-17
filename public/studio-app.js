@@ -189,7 +189,7 @@
     }
     messages.appendChild(el);scrollBottom();return el;
   };
-  const addMedia=(url,type="video",external=false)=>{
+  const addMedia=(url,type="video",external=false,labelOverride="",animationUrl="")=>{
     $("chatWelcome").hidden=true;
     const card=document.createElement("article");card.className="chat-result";
     const media=document.createElement(type==="video"?"video":"img");
@@ -198,14 +198,14 @@
     else media.alt="Generated image";
     card.appendChild(media);
     const footer=document.createElement("div");footer.className="result-footer";
-    const label=document.createElement("span");label.textContent=type==="video"?"Generated video":external?"Generated image · Nano Banana 2":"Generated image";
+    const label=document.createElement("span");label.textContent=labelOverride||(type==="video"?"Generated video":external?"Generated image · External":"Generated image");
     const link=document.createElement("a");
     if(type==="image"&&external){link.href=url;link.target="_blank";link.rel="noopener";link.download="india-ai-nano-banana.png";}
     else if(type==="image"){const filename=new URL(url).pathname.split("/").pop();link.href=API_BASE+"/api/download/image/"+encodeURIComponent(filename);link.download="india-ai-image.jpg";}
     else{link.href=url;link.download="india-ai-video.mp4";}
     link.textContent="↓ Download";
     const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));
-    footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
+    footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=animationUrl||url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
   };
   function setMode(next){
     mode=next;
@@ -514,16 +514,39 @@
       : "MANDATORY SUBJECT: follow the exact subject, number of people, and identity requested by the user. Do not substitute the subject.";
     return "Follow the user's request literally. User prompt (preserve its meaning): "+p+". "+subjectRule+" Do not invent a different gender, age, character, setting, weather, clothing, props, or background. Use only details explicitly requested; if a detail is not specified, choose a natural, neutral, context-appropriate option and do not add dramatic scenery such as snow, ice, mountains, or fantasy elements without instruction. Make the requested subject the clear main focus. High-detail, photorealistic, polished image.";
   }
+  async function formatImageForAspectRatio(imageUrl, selectedRatio){
+    const [rw,rh]=selectedRatio==="16:9"?[16,9]:[9,16];
+    const width=selectedRatio==="16:9"?1024:576;
+    const height=selectedRatio==="16:9"?576:1024;
+    const image=new Image();
+    image.src=imageUrl;
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("Generated image could not be prepared for the selected aspect ratio."));});
+    const canvas=document.createElement("canvas");
+    canvas.width=width;canvas.height=height;
+    const ctx=canvas.getContext("2d");
+    if(!ctx)throw new Error("Your browser could not prepare the selected image size.");
+    const scale=Math.max(width/image.naturalWidth,height/image.naturalHeight);
+    const bgW=image.naturalWidth*scale,bgH=image.naturalHeight*scale;
+    ctx.save();ctx.filter="blur(28px)";
+    ctx.drawImage(image,(width-bgW)/2,(height-bgH)/2,bgW,bgH);
+    ctx.restore();
+    ctx.fillStyle="rgba(0,0,0,.12)";ctx.fillRect(0,0,width,height);
+    const fit=Math.min(width/image.naturalWidth,height/image.naturalHeight);
+    const fgW=image.naturalWidth*fit,fgH=image.naturalHeight*fit;
+    ctx.drawImage(image,(width-fgW)/2,(height-fgH)/2,fgW,fgH);
+    return canvas.toDataURL("image/jpeg",0.94);
+  }
   async function runAgentImage(promptText){
     if(referenceFile){
       throw new Error("इस इमेज API में फिलहाल नई फोटो बनती है; अपलोड की हुई फोटो एडिटिंग उपलब्ध नहीं है।");
     }
     const guardedPrompt=strengthenImagePrompt(promptText);
-    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt})});
+    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt,aspectRatio:ratio})});
     if(!result.url)throw new Error("Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");
     const imageUrl=new URL(result.url,API_BASE).href;
-    addMedia(imageUrl,"image");
-    return imageUrl;
+    const formattedImage=await formatImageForAspectRatio(imageUrl,ratio);
+    addMedia(formattedImage,"image",true,"Generated image · "+ratio,imageUrl);
+    return formattedImage;
   }
   async function sendPrompt(){
     const text=prompt.value.trim();if(!text){notify("पहले अपना prompt लिखें।");prompt.focus();return;}

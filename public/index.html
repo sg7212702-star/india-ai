@@ -166,6 +166,7 @@
               <option value="mochi-1" data-model-mode="video">Mochi 1</option>
               <option value="cogvideox" data-model-mode="video">CogVideoX</option>
               <option value="cloudflare-flux-1-schnell" data-model-mode="image">FLUX.1 Schnell · Image</option>
+              <option value="gemini-agent" data-model-mode="agent">Gemini 3.5 Flash Lite · Agent</option>
             </select>
             <button type="button" class="model-picker-trigger" id="modelPickerTrigger" aria-expanded="false" aria-controls="modelPickerPanel">
               <span class="model-trigger-icon">✦</span><span class="model-trigger-copy"><small>MODEL</small><b id="modelPickerLabel">Auto select</b></span><span class="model-trigger-chevron">⌄</span>
@@ -188,6 +189,10 @@
                 <button type="button" class="model-option" data-model="ltx-2"><span class="model-option-icon">L</span><span class="model-option-text"><b>LTX-2</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="mochi-1"><span class="model-option-icon">M</span><span class="model-option-text"><b>Mochi 1</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="cogvideox"><span class="model-option-icon">C</span><span class="model-option-text"><b>CogVideoX</b><small>Requires a compatible GPU host</small></span><span class="model-option-tag host-tag">HOST</span><span class="model-option-check">✓</span></button>
+              </section>
+              <section class="model-group" data-model-group="agent" hidden>
+                <div class="model-group-title"><span class="model-status-dot free"></span>AI AGENT</div>
+                <button type="button" class="model-option" data-model="gemini-agent" data-model-mode="agent"><span class="model-option-icon">✧</span><span class="model-option-text"><b>Gemini 3.5 Flash Lite</b><small>INDIA AI Agent · Chat and reasoning</small></span><span class="model-option-tag free-tag">AGENT</span><span class="model-option-check">✓</span></button>
               </section>
               <section class="model-group" data-model-group="image" hidden>
                 <div class="model-group-title"><span class="model-status-dot free"></span>IMAGE GENERATION</div>

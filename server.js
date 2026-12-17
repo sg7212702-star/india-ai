@@ -449,7 +449,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
     await fs.writeFile(path.join(generatedDir, filename), Buffer.from(base64, 'base64'));
     cloudflareImageUsage.count += 1;
     res.set('Cache-Control', 'no-store');
-    return res.json({ url: `/generated/${filename}`, model, dailyAppImagesRemaining: Math.max(0, 150 - cloudflareImageUsage.count) });
+    return res.json({ url: `/generated/${filename}`, imageDataUrl: `data:image/jpeg;base64,${base64}`, model, dailyAppImagesRemaining: Math.max(0, 150 - cloudflareImageUsage.count) });
   } catch (error) {
     console.error('Image generation failed:', error);
     return res.status(502).json({ error: error?.message || 'Image generation could not be completed.' });

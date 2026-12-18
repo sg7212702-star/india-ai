@@ -414,6 +414,73 @@ app.get('/api/download/image/:filename', async (req, res) => {
   }
 });
 
+// Interpret the user's full image request before FLUX. One free Workers AI model only; no paid fallback.
+const imagePromptInterpretUsage = new Map();
+app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+  if (!accountId || !apiToken) return res.status(503).json({ error: 'Free prompt understanding is not configured.' });
+  const userPrompt = String(req.body?.prompt || '').trim();
+  if (!userPrompt || userPrompt.length > 1800) return res.status(400).json({ error: 'Enter an image prompt up to 1800 characters.' });
+  const usageKey = identity(req) + ':' + today();
+  const used = imagePromptInterpretUsage.get(usageKey) || 0;
+  if (used >= 10) return res.status(429).json({ error: 'Daily free prompt-understanding limit reached. The original image workflow can still be used.' });
+  const model = '@cf/zai-org/glm-4.7-flash';
+  const systemPrompt = [
+    'You are INDIA AI Image Prompt Interpreter. Understand the user request in Hindi, Hinglish, or English.',
+    'Return ONLY valid JSON with exactly one key: {"image_prompt":"..."} . No markdown and no extra text.',
+    'Write image_prompt in clear, detailed English for a text-to-image model.',
+    'Preserve every explicit user requirement: exact main subject, all requested objects, count, colors, sizes, cut/whole state, positions, actions, background, location, camera, style, mood, lighting, and aspect intent.',
+    'Do not omit secondary objects or scene details. If the user asks for a whole watermelon AND a cut watermelon on green grass, include both, clearly positioned on green grass.',
+    'Do not replace the requested object with a visually similar object. Do not invent unrequested people, objects, props, text, logos, decorations, or settings.',
+    'Do not convert a requested natural scene into a studio product photo or plain background. Do not add a sole-subject restriction unless the user asked for only one subject.',
+    'Keep the user's requested photorealistic or artistic style. Do not add 4K claims as a substitute for accurate content.',
+    'If the prompt is short, infer only the minimum needed to depict the named subject accurately. Never change its meaning.',
+    'The image_prompt must be concise but complete, no more than 1200 characters.'
+  ].join(' ');
+  try {
+    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        max_tokens: 650,
+        temperature: 0.1
+      }),
+      signal: AbortSignal.timeout(25000)
+    });
+    const payload = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || payload?.success === false) {
+      console.error('Image prompt interpreter rejected request:', upstream.status);
+      return res.status(503).json({ error: 'Free prompt understanding is temporarily unavailable. Existing image prompt handling remains available.' });
+    }
+    let generated = payload?.result?.response
+      || payload?.result?.choices?.[0]?.message?.content
+      || payload?.choices?.[0]?.message?.content
+      || '';
+    generated = String(generated).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    let parsed;
+    try { parsed = JSON.parse(generated); } catch {
+      const match = generated.match(/\{[\s\S]*\}/);
+      if (match) { try { parsed = JSON.parse(match[0]); } catch {} }
+    }
+    const imagePrompt = String(parsed?.image_prompt || '').trim();
+    if (!imagePrompt || imagePrompt.length > 1400) {
+      console.error('Image prompt interpreter returned an invalid structured response.');
+      return res.status(503).json({ error: 'Free prompt understanding returned an invalid result. Existing image prompt handling remains available.' });
+    }
+    imagePromptInterpretUsage.set(usageKey, used + 1);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, model, imagePrompt });
+  } catch (error) {
+    console.error('Image prompt interpretation failed:', error?.message || error);
+    return res.status(503).json({ error: 'Free prompt understanding could not be reached. Existing image prompt handling remains available.' });
+  }
+});
+
 app.post('/api/cloudflare/image', async (req, res) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;

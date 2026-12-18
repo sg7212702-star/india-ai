@@ -434,7 +434,7 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
     'Do not omit secondary objects or scene details. If the user asks for a whole watermelon AND a cut watermelon on green grass, include both, clearly positioned on green grass.',
     'Do not replace the requested object with a visually similar object. Do not invent unrequested people, objects, props, text, logos, decorations, or settings.',
     'Do not convert a requested natural scene into a studio product photo or plain background. Do not add a sole-subject restriction unless the user asked for only one subject.',
-    'Keep the user's requested photorealistic or artistic style. Do not add 4K claims as a substitute for accurate content.',
+    'Keep the user\'s requested photorealistic or artistic style. Do not add 4K claims as a substitute for accurate content.',
     'If the prompt is short, infer only the minimum needed to depict the named subject accurately. Never change its meaning.',
     'The image_prompt must be concise but complete, no more than 1200 characters.'
   ].join(' ');

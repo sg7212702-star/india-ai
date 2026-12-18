@@ -867,6 +867,46 @@ const localMediaStore=createLocalMediaStore();
       scheduleModeChatSave();
     }catch(_){notify("यह पुरानी बातचीत अभी नहीं खुल सकी।");}
   });
+  // A page load starts a fresh chat session. Move any unfinished per-mode feeds
+  // into Chat History before clearing the active-session storage.
+  function archivePreviousSessionChats(){
+    const historyKey="india-ai-chat-history-v1";
+    const modes=["image","video","agent"];
+    let history=[];
+    try{
+      const existing=JSON.parse(localStorage.getItem(historyKey)||"[]");
+      history=Array.isArray(existing)?existing:[];
+    }catch(_){}
+    let changed=false;
+    for(const name of modes){
+      const key=CHAT_STORAGE_PREFIX+name;
+      let saved=null;
+      try{saved=JSON.parse(localStorage.getItem(key)||"null");}catch(_){}
+      if(saved&&typeof saved.html==="string"&&saved.html.trim()){
+        const preview=document.createElement("div");
+        preview.innerHTML=saved.html;
+        const first=preview.querySelector(".user-message .message-text");
+        history.unshift({
+          id:"chat-session-"+Date.now()+"-"+name+"-"+Math.random().toString(36).slice(2,7),
+          mode:name,
+          title:(first?.textContent||"").trim().slice(0,90)||"नई बातचीत",
+          createdAt:Date.now(),
+          html:saved.html,
+          welcomeHidden:!!saved.welcomeHidden,
+          suggestionsHidden:saved.suggestionsHidden!==false,
+          suggestionsHTML:typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"",
+          suggestionsTitle:typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:""
+        });
+        changed=true;
+      }
+      try{localStorage.setItem(key,JSON.stringify({html:"",welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""}));}catch(_){}
+    }
+    if(changed){
+      try{localStorage.setItem(historyKey,JSON.stringify(history.slice(0,60)));}catch(_){notify("पुरानी बातचीत Chat History में सेव नहीं हो सकी।");}
+    }
+    try{localStorage.setItem(LAST_MODE_KEY,"video");}catch(_){}
+  }
+  archivePreviousSessionChats();
   restoreSavedModeChats();
   messages.append(modeChatStates[mode].fragment);
   $("chatWelcome").hidden=modeChatStates[mode].welcomeHidden;

@@ -91,6 +91,16 @@
     },{passive:true});
     shade.addEventListener("click",close);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open"))close();});
+    // Android/device Back should dismiss the open drawer first, not leave Studio.
+    // Capture the popstate before the landing-page navigation handler sees it.
+    window.addEventListener("popstate",event=>{
+      if(!menu.classList.contains("open"))return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      const state=history.state&&typeof history.state==="object"?history.state:{};
+      history.pushState({...state,indiaAiView:"studio"}, "", location.href);
+      close();
+    },true);
     menu.addEventListener("click",e=>{
       const historyOpen=e.target.closest("[data-history-open]");
       if(historyOpen){

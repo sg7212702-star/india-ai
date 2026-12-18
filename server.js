@@ -304,9 +304,36 @@ app.get('/api/generation/quota', requireFirebaseUser, async (req, res) => {
 
 app.post('/api/agent/chat', async (req, res) => {
   if (!requireGeminiEnabled(res)) return;
-  const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 20000) {
-    return res.status(400).json({ error: 'Agent request must contain 1–20,000 characters.' });
+  const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : null;
+  let contents = [];
+  if (rawMessages) {
+    if (!rawMessages.length || rawMessages.length > 32) {
+      return res.status(400).json({ error: 'Agent conversation must contain 1–32 messages.' });
+    }
+    for (const item of rawMessages) {
+      const role = item?.role === 'assistant' || item?.role === 'model' ? 'model' : item?.role === 'user' ? 'user' : '';
+      const text = typeof item?.content === 'string' ? item.content.trim() : '';
+      if (!role || !text || text.length > 6000) {
+        return res.status(400).json({ error: 'Each Agent message must have a valid role and 1–6,000 characters.' });
+      }
+      const previous = contents[contents.length - 1];
+      if (previous?.role === role) previous.parts[0].text += '\n\n' + text;
+      else contents.push({ role, parts: [{ text }] });
+    }
+    while (contents[0]?.role === 'model') contents.shift();
+    if (!contents.length || contents[contents.length - 1].role !== 'user') {
+      return res.status(400).json({ error: 'The latest Agent conversation message must be from the user.' });
+    }
+    const totalCharacters = contents.reduce((sum, item) => sum + item.parts[0].text.length, 0);
+    if (totalCharacters > 24000) {
+      return res.status(400).json({ error: 'Agent conversation is too long. Please start a new chat or shorten the context.' });
+    }
+  } else {
+    const prompt = String(req.body?.prompt || '').trim();
+    if (!prompt || prompt.length > 20000) {
+      return res.status(400).json({ error: 'Agent request must contain 1–20,000 characters.' });
+    }
+    contents = prompt;
   }
   if (!spend(identity(req), 'text')) {
     return res.status(429).json({ error: 'Daily text limit reached.' });
@@ -317,7 +344,7 @@ app.post('/api/agent/chat', async (req, res) => {
     maxOutputTokens: Math.min(8192, Math.max(1024, Number(process.env.GEMINI_AGENT_MAX_OUTPUT_TOKENS || process.env.GEMINI_TEXT_MAX_OUTPUT_TOKENS || 8192))),
     systemInstruction: [
       'You are the reasoning core of INDIA AI, a careful, capable, multilingual general-purpose assistant.',
-      'Understand the complete request and conversation context before answering. Follow the user’s latest explicit instructions while preserving earlier constraints that still apply.',
+      'Understand the complete request and conversation context before answering. Follow the user’s latest explicit instructions while preserving earlier constraints that still apply. The conversation is supplied as real alternating user/model turns; use earlier turns as context, but treat the latest user turn as the current task.',
       'Plan complex tasks internally, complete every requested part, and check the answer against the user’s requirements before responding. Do not reveal private chain-of-thought; provide concise conclusions and useful reasoning summaries when appropriate.',
       'Never invent facts, tool results, web research, files, code execution, model access, or completed actions. Clearly distinguish verified facts, assumptions, and limitations.',
       'For coding tasks, preserve existing behavior, prefer minimal additive changes, explain exact steps, and never expose or request secrets. For creative tasks, honor requested language, style, length, continuity, and format.',
@@ -332,7 +359,10 @@ app.post('/api/agent/chat', async (req, res) => {
       'Match the amount of detail to the request. Avoid repetitive filler, generic suggestions, and asking for information the user has already provided.',
       'When the user requests a story, video script, scene breakdown, or multiple prompts, output every requested scene separately in ascending order. Never merge all scenes into one continuous prompt and never omit a scene.',
       'Use this exact readable structure when multiple scenes are requested: ## Scene 1 — short title; **Duration:**; **Reference / continuity:**; **Standalone video prompt:** followed by a complete independent prompt; **Dialogue (speaker-labelled):**; **SFX / BGM:**. Repeat the complete structure for Scene 2, Scene 3, and so on. Put each standalone prompt in its own fenced text code block so it can be copied separately. Do not put two scenes in one code block.',
-      'Each scene prompt must make sense on its own when pasted into a video model. Repeat necessary character identity, appearance, clothing, location, aspect ratio, camera, lighting, action, audio and continuity details in each scene; do not write "same as above" in place of essential details. Preserve the requested scene duration and total count.',
+      'Each scene prompt must make sense on its own when pasted into a video model. Repeat necessary character identity, appearance, clothing, location, aspect ratio, camera, lighting, action, audio and continuity details in each scene; do not write "same as above" in place of essential details. Preserve the requested scene duration and total count. Include substantial natural dialogue when requested, label the speaker for every line, keep lip-sync assigned only to the visible speaker, and never repeat a previous scene’s final dialogue unless explicitly requested.',
+      'For complex requests, produce a brief visible plan only when it helps the user, then deliver the actual result. Internally check constraints, calculations, code syntax, completeness, and consistency. Do not expose private chain-of-thought; provide concise explanations of conclusions and checks instead.',
+      'For code and technical help, provide complete usable code or precise file-level changes when requested. Distinguish code inspection from execution and deployment. Never say a test, build, website, API, or device check passed unless it was actually performed.',
+      'For image and video requests, preserve the exact requested subject count, identity, appearance, aspect ratio, scene continuity, camera motion, dialogue language, and audio requirements. Do not substitute generic stock suggestions for the user’s requested creative output.',
       'For ordinary answers, use a clear hierarchy: direct answer, short headings where useful, concise paragraphs, and numbered steps for procedures. Use tables only when they genuinely improve comparison. Avoid one huge paragraph.',
       'Do not output markdown tables for scene prompts. Do not wrap the entire answer in one code block. Keep explanations outside the individual scene prompt code blocks.'
     ].join(' ')
@@ -340,7 +370,7 @@ app.post('/api/agent/chat', async (req, res) => {
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const response = await ai.models.generateContent({ model, contents: prompt, config });
+      const response = await ai.models.generateContent({ model, contents, config });
       const answer = String(response.text || '').trim();
       if (!answer) return res.status(502).json({ error: 'Agent model returned an empty answer. Please try again.', retryable: true, model });
       res.set('Cache-Control', 'no-store');

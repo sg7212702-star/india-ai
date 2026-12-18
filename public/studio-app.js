@@ -675,7 +675,12 @@
     const endpoint=useGrexLabs?"/api/grexlabs/image":"/api/cloudflare/image";
     const requestBody=useGrexLabs
       ? {prompt:guardedPrompt,aspectRatio:ratio}
-      : {prompt:guardedPrompt,aspectRatio:ratio,model:selectedImageModel==="cloudflare-flux-2-klein-4b"?"cloudflare-flux-2-klein-4b":"cloudflare-flux-1-schnell"};
+      : {prompt:guardedPrompt,aspectRatio:ratio,model:[
+          "cloudflare-flux-2-klein-4b",
+          "cloudflare-flux-2-dev",
+          "cloudflare-leonardo-phoenix",
+          "cloudflare-leonardo-lucid"
+        ].includes(selectedImageModel)?selectedImageModel:"cloudflare-flux-1-schnell"};
     const result=await requestJson(API_BASE+endpoint,{method:"POST",body:JSON.stringify(requestBody)});
     if(!result.url)throw new Error(useGrexLabs?"GrexLabs इमेज सेवा ने फोटो URL नहीं लौटाया।":"Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");
     const imageUrl=new URL(result.url,API_BASE).href;

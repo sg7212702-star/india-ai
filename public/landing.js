@@ -1,3 +1,23 @@
+/* INDIA AI brand intro: reveal the landing page after the logo animation */
+(() => {
+  const intro = document.getElementById("indiaBrandIntro");
+  const landing = document.getElementById("indiaLanding");
+  if (!intro || !landing) return;
+  let finished = false;
+  let timer = 0;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    window.clearTimeout(timer);
+    intro.classList.add("is-leaving");
+    landing.hidden = false;
+    window.setTimeout(() => intro.remove(), 680);
+  };
+  const skip = document.getElementById("introSkip");
+  if (skip) skip.addEventListener("click", finish, { once: true });
+  timer = window.setTimeout(finish, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 3100);
+})();
+
 /* INDIA AI landing: delegated, mobile-safe start action */
 (() => {
   const openStudio = (event) => {

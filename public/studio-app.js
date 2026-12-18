@@ -669,9 +669,15 @@
     // Prompt interpretation stays local and uses the existing deterministic bilingual rules.
     const guardedPrompt=strengthenImagePrompt(promptText);
     notify("आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
-    const selectedImageModel=$("flowModel").value==="cloudflare-flux-2-klein-4b"?"cloudflare-flux-2-klein-4b":"cloudflare-flux-1-schnell";
-    const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt,aspectRatio:ratio,model:selectedImageModel})});
-    if(!result.url)throw new Error("Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");
+    const selectedImageModel=$("flowModel").value;
+    const useGrexLabs=selectedImageModel==="grexlabs-free-image";
+    notify(useGrexLabs?"GrexLabs के अलग मुफ्त Image API से फोटो बनाई जा रही है…":"आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
+    const endpoint=useGrexLabs?"/api/grexlabs/image":"/api/cloudflare/image";
+    const requestBody=useGrexLabs
+      ? {prompt:guardedPrompt,aspectRatio:ratio}
+      : {prompt:guardedPrompt,aspectRatio:ratio,model:selectedImageModel==="cloudflare-flux-2-klein-4b"?"cloudflare-flux-2-klein-4b":"cloudflare-flux-1-schnell"};
+    const result=await requestJson(API_BASE+endpoint,{method:"POST",body:JSON.stringify(requestBody)});
+    if(!result.url)throw new Error(useGrexLabs?"GrexLabs इमेज सेवा ने फोटो URL नहीं लौटाया।":"Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");
     const imageUrl=new URL(result.url,API_BASE).href;
     const formattedImage=await formatImageForAspectRatio(result.imageDataUrl || imageUrl,ratio);
     addMedia(formattedImage,"image",true,"Generated image · "+ratio,imageUrl);

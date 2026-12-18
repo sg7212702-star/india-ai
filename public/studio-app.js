@@ -665,7 +665,22 @@
     if(referenceFile){
       throw new Error("इस इमेज API में फिलहाल नई फोटो बनती है; अपलोड की हुई फोटो एडिटिंग उपलब्ध नहीं है।");
     }
-    const guardedPrompt=strengthenImagePrompt(promptText);
+    let guardedPrompt;
+    let promptUnderstanding="fallback";
+    try{
+      const interpreted=await requestJson(API_BASE+"/api/cloudflare/interpret-image-prompt",{method:"POST",body:JSON.stringify({prompt:promptText})});
+      if(typeof interpreted.imagePrompt!=="string"||!interpreted.imagePrompt.trim())throw new Error("Invalid interpreted prompt");
+      guardedPrompt=[
+        "EXACT USER REQUEST — preserve every requested element and relationship: "+promptText,
+        "SEMANTICALLY INTERPRETED IMAGE PROMPT: "+interpreted.imagePrompt,
+        "The original user request is authoritative. Include every requested subject and background detail. Never substitute or omit any requested object."
+      ].join(" ");
+      promptUnderstanding="AI";
+    }catch(error){
+      // Fail open to the proven existing prompt path; never block image generation if the free interpreter is unavailable.
+      guardedPrompt=strengthenImagePrompt(promptText);
+    }
+    notify(promptUnderstanding==="AI"?"आपका पूरा prompt AI ने समझ लिया है; अब इमेज बनाई जा रही है।":"AI prompt understanding अभी उपलब्ध नहीं; पुराने सुरक्षित prompt तरीके से इमेज बनाई जा रही है।");
     const selectedImageModel=$("flowModel").value==="cloudflare-flux-2-klein-4b"?"cloudflare-flux-2-klein-4b":"cloudflare-flux-1-schnell";
     const result=await requestJson(API_BASE+"/api/cloudflare/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt,aspectRatio:ratio,model:selectedImageModel})});
     if(!result.url)throw new Error("Cloudflare इमेज सेवा ने फोटो URL नहीं लौटाया।");

@@ -677,6 +677,6 @@ body.menu-open{overflow:hidden}
   background:linear-gradient(90deg,#ff36c7 0%,#a83dff 50%,#268cff 100%)!important;
   box-shadow:0 0 3px #ff36c788,0 0 8px #9b4dff88!important;
 }
-#historyButton .history-glyph i:nth-child(1){width:28px!important}
-#historyButton .history-glyph i:nth-child(2){width:22px!important}
-#historyButton .history-glyph i:nth-child(3){width:16px!important}
+#historyButton .history-glyph i:nth-child(1),
+#historyButton .history-glyph i:nth-child(2),
+#historyButton .history-glyph i:nth-child(3){width:28px!important}

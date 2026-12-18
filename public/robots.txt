@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://sg7212702-star.github.io/india-ai/sitemap.xml

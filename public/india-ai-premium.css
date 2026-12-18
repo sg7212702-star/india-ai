@@ -1,0 +1,47 @@
+/* INDIA AI — premium pink glass studio skin. Additive layer; preserves existing app behavior. */
+:root{color-scheme:dark;--bg:#090711;--panel:rgba(27,18,39,.78);--panel2:#171021;--line:rgba(255,177,226,.16);--muted:#b5a8c3;--text:#fff8ff;--cyan:#8cecff;--violet:#b39aff;--pink:#ff79ce;--good:#8df0bd;--warn:#ffd18b}
+html{background:#090711}
+body{background:radial-gradient(900px 540px at 7% -8%,rgba(255,91,190,.22),transparent 61%),radial-gradient(780px 520px at 100% 0%,rgba(139,93,255,.23),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(47,182,220,.13),transparent 60%),#090711}
+.shell{max-width:1440px;padding-top:20px}
+.topbar{position:sticky;top:0;z-index:20;margin:0 -22px 34px;padding:13px 22px;background:rgba(12,8,20,.76);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.brand{letter-spacing:.09em;text-transform:uppercase;font-size:15px}
+.brand-mark{border-radius:15px;background:linear-gradient(140deg,#fff4fb,#ff9bd8 36%,#b69aff 72%,#83eaff);box-shadow:0 0 28px #ec75c866,inset 0 1px 4px #fff;font-size:22px}
+.brand small{letter-spacing:.2em;color:#c3b1d2}
+.pill,.ghost,.secondary,.control,.panel,.upload,.spec,.check-card,.draft-item,.auth-signed-in,.scene-plan-panel{border-color:rgba(255,173,224,.16)}
+.pill{background:rgba(255,255,255,.055);backdrop-filter:blur(12px)}
+.hero{margin-bottom:24px}
+.eyebrow{color:#ff9cdb;letter-spacing:.22em}
+.hero h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.055em}
+.hero h1 span{background:linear-gradient(95deg,#ff8bd4 0%,#b99bff 52%,#8cecff 100%);-webkit-background-clip:text;background-clip:text}
+.hero p{color:#c1b5ce;line-height:1.75}
+.hero-note{border-left-color:#ff80ce;color:#c9b9d2;background:linear-gradient(90deg,#ff7dce0c,transparent);padding:12px 14px;border-radius:0 13px 13px 0}
+.panel,.status-card,.side-card{background:linear-gradient(145deg,rgba(38,25,53,.82),rgba(16,12,27,.86));border:1px solid rgba(255,177,226,.16);border-radius:23px;box-shadow:0 22px 70px #0008,inset 0 1px 0 #ffffff12;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.panel-head{background:linear-gradient(90deg,#ff79ce0b,#a88bff08);border-bottom-color:#ffffff12}
+.panel-head h2,.side-card h3,.status-top h3{letter-spacing:-.02em}
+.step{color:#ffd0ed;border-color:#ff80ce55;background:#ff80ce12}
+.control{background:rgba(9,7,18,.72);border-radius:13px}
+.control:focus{border-color:#ff83d3;box-shadow:0 0 0 3px #ff83d322,0 0 22px #ff83d311}
+.segmented button,.ghost,.secondary{background:rgba(255,255,255,.055);border-radius:12px;transition:all .18s ease}
+.segmented button:hover,.ghost:hover,.secondary:hover{border-color:#ff8bd4;background:#ff79ce18}
+.segmented button[aria-pressed=true]{background:linear-gradient(120deg,#ff79ce25,#a78cff2b);border-color:#ff91d7;color:#fff;box-shadow:0 0 20px #e879c51b,inset 0 0 0 1px #ff9cdd20}
+.primary{color:#21112a;background:linear-gradient(105deg,#ff83d2,#bd9aff 58%,#85eaff);box-shadow:0 9px 28px #d46ac344,inset 0 1px #fff8}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.upload{background:linear-gradient(120deg,#ff7dce0a,#a78cff0a);border-color:#c2a6d866;border-radius:17px}
+.upload.dragging{border-color:#ff8bd4;background:#ff7dce16;box-shadow:0 0 24px #ff7dce20}
+.upload-icon{background:linear-gradient(140deg,#ff79ce24,#a58aff28);color:#ff9cdb}
+.preview,.draft-item,.spec,.check-card{background:rgba(255,255,255,.045);border-radius:14px}
+.status-card p,.hint,.hero p{color:#b9adc8}
+.offline{color:#ffd3a0;background:#ffd18b12}
+.progress-track{background:#ffffff14}
+.progress-track span{background:linear-gradient(90deg,#ff79ce,#b18aff,#83eaff)}
+.stage-dot{border-radius:10px}
+.stage.current .stage-dot{border-color:#ff83d4;background:#ff79ce18;color:#ffb9e5}
+.warning{border-radius:14px;background:#ffd18b0d}
+.auth-panel{margin-bottom:18px}
+.auth-heading h2{letter-spacing:-.02em}
+.account-badge{color:#ffb4e3;border-color:#ff8bd455;background:#ff79ce12}
+.auth-status[data-state=success]{color:#8df0bd}
+.toast{background:linear-gradient(100deg,#ffe0f3,#e4dcff);color:#21112a;border-radius:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #8cecff;outline-offset:3px}
+.footer{color:#93849f}
+@media(max-width:600px){.topbar{margin:0 -13px 27px;padding:11px 13px}.panel,.status-card,.side-card{border-radius:18px}.hero h1{font-size:clamp(32px,9vw,42px)}}

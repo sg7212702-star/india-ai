@@ -6,7 +6,7 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 async function render(kind,container){
  cleanup();
  container.replaceChildren();
- const isMedia=kind==="media";
+ const isMedia=false;
  const heading=el("strong","local-library-heading",isMedia?"My Images & Videos":"My Creations");
  const note=el("p","local-library-note",isMedia
   ?"आपकी सभी सेव की गई मीडिया फाइलें। फोटो और वीडियो को अलग-अलग फ़िल्टर करके देखें।"
@@ -15,7 +15,7 @@ async function render(kind,container){
  let filter="all";
  const filters=el("div","local-library-filters");
  const grid=el("div","local-library-grid");
- if(isMedia)container.append(filters);
+ container.append(filters);
  container.append(grid);
  try{
   const items=await store.list();
@@ -44,7 +44,7 @@ async function render(kind,container){
    });
    actions.append(download,remove);card.append(preview,tag,title,meta,actions);cards.push({type:item.type,card});
   }
-  if(isMedia){
+  {
    const choices=[["all","All",counts.all],["image","Photos",counts.image],["video","Videos",counts.video]];
    const buttons=[];
    for(const [value,label,count] of choices){

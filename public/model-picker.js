@@ -27,10 +27,10 @@
     };
     const syncMode = nextMode => {
       if (!["image", "video", "agent"].includes(nextMode)) return;
-      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell" && select.value !== "cloudflare-flux-2-klein-4b" && select.value !== "gemini-agent") {
+      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell" && select.value !== "cloudflare-flux-2-klein-4b" && select.value !== "grexlabs-free-image" && select.value !== "gemini-agent") {
         lastVideoModel = select.value;
       }
-      if (activeMode === "image" && nextMode !== "image" && ["cloudflare-flux-1-schnell","cloudflare-flux-2-klein-4b"].includes(select.value)) {
+      if (activeMode === "image" && nextMode !== "image" && ["cloudflare-flux-1-schnell","cloudflare-flux-2-klein-4b","grexlabs-free-image"].includes(select.value)) {
         lastImageModel = select.value;
       }
       activeMode = nextMode;
@@ -63,6 +63,7 @@
       if (optionMode !== activeMode) return;
       select.value = el.dataset.model;
       if (activeMode === "video") lastVideoModel = select.value;
+      if (activeMode === "image") lastImageModel = select.value;
       select.dispatchEvent(new Event("change", {bubbles:true}));
       sync();
       setOpen(false);

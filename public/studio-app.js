@@ -857,7 +857,7 @@ const localMediaStore=createLocalMediaStore();
       state.suggestionsHTML=typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"";
       state.suggestionsTitle=typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"";
       if(next!==mode)setMode(next);
-      messages.replaceChildren(state.fragment);
+      else messages.replaceChildren(state.fragment);
       $("chatWelcome").hidden=state.welcomeHidden;
       visualSuggestions.hidden=state.suggestionsHidden;
       visualTrack.innerHTML=state.suggestionsHTML;

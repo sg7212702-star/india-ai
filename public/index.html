@@ -19,14 +19,8 @@
   <link rel="stylesheet" href="./flow-app.css?v=magic-logo-20261217-1">
   <link rel="stylesheet" href="./chat-composer.css?v=context-photo-carousel-20261217-1">
   <link rel="stylesheet" href="./india-ai-global-theme.css?v=selected-options-only-20261217-1">
-  <link rel="stylesheet" href="./india-ai-landing.css?v=landing-premium-6">
-  <style id="landing-background-video-style">
-    .india-landing{isolation:isolate;background:#070b17}
-    .landing-background-video{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.46;pointer-events:none}
-    .india-landing:before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,22,.91) 0%,rgba(5,9,22,.68) 48%,rgba(5,9,22,.78) 100%),linear-gradient(180deg,rgba(5,9,22,.42),rgba(5,9,22,.62))}
-    @media(prefers-reduced-motion:reduce){.landing-background-video{display:none}}
-  </style>
-  <style id="india-brand-intro-styles">
+  <link rel="stylesheet" href="./india-ai-landing.css?v=ambient-spectrum-20261218-1">
+    <style id="india-brand-intro-styles">
     .india-brand-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#050711;color:#f7f8ff;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,1,.36,1),visibility .9s ease}
     .india-brand-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
     #indiaLanding.landing-arriving{animation:indiaLandingReveal .95s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 55%}\n    @keyframes indiaLandingReveal{from{opacity:0;transform:translateY(18px) scale(1.015);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}\n    .intro-backdrop{position:absolute;inset:-30%;background:radial-gradient(ellipse at 50% 46%,rgba(101,91,255,.3),transparent 34%),radial-gradient(ellipse at 22% 25%,rgba(33,226,215,.2),transparent 38%),radial-gradient(ellipse at 80% 78%,rgba(226,75,195,.19),transparent 38%);filter:blur(22px);animation:introAurora 7s ease-in-out infinite alternate}
@@ -110,10 +104,7 @@
     </div>
   </section>
   <main class="india-landing" id="indiaLanding" hidden>
-    <video class="landing-background-video" autoplay muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true" tabindex="-1">
-      <source src="https://freestockfootagearchive.com/wp-content/uploads/2024/12/Galaxy-Particles-Abstract-Effect-Layer-Loop.mp4" type="video/mp4">
-    </video>
-    <div class="landing-aurora aurora-one"></div><div class="landing-aurora aurora-two"></div><div class="landing-grid"></div>
+        <div class="landing-aurora aurora-one"></div><div class="landing-aurora aurora-two"></div><div class="landing-grid"></div>
     <header class="landing-nav">
       <a class="landing-brand" href="#" aria-label="INDIA AI home"><span class="landing-brand-mark">✦</span><span>INDIA <b>AI</b><small>CREATE WITHOUT LIMITS</small></span></a>
       <a class="landing-nav-link" href="#landingFeatures">Explore features <span>↗</span></a>
@@ -171,7 +162,7 @@
       </div>
       <div class="landing-bottom-cta"><div><small>READY WHEN YOU ARE</small><h2>Make your next idea real.</h2></div><button class="landing-start landing-start-small" id="landingStartBottom" type="button">Open Studio <b>→</b></button></div>
     </section>
-    <footer class="landing-footer"><span>✦ INDIA AI</span><span>Imagine · Create · Explore</span><small class="landing-video-credit">Background video: Free Stock Footage Archive · CC BY 4.0</small></footer>
+    <footer class="landing-footer"><span>✦ INDIA AI</span><span>Imagine · Create · Explore</span></footer>
   </main>
   <main class="flow-app" id="flowApp" hidden>
     <header class="flow-top">

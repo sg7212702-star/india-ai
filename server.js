@@ -376,7 +376,7 @@ app.post('/api/agent/chat', async (req, res) => {
       if (!rawAnswer) return res.status(502).json({ error: 'Agent model returned an empty answer. Please try again.', retryable: true, model });
       let answer = rawAnswer;
       let suggestions = [];
-      const metadataMatch = rawAnswer.match(/<INDIA_AI_SUGGESTIONS>\\s*([\\s\\S]*?)\\s*<\\/INDIA_AI_SUGGESTIONS>/i);
+      const metadataMatch = rawAnswer.match(/<INDIA_AI_SUGGESTIONS>\s*([\s\S]*?)\s*<\\/INDIA_AI_SUGGESTIONS>/i);
       if (metadataMatch) {
         answer = rawAnswer.replace(metadataMatch[0], '').trim();
         try {
@@ -396,7 +396,7 @@ app.post('/api/agent/chat', async (req, res) => {
       return res.json({ text: answer, suggestions, model, checked: true });
     } catch (e) {
       const message = String(e?.message || 'Agent request failed.');
-      const status = Number(e?.status || e?.code || message.match(/HTTP\\s*(\\d{3})/i)?.[1] || 0);
+      const status = Number(e?.status || e?.code || message.match(/HTTP\s*(\\d{3})/i)?.[1] || 0);
       const temporary = status === 429 || status === 502 || status === 503 || status === 504 ||
         /RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|overloaded|temporarily unavailable|rate.?limit/i.test(message);
       if (temporary && attempt < 2) {
@@ -428,7 +428,7 @@ app.post('/api/text', async (req, res) => {
       return res.json({ text: response.text || '', model });
     } catch (e) {
       const message = String(e?.message || '');
-      const status = Number(e?.status || e?.code || message.match(/HTTP\\s*(\\d{3})/i)?.[1] || 0);
+      const status = Number(e?.status || e?.code || message.match(/HTTP\s*(\\d{3})/i)?.[1] || 0);
       const temporary = status === 503 || status === 502 || status === 504 ||
         /UNAVAILABLE|high demand|overloaded|temporarily unavailable/i.test(message);
       if (temporary && attempt < 2) {

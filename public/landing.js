@@ -72,6 +72,25 @@
   document.addEventListener("click", openStudio, true);
 
   window.addEventListener("popstate", (event) => {
+    // The landing-page listener is registered before menu.js. Handle the
+    // drawer here first so Android Back cannot navigate out of Studio.
+    const menu = document.getElementById("appMenu");
+    if (menu && menu.classList.contains("open")) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      const state = history.state && typeof history.state === "object" ? history.state : {};
+      history.pushState({ ...state, indiaAiView: "studio" }, "", location.href);
+      const closeButton = document.getElementById("closeAppMenu");
+      if (closeButton) closeButton.click();
+      else {
+        menu.classList.remove("open");
+        menu.setAttribute("aria-hidden", "true");
+        const backdrop = document.getElementById("menuBackdrop");
+        if (backdrop) backdrop.hidden = true;
+        document.body.classList.remove("menu-open");
+      }
+      return;
+    }
     if (landing.dataset.opening === "true") {
       showLanding();
       return;

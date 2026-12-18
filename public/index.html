@@ -20,6 +20,38 @@
   <link rel="stylesheet" href="./chat-composer.css?v=context-photo-carousel-20261217-1">
   <link rel="stylesheet" href="./india-ai-global-theme.css?v=selected-options-only-20261217-1">
   <link rel="stylesheet" href="./india-ai-landing.css?v=landing-premium-6">
+  <style id="india-brand-intro-styles">
+    .india-brand-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#050711;color:#f7f8ff;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+    .india-brand-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+    .intro-backdrop{position:absolute;inset:-30%;background:radial-gradient(ellipse at 50% 46%,rgba(101,91,255,.3),transparent 34%),radial-gradient(ellipse at 22% 25%,rgba(33,226,215,.2),transparent 38%),radial-gradient(ellipse at 80% 78%,rgba(226,75,195,.19),transparent 38%);filter:blur(22px);animation:introAurora 7s ease-in-out infinite alternate}
+    .intro-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;animation:introArrival 1.15s cubic-bezier(.16,1,.3,1) both}
+    .intro-emblem{position:relative;width:112px;height:112px;display:grid;place-items:center;margin-bottom:25px;border-radius:34px;background:linear-gradient(145deg,#a98bff,#ec75ce 54%,#5adce9);box-shadow:0 0 35px #9b75ff66,0 0 100px #6b75ff3b,inset 0 1px 2px #fff9;animation:introEmblemFloat 3.2s ease-in-out infinite}
+    .intro-star{font-size:62px;line-height:1;color:#101329;text-shadow:0 2px 0 #ffffff55;animation:introStarPulse 2s ease-in-out infinite}
+    .intro-orbit{position:absolute;inset:-17px;border:1px solid rgba(153,225,255,.5);border-radius:39px;transform:rotate(24deg);animation:introOrbit 5s linear infinite}
+    .intro-orbit-two{inset:-28px;border-color:rgba(235,145,255,.38);border-radius:45px;transform:rotate(-28deg);animation:introOrbit 7s linear infinite reverse}
+    .intro-wordmark{font:900 clamp(38px,9vw,66px)/1 system-ui,sans-serif;letter-spacing:.12em;text-indent:.12em;background:linear-gradient(100deg,#fff 5%,#8df3ee 35%,#b5a0ff 65%,#ff9cda 90%,#fff);background-size:220% auto;color:transparent;background-clip:text;-webkit-background-clip:text;animation:introWordShine 3s linear infinite}
+    .intro-wordmark span{font-weight:950}
+    .intro-rule{height:2px;width:min(270px,64vw);margin:19px 0 15px;background:#ffffff20;overflow:hidden;border-radius:5px}
+    .intro-rule i{display:block;width:45%;height:100%;margin:auto;background:linear-gradient(90deg,transparent,#8cf4ec,#c79cff,#ff9edb,transparent);box-shadow:0 0 15px #9b9aff;animation:introRuleSweep 1.8s ease-in-out infinite}
+    .intro-tagline{font:800 12px/1.4 system-ui,sans-serif;letter-spacing:.42em;text-indent:.42em;color:#d8e6ff}
+    .intro-subline{margin-top:12px;font:600 8px/1.4 system-ui,sans-serif;letter-spacing:.25em;text-indent:.25em;color:#8fa5c8}
+    .intro-particles{position:absolute;inset:0;pointer-events:none}
+    .intro-particles i{position:absolute;width:4px;height:4px;border-radius:50%;background:#a4f5f0;box-shadow:0 0 16px 3px #77e9ff88;animation:introParticle 4.5s ease-in-out infinite}
+    .intro-particles i:nth-child(1){left:18%;top:22%}.intro-particles i:nth-child(2){left:78%;top:27%;animation-delay:-1s}.intro-particles i:nth-child(3){left:25%;top:76%;animation-delay:-2s}.intro-particles i:nth-child(4){left:83%;top:72%;animation-delay:-.5s}.intro-particles i:nth-child(5){left:50%;top:14%;animation-delay:-2.8s}.intro-particles i:nth-child(6){left:9%;top:53%;animation-delay:-1.8s}.intro-particles i:nth-child(7){left:91%;top:49%;animation-delay:-3s}.intro-particles i:nth-child(8){left:60%;top:88%;animation-delay:-2.2s}
+    .intro-skip{position:absolute;right:20px;bottom:max(24px,env(safe-area-inset-bottom));z-index:3;border:1px solid #ffffff38;border-radius:30px;padding:10px 15px;background:#ffffff0c;color:#cbd7ee;font:700 9px system-ui,sans-serif;letter-spacing:.13em;backdrop-filter:blur(12px)}
+    .intro-skip span{margin-left:7px;color:#9df2eb}
+    @keyframes introArrival{from{opacity:0;transform:translateY(28px) scale(.82);filter:blur(12px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @keyframes introAurora{to{transform:rotate(18deg) scale(1.18);filter:blur(35px) hue-rotate(24deg)}}
+    @keyframes introEmblemFloat{50%{transform:translateY(-8px) rotate(3deg);box-shadow:0 0 48px #9b75ff88,0 0 120px #6b75ff55,inset 0 1px 2px #fff9}}
+    @keyframes introStarPulse{50%{transform:scale(1.12) rotate(12deg);text-shadow:0 0 20px #fff}}
+    @keyframes introOrbit{to{transform:rotate(384deg)}}
+    @keyframes introWordShine{to{background-position:220% center}}
+    @keyframes introRuleSweep{0%,100%{transform:translateX(-110%)}50%{transform:translateX(110%)}}
+    @keyframes introParticle{0%,100%{opacity:.15;transform:translateY(12px) scale(.6)}50%{opacity:1;transform:translateY(-14px) scale(1.4)}}
+    @media(max-width:480px){.intro-emblem{width:94px;height:94px;border-radius:29px}.intro-star{font-size:53px}.intro-tagline{font-size:10px}.intro-skip{right:15px;bottom:max(18px,env(safe-area-inset-bottom))}}
+    @media(prefers-reduced-motion:reduce){.india-brand-intro *{animation:none!important}.india-brand-intro{transition:none}}
+  </style>
+
 <!-- INDIA AI animated header logo override -->
 <style>
 .flow-app .flow-top .flow-brand{
@@ -62,7 +94,19 @@
 <style id="mode-specific-settings-visibility">.video-only-setting[hidden]{display:none!important;}</style>
 </head>
 <body>
-  <main class="india-landing" id="indiaLanding">
+  <section class="india-brand-intro" id="indiaBrandIntro" aria-label="INDIA AI brand introduction">
+    <div class="intro-backdrop"></div>
+    <div class="intro-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="intro-content">
+      <div class="intro-emblem"><span class="intro-orbit intro-orbit-one"></span><span class="intro-orbit intro-orbit-two"></span><span class="intro-star">✦</span></div>
+      <div class="intro-wordmark">INDIA <span>AI</span></div>
+      <div class="intro-rule"><i></i></div>
+      <div class="intro-tagline">CREATE STUDIO</div>
+      <div class="intro-subline">IMAGINE · CREATE · EXPLORE</div>
+    </div>
+    <button class="intro-skip" id="introSkip" type="button">SKIP INTRO <span>→</span></button>
+  </section>
+  <main class="india-landing" id="indiaLanding" hidden>
     <div class="landing-aurora aurora-one"></div><div class="landing-aurora aurora-two"></div><div class="landing-grid"></div>
     <header class="landing-nav">
       <a class="landing-brand" href="#" aria-label="INDIA AI home"><span class="landing-brand-mark">✦</span><span>INDIA <b>AI</b><small>CREATE WITHOUT LIMITS</small></span></a>

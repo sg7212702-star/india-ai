@@ -11,12 +11,55 @@ const localMediaStore=createLocalMediaStore();
   // Keep each creation mode in its own live DOM fragment. Moving nodes (rather than
   // rebuilding HTML) preserves media previews and their existing event handlers.
   const modeChatStates={
-    image:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true},
-    video:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true},
-    agent:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true}
+    image:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""},
+    video:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""},
+    agent:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""}
   };
+  const CHAT_STORAGE_PREFIX="india-ai-chat-feed-v1-";
+  const LAST_MODE_KEY="india-ai-last-chat-mode-v1";
   const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
   const visualSuggestions=$("visualSuggestions"), visualTrack=$("visualSuggestionsTrack"), visualTitle=$("visualSuggestionsTitle");
+  function restoreSavedModeChats(){
+    try{
+      for(const name of Object.keys(modeChatStates)){
+        const saved=JSON.parse(localStorage.getItem(CHAT_STORAGE_PREFIX+name)||"null");
+        if(!saved||typeof saved!=="object")continue;
+        const template=document.createElement("template");
+        template.innerHTML=typeof saved.html==="string"?saved.html:"";
+        modeChatStates[name].fragment.append(...template.content.childNodes);
+        modeChatStates[name].welcomeHidden=!!saved.welcomeHidden;
+        modeChatStates[name].suggestionsHidden=saved.suggestionsHidden!==false;
+        modeChatStates[name].suggestionsHTML=typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"";
+        modeChatStates[name].suggestionsTitle=typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"";
+      }
+      const last=localStorage.getItem(LAST_MODE_KEY);
+      if(Object.prototype.hasOwnProperty.call(modeChatStates,last))mode=last;
+    }catch(_){notify("पुरानी चैट लोड नहीं हो सकी।");}
+  }
+  function persistModeChat(name=mode){
+    const state=modeChatStates[name];if(!state)return;
+    try{
+      let html;
+      if(name===mode)html=messages.innerHTML;
+      else{const wrapper=document.createElement("div");wrapper.append(state.fragment.cloneNode(true));html=wrapper.innerHTML;}
+      if(name===mode){state.welcomeHidden=$("chatWelcome").hidden;state.suggestionsHidden=visualSuggestions.hidden;state.suggestionsHTML=visualTrack.innerHTML;state.suggestionsTitle=visualTitle.textContent;}
+      localStorage.setItem(CHAT_STORAGE_PREFIX+name,JSON.stringify({html,welcomeHidden:state.welcomeHidden,suggestionsHidden:state.suggestionsHidden,suggestionsHTML:state.suggestionsHTML,suggestionsTitle:state.suggestionsTitle}));
+    }catch(_){notify("इस browser की storage भर गई है। पुरानी चैट हटाए बिना नई चैट सेव नहीं हो सकी।");}
+  }
+  let chatSaveTimer=null;
+  function scheduleModeChatSave(){window.clearTimeout(chatSaveTimer);chatSaveTimer=window.setTimeout(()=>persistModeChat(mode),250);}
+  function attachRestoredChatActions(){
+    messages.querySelectorAll(".result-save-local").forEach(button=>{button.disabled=true;button.textContent="Saved status in My Creations";});
+  }
+  messages.addEventListener("click",event=>{
+    const copy=event.target.closest(".message-copy");
+    if(copy){const body=copy.parentElement&&copy.parentElement.querySelector(".message-text");if(body)copyText(body.textContent,copy);return;}
+    const linkCopy=event.target.closest("button");
+    if(linkCopy&&linkCopy.textContent.trim()==="Copy link"){const card=linkCopy.closest(".chat-result");const media=card&&card.querySelector("img,video");if(media)copyText(media.currentSrc||media.src,linkCopy);}
+    const animate=event.target.closest(".result-animate-button");
+    if(animate){const card=animate.closest(".chat-result");const media=card&&card.querySelector("img");if(media){animateSourceImageUrl=media.currentSrc||media.src;setMode("video");prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");}}
+  });
+  messages.addEventListener("contextmenu",event=>{const userMessage=event.target.closest(".user-message");if(!userMessage)return;event.preventDefault();const body=userMessage.querySelector(".message-text");showUserMessageMenu(userMessage,body?body.textContent:"",event.clientX,event.clientY);});
   const visualSets=[
     {test:/जंगल|वन|शेर|बाघ|हाथी|लोमड़ी|भेड़िया|पक्षी|जानवर|lion|tiger|forest|jungle|animal/i,title:"आपकी कहानी के जंगल वाले दृश्य",items:[
       ["घना रहस्यमयी जंगल","https://images.unsplash.com/photo-1448375240586-882707db888b?w=520&auto=format&fit=crop&q=82","जंगल का सिनेमैटिक दृश्य"],
@@ -219,16 +262,23 @@ const localMediaStore=createLocalMediaStore();
   function setMode(next){
     if(!Object.prototype.hasOwnProperty.call(modeChatStates,next))return;
     if(next!==mode){
+      persistModeChat(mode);
       const current=modeChatStates[mode];
       current.fragment.append(...Array.from(messages.childNodes));
       current.welcomeHidden=$("chatWelcome").hidden;
       current.suggestionsHidden=visualSuggestions.hidden;
+      current.suggestionsHTML=visualTrack.innerHTML;
+      current.suggestionsTitle=visualTitle.textContent;
       const target=modeChatStates[next];
       messages.replaceChildren();
       messages.append(target.fragment);
       $("chatWelcome").hidden=target.welcomeHidden;
       visualSuggestions.hidden=target.suggestionsHidden;
+      visualTrack.innerHTML=target.suggestionsHTML;
+      visualTitle.textContent=target.suggestionsTitle||"आपकी कहानी के लिए सुझाव";
       mode=next;
+      try{localStorage.setItem(LAST_MODE_KEY,mode);}catch(_){}
+      attachRestoredChatActions();
       scrollBottom();
     }
     app.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
@@ -792,5 +842,15 @@ const localMediaStore=createLocalMediaStore();
   }
   $("generateButton").addEventListener("click",sendPrompt);
   prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});
-  setMode("video");setWorkspace("agents");
+  restoreSavedModeChats();
+  messages.append(modeChatStates[mode].fragment);
+  $("chatWelcome").hidden=modeChatStates[mode].welcomeHidden;
+  visualSuggestions.hidden=modeChatStates[mode].suggestionsHidden;
+  visualTrack.innerHTML=modeChatStates[mode].suggestionsHTML;
+  visualTitle.textContent=modeChatStates[mode].suggestionsTitle||"आपकी कहानी के लिए सुझाव";
+  attachRestoredChatActions();
+  const chatObserver=new MutationObserver(scheduleModeChatSave);
+  chatObserver.observe(messages,{childList:true,subtree:true,characterData:true});
+  window.addEventListener("pagehide",()=>{window.clearTimeout(chatSaveTimer);persistModeChat(mode);});
+  setMode(mode);setWorkspace("agents");
 })();

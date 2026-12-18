@@ -587,7 +587,15 @@
       [/\b(?:joota|jute|jutte)\b/gi,"shoes"],
       [/\b(?:gaadi|gadi)\b/gi,"car"],
       [/\b(?:saikil)\b/gi,"bicycle"],
-      [/\b(?:hawai jahaz|hawai jahaj)\b/gi,"airplane"]
+      [/\b(?:hawai jahaz|hawai jahaj)\b/gi,"airplane"],
+      [/\b(?:ladki|larki|ladkee)\b/gi,"girl"],
+      [/\b(?:ladka|larka|ladkaa)\b/gi,"boy"],
+      [/\b(?:mahila|mahela)\b/gi,"woman"],
+      [/\b(?:aurat|orat)\b/gi,"woman"],
+      [/\b(?:aadmi|admi)\b/gi,"man"],
+      [/\b(?:bachcha|bacha|bachche)\b/gi,"child"],
+      [/\b(?:parivar|pariwar)\b/gi,"family"],
+      [/\b(?:chehra|chehraa)\b/gi,"face"]
     ];
     const normalizedP=promptAliases.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),p);
     // Exact named-subject recipes put the requested object first because image models

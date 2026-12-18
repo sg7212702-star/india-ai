@@ -481,6 +481,74 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
   }
 });
 
+// GrexLabs keyless image generation: separate provider, no account key, no paid fallback.
+const grexLabsImageUsageByUser = new Map();
+let grexLabsImageUsageByServer = { day: today(), count: 0 };
+app.post('/api/grexlabs/image', async (req, res) => {
+  const prompt = String(req.body?.prompt || '').trim();
+  if (!prompt || prompt.length > 2048) return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
+  if (req.body?.imageData) return res.status(400).json({ error: 'GrexLabs image editing is not enabled in this separate test connection.' });
+  const day = today();
+  if (grexLabsImageUsageByServer.day !== day) grexLabsImageUsageByServer = { day, count: 0 };
+  const userKey = identity(req) + ':' + day;
+  const userUsed = grexLabsImageUsageByUser.get(userKey) || 0;
+  // Leave a safety buffer below GrexLabs' documented 100 requests/day/IP limit.
+  if (grexLabsImageUsageByServer.count >= 80) return res.status(429).json({ error: 'GrexLabs daily shared test limit reached. Try again after the provider limit resets.' });
+  if (userUsed >= 5) return res.status(429).json({ error: 'Your GrexLabs test limit is 5 images per day. Try again tomorrow.' });
+  const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
+  const size = aspectRatio === '16:9' ? '1792x1024' : '1024x1792';
+  try {
+    const upstream = await fetch('https://www.grexlabs.in/api/v1/images/generations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ prompt, n: 1, size, response_format: 'b64_json' }),
+      signal: AbortSignal.timeout(120000)
+    });
+    if (!upstream.ok) {
+      const detail = (await upstream.text().catch(() => '')).slice(0, 400);
+      console.error('GrexLabs image request failed:', upstream.status, detail);
+      if (upstream.status === 429) {
+        return res.status(429).json({ error: 'GrexLabs की मुफ्त दैनिक सीमा पूरी है। बाद में फिर कोशिश करें।', retryAfter: upstream.headers.get('retry-after') || null });
+      }
+      return res.status(502).json({ error: upstream.status === 402 ? 'GrexLabs ने मुफ्त अनुरोध स्वीकार नहीं किया। कोई भुगतान या paid fallback नहीं किया गया।' : 'GrexLabs मुफ्त इमेज सेवा ने अनुरोध पूरा नहीं किया। कोई paid fallback नहीं किया गया।' });
+    }
+    const payload = await upstream.json();
+    const item = Array.isArray(payload?.data) ? payload.data[0] : null;
+    let imageBuffer;
+    let imageMime = 'image/png';
+    if (typeof item?.b64_json === 'string' && item.b64_json) {
+      imageBuffer = Buffer.from(item.b64_json, 'base64');
+    } else if (typeof item?.url === 'string' && /^https:\/\//i.test(item.url)) {
+      const imageResponse = await fetch(item.url, { signal: AbortSignal.timeout(30000) });
+      if (!imageResponse.ok) return res.status(502).json({ error: 'GrexLabs image URL could not be downloaded.' });
+      imageMime = String(imageResponse.headers.get('content-type') || '').split(';')[0].toLowerCase();
+      if (!imageMime.startsWith('image/')) return res.status(502).json({ error: 'GrexLabs returned a non-image file.' });
+      imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
+    } else {
+      return res.status(502).json({ error: 'GrexLabs did not return a supported image result.' });
+    }
+    if (!imageBuffer?.length || imageBuffer.length > 15 * 1024 * 1024) {
+      return res.status(502).json({ error: 'GrexLabs image was empty or exceeded the 15 MB safety limit.' });
+    }
+    const extension = imageMime.includes('jpeg') || imageMime.includes('jpg') ? 'jpg' : imageMime.includes('webp') ? 'webp' : 'png';
+    const filename = `${crypto.randomUUID()}.${extension}`;
+    await fs.writeFile(path.join(generatedDir, filename), imageBuffer, { flag: 'wx' });
+    grexLabsImageUsageByServer.count += 1;
+    grexLabsImageUsageByUser.set(userKey, userUsed + 1);
+    res.set('Cache-Control', 'no-store');
+    return res.json({
+      url: '/generated/' + filename,
+      imageDataUrl: `data:${imageMime};base64,${imageBuffer.toString('base64')}`,
+      model: 'grexlabs-free-keyless',
+      dailyUserImagesRemaining: Math.max(0, 5 - userUsed - 1)
+    });
+  } catch (error) {
+    const timeout = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+    console.error('GrexLabs image generation failed:', error?.message || error);
+    return res.status(502).json({ error: timeout ? 'GrexLabs इमेज अनुरोध समय सीमा में पूरा नहीं हुआ।' : 'GrexLabs से संपर्क नहीं हो पाया। कृपया बाद में कोशिश करें।' });
+  }
+});
+
 app.post('/api/cloudflare/image', async (req, res) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;

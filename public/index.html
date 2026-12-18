@@ -21,9 +21,9 @@
   <link rel="stylesheet" href="./india-ai-global-theme.css?v=selected-options-only-20261217-1">
   <link rel="stylesheet" href="./india-ai-landing.css?v=landing-premium-6">
   <style id="india-brand-intro-styles">
-    .india-brand-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#050711;color:#f7f8ff;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+    .india-brand-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#050711;color:#f7f8ff;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,1,.36,1),visibility .9s ease}
     .india-brand-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-    .intro-backdrop{position:absolute;inset:-30%;background:radial-gradient(ellipse at 50% 46%,rgba(101,91,255,.3),transparent 34%),radial-gradient(ellipse at 22% 25%,rgba(33,226,215,.2),transparent 38%),radial-gradient(ellipse at 80% 78%,rgba(226,75,195,.19),transparent 38%);filter:blur(22px);animation:introAurora 7s ease-in-out infinite alternate}
+    #indiaLanding.landing-arriving{animation:indiaLandingReveal .95s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 55%}\n    @keyframes indiaLandingReveal{from{opacity:0;transform:translateY(18px) scale(1.015);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}\n    .intro-backdrop{position:absolute;inset:-30%;background:radial-gradient(ellipse at 50% 46%,rgba(101,91,255,.3),transparent 34%),radial-gradient(ellipse at 22% 25%,rgba(33,226,215,.2),transparent 38%),radial-gradient(ellipse at 80% 78%,rgba(226,75,195,.19),transparent 38%);filter:blur(22px);animation:introAurora 7s ease-in-out infinite alternate}
     .intro-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;animation:introArrival 1.15s cubic-bezier(.16,1,.3,1) both}
     .intro-emblem{position:relative;width:112px;height:112px;display:grid;place-items:center;margin-bottom:25px;border-radius:34px;background:linear-gradient(145deg,#a98bff,#ec75ce 54%,#5adce9);box-shadow:0 0 35px #9b75ff66,0 0 100px #6b75ff3b,inset 0 1px 2px #fff9;animation:introEmblemFloat 3.2s ease-in-out infinite}
     .intro-star{font-size:62px;line-height:1;color:#101329;text-shadow:0 2px 0 #ffffff55;animation:introStarPulse 2s ease-in-out infinite}
@@ -49,7 +49,7 @@
     @keyframes introRuleSweep{0%,100%{transform:translateX(-110%)}50%{transform:translateX(110%)}}
     @keyframes introParticle{0%,100%{opacity:.15;transform:translateY(12px) scale(.6)}50%{opacity:1;transform:translateY(-14px) scale(1.4)}}
     @media(max-width:480px){.intro-emblem{width:94px;height:94px;border-radius:29px}.intro-star{font-size:53px}.intro-tagline{font-size:10px}.intro-skip{right:15px;bottom:max(18px,env(safe-area-inset-bottom))}}
-    @media(prefers-reduced-motion:reduce){.india-brand-intro *{animation:none!important}.india-brand-intro{transition:none}}
+    @media(prefers-reduced-motion:reduce){.india-brand-intro *{animation:none!important}.india-brand-intro{transition:none}#indiaLanding.landing-arriving{animation:none}}
   </style>
 
 <!-- INDIA AI animated header logo override -->
@@ -461,7 +461,7 @@
       var landing = document.getElementById("indiaLanding");
       if (!intro || !landing) return;
       var finished = false;
-      var timer = window.setTimeout(finishIntro, 2600);
+      var timer = window.setTimeout(finishIntro, 3400);
       function finishIntro() {
         if (finished) return;
         finished = true;
@@ -470,13 +470,13 @@
         landing.removeAttribute("hidden");
         landing.style.setProperty("display", "block", "important");
         landing.style.setProperty("visibility", "visible", "important");
-        landing.style.setProperty("opacity", "1", "important");
+        landing.style.setProperty("opacity", "1", "important");\n        landing.classList.remove("landing-arriving");\n        void landing.offsetWidth;\n        landing.classList.add("landing-arriving");
         intro.classList.add("is-leaving");
         intro.style.setProperty("pointer-events", "none", "important");
         window.setTimeout(function () {
           if (intro.parentNode) intro.parentNode.removeChild(intro);
           window.__indiaAiFinishIntro = null;
-        }, 450);
+        }, 950);
       }
       window.__indiaAiFinishIntro = finishIntro;
     })();

@@ -827,6 +827,7 @@ const localMediaStore=createLocalMediaStore();
               messages[messages.length-1].content=(messages[messages.length-1].content+"\n\nResearch lookup failed: "+reason+". Do not claim live research was completed; answer from existing knowledge and state this limitation.").slice(-5800);
             }
           }
+          while(messages.length>2 && messages.reduce((sum,item)=>sum+item.content.length,0)>22000)messages.splice(0,2);
           const result=await requestJson(API_BASE+"/api/agent/chat",{method:"POST",body:JSON.stringify({messages})});
           const answer=String(result.text||"").trim();
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");

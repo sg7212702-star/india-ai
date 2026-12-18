@@ -22,28 +22,66 @@
   timer = window.setTimeout(finish, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 3400);
 })();
 
-/* INDIA AI landing: delegated, mobile-safe start action */
+/* INDIA AI landing: mobile-safe Studio navigation with browser Back support */
 (() => {
+  const landing = document.getElementById("indiaLanding");
+  const studio = document.getElementById("flowApp");
+  if (!landing || !studio) return;
+
+  let openingTimer = 0;
+
+  const showStudio = () => {
+    landing.hidden = true;
+    studio.hidden = false;
+    studio.classList.remove("studio-entering");
+    void studio.offsetWidth;
+    studio.classList.add("studio-entering");
+    document.body.classList.add("studio-entered");
+    const thread = document.getElementById("chatThread");
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  };
+
+  const showLanding = () => {
+    window.clearTimeout(openingTimer);
+    delete landing.dataset.opening;
+    landing.hidden = false;
+    landing.classList.remove("landing-exit");
+    studio.hidden = true;
+    studio.classList.remove("studio-entering");
+    document.body.classList.remove("studio-entered");
+  };
+
   const openStudio = (event) => {
     const button = event.target.closest("#landingStart, #landingStartBottom");
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
-    const landing = document.getElementById("indiaLanding");
-    const studio = document.getElementById("flowApp");
-    if (!landing || !studio || landing.dataset.opening === "true") return;
+    if (landing.dataset.opening === "true" || !studio.hidden) return;
+
     landing.dataset.opening = "true";
+    const currentState = history.state && typeof history.state === "object" ? history.state : {};
+    history.pushState({ ...currentState, indiaAiView: "studio" }, "", location.href);
     landing.classList.add("landing-exit");
-    window.setTimeout(() => {
-      landing.hidden = true;
-      studio.hidden = false;
-      studio.classList.remove("studio-entering");
-      void studio.offsetWidth;
-      studio.classList.add("studio-entering");
-      document.body.classList.add("studio-entered");
-      const thread = document.getElementById("chatThread");
-      if (thread) thread.scrollTop = thread.scrollHeight;
+
+    openingTimer = window.setTimeout(() => {
+      delete landing.dataset.opening;
+      showStudio();
     }, 180);
   };
+
   document.addEventListener("click", openStudio, true);
+
+  window.addEventListener("popstate", (event) => {
+    if (landing.dataset.opening === "true") {
+      showLanding();
+      return;
+    }
+    if (!studio.hidden) {
+      showLanding();
+      return;
+    }
+    if (event.state && event.state.indiaAiView === "studio") {
+      showStudio();
+    }
+  });
 })();

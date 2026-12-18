@@ -842,6 +842,31 @@ const localMediaStore=createLocalMediaStore();
   }
   $("generateButton").addEventListener("click",sendPrompt);
   prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});
+  document.addEventListener("india-ai:restore-chat",event=>{
+    const next=event.detail&&event.detail.mode;
+    if(!Object.prototype.hasOwnProperty.call(modeChatStates,next))return;
+    try{
+      const saved=JSON.parse(localStorage.getItem(CHAT_STORAGE_PREFIX+next)||"null");
+      if(!saved)return;
+      const state=modeChatStates[next];
+      const template=document.createElement("template");
+      template.innerHTML=typeof saved.html==="string"?saved.html:"";
+      state.fragment.replaceChildren(...template.content.childNodes);
+      state.welcomeHidden=!!saved.welcomeHidden;
+      state.suggestionsHidden=saved.suggestionsHidden!==false;
+      state.suggestionsHTML=typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"";
+      state.suggestionsTitle=typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"";
+      if(next!==mode)setMode(next);
+      else messages.replaceChildren(state.fragment);
+      $("chatWelcome").hidden=state.welcomeHidden;
+      visualSuggestions.hidden=state.suggestionsHidden;
+      visualTrack.innerHTML=state.suggestionsHTML;
+      visualTitle.textContent=state.suggestionsTitle||"आपकी कहानी के लिए सुझाव";
+      attachRestoredChatActions();
+      scrollBottom();
+      scheduleModeChatSave();
+    }catch(_){notify("यह पुरानी बातचीत अभी नहीं खुल सकी।");}
+  });
   restoreSavedModeChats();
   messages.append(modeChatStates[mode].fragment);
   $("chatWelcome").hidden=modeChatStates[mode].welcomeHidden;

@@ -14,8 +14,12 @@
     window.setTimeout(() => intro.remove(), 680);
   };
   const skip = document.getElementById("introSkip");
+  if (typeof window.__indiaAiFinishIntro === "function") {
+    if (skip) skip.addEventListener("click", () => window.__indiaAiFinishIntro(), { once: true });
+    return;
+  }
   if (skip) skip.addEventListener("click", finish, { once: true });
-  timer = window.setTimeout(finish, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 3100);
+  timer = window.setTimeout(finish, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 3400);
 })();
 
 /* INDIA AI landing: delegated, mobile-safe start action */

@@ -61,3 +61,67 @@ body{min-height:100dvh;overflow:hidden}
 .flow-toast.show{display:block}
 @media(min-width:700px){.flow-app{border-left:1px solid #17181b;border-right:1px solid #17181b}.flow-composer{padding-left:25px;padding-right:25px}.settings-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(690px,100%);border-radius:25px 25px 0 0}}
 @media(max-width:420px){.flow-top{padding:0 13px}.flow-composer{padding-left:12px;padding-right:12px}.agent-suggestions button{grid-template-columns:67px 1fr 14px;min-height:91px;font-size:14px}.suggestion-icon{width:65px;height:65px}.model-chip{font-size:11px;padding:0 11px;max-width:155px}.composer-actions{gap:7px;padding-left:10px;padding-right:10px}.plus-button{width:52px;height:52px}.settings-button,.send-button{width:49px;height:49px}}
+
+
+/* Physical-phone layout guard: also applies when Android Chrome requests Desktop site */
+@media (pointer:coarse) and (max-device-width:900px){
+  .flow-app{
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    overflow:hidden!important;
+  }
+  .settings-sheet{
+    position:fixed!important;
+    z-index:10020!important;
+    left:50%!important;
+    right:auto!important;
+    bottom:calc(10px + env(safe-area-inset-bottom))!important;
+    transform:translateX(-50%)!important;
+    width:calc(100vw - 24px)!important;
+    max-width:620px!important;
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    box-sizing:border-box!important;
+  }
+  .settings-sheet .setting-grid,
+  .settings-sheet .setting-group,
+  .settings-sheet .choice-grid{
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  .panel.image-studio,
+  .panel.video-studio,
+  .panel.project-studio,
+  .panel{
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:calc(100vw - 24px)!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  .panel input,
+  .panel select,
+  .panel textarea{
+    max-width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  #modelPickerPanel{
+    position:fixed!important;
+    z-index:10030!important;
+    left:50%!important;
+    right:auto!important;
+    top:50%!important;
+    bottom:auto!important;
+    transform:translate(-50%,-50%)!important;
+    width:calc(100vw - 24px)!important;
+    max-width:620px!important;
+    max-height:calc(100dvh - 32px - env(safe-area-inset-top))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+  }
+}

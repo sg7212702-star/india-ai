@@ -125,3 +125,15 @@ body{min-height:100dvh;overflow:hidden}
     box-sizing:border-box!important;
   }
 }
+
+
+/* Keep Image/Video settings sheet above the fixed chat composer on phones */
+@media (pointer:coarse) and (max-device-width:900px){
+  .settings-sheet{
+    top:auto!important;
+    bottom:calc(238px + env(safe-area-inset-bottom))!important;
+    max-height:calc(100dvh - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+    border-radius:22px!important;
+    padding-bottom:14px!important;
+  }
+}

@@ -439,7 +439,7 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
     'The image_prompt must be concise but complete, no more than 1200 characters.'
   ].join(' ');
   try {
-    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(model)}`, {
+    const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({

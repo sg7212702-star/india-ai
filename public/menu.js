@@ -76,6 +76,7 @@
     menu.addEventListener("click",e=>{
       const historyOpen=e.target.closest("[data-history-open]");
       if(historyOpen){
+        if(historyOpen.dataset.historyOpen.startsWith("__current__")){close();return;}
         const item=readHistory().find(x=>x.id===historyOpen.dataset.historyOpen);if(!item)return;
         try{localStorage.setItem(CHAT_PREFIX+item.mode,JSON.stringify({html:item.html,welcomeHidden:item.welcomeHidden,suggestionsHidden:item.suggestionsHidden,suggestionsHTML:item.suggestionsHTML,suggestionsTitle:item.suggestionsTitle}));localStorage.setItem(LAST_MODE_KEY,item.mode);}catch(_){alert("यह बातचीत खोलने के लिए पर्याप्त storage उपलब्ध नहीं है।");return;}
         close();document.dispatchEvent(new CustomEvent("india-ai:restore-chat",{detail:{mode:item.mode}}));return;

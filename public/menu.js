@@ -40,12 +40,21 @@
     };
     const renderHistory=container=>{
       const list=readHistory();
+      const activeMode=modes.find(m=>document.querySelector('#flowApp [data-mode="'+m+'"].active'))||localStorage.getItem(LAST_MODE_KEY)||"video";
+      let saved={};try{saved=JSON.parse(localStorage.getItem(CHAT_PREFIX+activeMode)||"{}")||{};}catch(_){}
+      const liveMessages=byId("chatMessages");
+      const liveHtml=liveMessages&&liveMessages.innerHTML.trim()?liveMessages.innerHTML:(saved.html||"");
+      if(liveHtml.trim()){
+        const preview=document.createElement("div");preview.innerHTML=liveHtml;
+        const first=preview.querySelector(".user-message .message-text");
+        list.unshift({id:"__current__"+activeMode,mode:activeMode,title:(first?.textContent||"").trim().slice(0,90)||"चल रही बातचीत",createdAt:Date.now(),html:liveHtml,welcomeHidden:byId("chatWelcome")?byId("chatWelcome").hidden:!!saved.welcomeHidden,suggestionsHidden:byId("visualSuggestions")?byId("visualSuggestions").hidden:saved.suggestionsHidden!==false,suggestionsHTML:byId("visualSuggestionsTrack")?byId("visualSuggestionsTrack").innerHTML:(saved.suggestionsHTML||""),suggestionsTitle:byId("visualSuggestionsTitle")?byId("visualSuggestionsTitle").textContent:(saved.suggestionsTitle||""),current:true});
+      }
       container.textContent="";
       if(!list.length){const empty=document.createElement("div");empty.textContent="अभी कोई पुरानी बातचीत सेव नहीं है। बातचीत करने के बाद New Chat दबाएँ—वह यहाँ सुरक्षित हो जाएगी।";empty.style.cssText="padding:18px;border:1px solid #34353a;border-radius:16px;color:#b7b8bf;line-height:1.6;background:#1a1b1f";container.append(empty);return;}
       list.forEach(item=>{
         const card=document.createElement("article");card.style.cssText="padding:14px;margin:0 0 10px;border:1px solid #34353a;border-radius:16px;background:#1a1b1f";
         const head=document.createElement("div");head.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px";
-        const tag=document.createElement("span");tag.textContent=modeLabel(item.mode)+" · "+new Date(item.createdAt).toLocaleString();tag.style.cssText="font-size:11px;color:#a7a8b0";
+        const tag=document.createElement("span");tag.textContent=(item.current?"अभी जारी · ":"")+modeLabel(item.mode)+" · "+new Date(item.createdAt).toLocaleString();tag.style.cssText="font-size:11px;color:#a7a8b0";
         const del=document.createElement("button");del.type="button";del.textContent="हटाएँ";del.dataset.historyDelete=item.id;del.style.cssText="border:0;background:transparent;color:#c2a4a4;padding:5px 8px";
         head.append(tag,del);
         const name=document.createElement("div");name.textContent=item.title||"बातचीत";name.style.cssText="font-size:14px;line-height:1.45;color:#f2f2f4;white-space:normal;overflow-wrap:anywhere;margin-bottom:12px";
@@ -67,6 +76,7 @@
     menu.addEventListener("click",e=>{
       const historyOpen=e.target.closest("[data-history-open]");
       if(historyOpen){
+        if(historyOpen.dataset.historyOpen.startsWith("__current__")){close();return;}
         const item=readHistory().find(x=>x.id===historyOpen.dataset.historyOpen);if(!item)return;
         try{localStorage.setItem(CHAT_PREFIX+item.mode,JSON.stringify({html:item.html,welcomeHidden:item.welcomeHidden,suggestionsHidden:item.suggestionsHidden,suggestionsHTML:item.suggestionsHTML,suggestionsTitle:item.suggestionsTitle}));localStorage.setItem(LAST_MODE_KEY,item.mode);}catch(_){alert("यह बातचीत खोलने के लिए पर्याप्त storage उपलब्ध नहीं है।");return;}
         close();document.dispatchEvent(new CustomEvent("india-ai:restore-chat",{detail:{mode:item.mode}}));return;

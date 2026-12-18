@@ -376,7 +376,7 @@ app.post('/api/agent/chat', async (req, res) => {
       if (!rawAnswer) return res.status(502).json({ error: 'Agent model returned an empty answer. Please try again.', retryable: true, model });
       let answer = rawAnswer;
       let suggestions = [];
-      const metadataMatch = rawAnswer.match(/<INDIA_AI_SUGGESTIONS>\s*([\s\S]*?)\s*<\\/INDIA_AI_SUGGESTIONS>/i);
+      const metadataMatch = rawAnswer.match(/<INDIA_AI_SUGGESTIONS>\s*([\s\S]*?)\s*<\/INDIA_AI_SUGGESTIONS>/i);
       if (metadataMatch) {
         answer = rawAnswer.replace(metadataMatch[0], '').trim();
         try {

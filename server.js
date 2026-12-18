@@ -561,7 +561,10 @@ app.post('/api/cloudflare/image', async (req, res) => {
   const requestedModel = String(req.body?.model || 'cloudflare-flux-1-schnell');
   const allowedModels = {
     'cloudflare-flux-1-schnell': '@cf/black-forest-labs/flux-1-schnell',
-    'cloudflare-flux-2-klein-4b': '@cf/black-forest-labs/flux-2-klein-4b'
+    'cloudflare-flux-2-klein-4b': '@cf/black-forest-labs/flux-2-klein-4b',
+    'cloudflare-flux-2-dev': '@cf/black-forest-labs/flux-2-dev',
+    'cloudflare-leonardo-phoenix': '@cf/leonardo/phoenix-1.0',
+    'cloudflare-leonardo-lucid': '@cf/leonardo/lucid-origin'
   };
   const model = allowedModels[requestedModel];
   if (!model) return res.status(400).json({ error: 'Choose a supported image model.' });
@@ -576,19 +579,33 @@ app.post('/api/cloudflare/image', async (req, res) => {
     const modelPrompt = prompt.slice(0, 2048 - aspectInstruction.length) + aspectInstruction;
     const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`;
     let response;
-    if (requestedModel === 'cloudflare-flux-2-klein-4b') {
-      // FLUX.2 Klein 4B requires multipart/form-data even for text-only generation.
-      // No retry or paid-provider fallback is attempted if the free request is rejected.
-      const width = aspectRatio === '16:9' ? 1792 : 1008;
-      const height = aspectRatio === '16:9' ? 1008 : 1792;
+    const width = aspectRatio === '16:9' ? 1792 : 1008;
+    const height = aspectRatio === '16:9' ? 1008 : 1792;
+    if (requestedModel === 'cloudflare-flux-2-klein-4b' || requestedModel === 'cloudflare-flux-2-dev') {
+      // FLUX.2 models use multipart/form-data. Requests stay on the selected model only.
       const form = new FormData();
       form.append('prompt', modelPrompt);
       form.append('width', String(width));
       form.append('height', String(height));
+      if (requestedModel === 'cloudflare-flux-2-dev') form.append('steps', '4');
       response = await fetch(endpoint, {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiToken}` },
         body: form
+      });
+    } else if (requestedModel === 'cloudflare-leonardo-phoenix') {
+      // Keep diffusion steps low to conserve the shared Cloudflare Free Neurons allowance.
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: modelPrompt, width, height, guidance: 2, num_steps: 4 })
+      });
+    } else if (requestedModel === 'cloudflare-leonardo-lucid') {
+      // Keep diffusion steps low to conserve the shared Cloudflare Free Neurons allowance.
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: modelPrompt, width, height, guidance: 4.5, num_steps: 4 })
       });
     } else {
       // Preserve the existing FLUX.1 Schnell JSON request exactly.

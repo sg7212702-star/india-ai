@@ -13,7 +13,15 @@
     const selectOptions = [...select.options];
     const names = new Map(options.map(el => [el.dataset.model, el.querySelector("b").textContent]));
     let activeMode = document.querySelector('.mode-chip.active[data-mode]')?.dataset.mode || "video";
-    let lastVideoModel = select.value && select.value !== "cloudflare-flux-1-schnell" && select.value !== "cloudflare-flux-2-klein-4b" ? select.value : "";
+    const imageModelIds = new Set([
+      "cloudflare-flux-1-schnell",
+      "cloudflare-flux-2-klein-4b",
+      "cloudflare-flux-2-dev",
+      "cloudflare-leonardo-phoenix",
+      "cloudflare-leonardo-lucid",
+      "grexlabs-free-image"
+    ]);
+    let lastVideoModel = select.value && !imageModelIds.has(select.value) ? select.value : "";
     let lastImageModel = "cloudflare-flux-1-schnell";
     const setOpen = open => {
       panel.hidden = !open;
@@ -27,10 +35,10 @@
     };
     const syncMode = nextMode => {
       if (!["image", "video", "agent"].includes(nextMode)) return;
-      if (activeMode === "video" && nextMode !== "video" && select.value !== "cloudflare-flux-1-schnell" && select.value !== "cloudflare-flux-2-klein-4b" && select.value !== "grexlabs-free-image" && select.value !== "gemini-agent") {
+      if (activeMode === "video" && nextMode !== "video" && !imageModelIds.has(select.value) && select.value !== "gemini-agent") {
         lastVideoModel = select.value;
       }
-      if (activeMode === "image" && nextMode !== "image" && ["cloudflare-flux-1-schnell","cloudflare-flux-2-klein-4b","grexlabs-free-image"].includes(select.value)) {
+      if (activeMode === "image" && nextMode !== "image" && imageModelIds.has(select.value)) {
         lastImageModel = select.value;
       }
       activeMode = nextMode;

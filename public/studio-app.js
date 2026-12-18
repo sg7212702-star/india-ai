@@ -538,6 +538,58 @@
   }
   function strengthenImagePrompt(userPrompt){
     const p=String(userPrompt||"").trim();
+    // Normalize common Roman-Hindi spellings before subject detection. Keep the
+    // original request untouched so its scene, pose, count and style remain authoritative.
+    const promptAliases=[
+      [/\b(?:tarbuj|tarbooz|tarbooj|tarbuz|tarbuja)\b/gi,"watermelon"],
+      [/\b(?:santra|santara|suntara)\b/gi,"orange fruit"],
+      [/\b(?:seb|saib|sebb)\b/gi,"apple"],
+      [/\b(?:kela|kelaa)\b/gi,"banana"],
+      [/\b(?:angoor|angur)\b/gi,"grapes"],
+      [/\b(?:ananas|annanas)\b/gi,"pineapple"],
+      [/\b(?:nariyal|naariyal)\b/gi,"coconut"],
+      [/\b(?:papita|papeeta)\b/gi,"papaya"],
+      [/\b(?:anar|anaar)\b/gi,"pomegranate"],
+      [/\b(?:amrood|amrud)\b/gi,"guava"],
+      [/\b(?:aaloo|aloo|alu)\b/gi,"potato"],
+      [/\b(?:tamatar)\b/gi,"tomato"],
+      [/\b(?:pyaz|pyaaz|piaz)\b/gi,"onion"],
+      [/\b(?:gajar|gazar)\b/gi,"carrot"],
+      [/\b(?:kheera|khira|kakdi)\b/gi,"cucumber"],
+      [/\b(?:bhindi|bhendi)\b/gi,"okra"],
+      [/\b(?:baingan|bengan)\b/gi,"eggplant"],
+      [/\b(?:phool gobhi|ful gobi|gobhi)\b/gi,"cauliflower"],
+      [/\b(?:patta gobhi|band gobhi)\b/gi,"cabbage"],
+      [/\b(?:shimla mirch|simla mirch)\b/gi,"bell pepper"],
+      [/\b(?:hari mirch|mirchi)\b/gi,"green chili"],
+      [/\b(?:matar|mutter)\b/gi,"green peas"],
+      [/\b(?:lahsun|lehsun)\b/gi,"garlic"],
+      [/\b(?:adrak|adhrak)\b/gi,"ginger"],
+      [/\b(?:billi|bili)\b/gi,"cat"],
+      [/\b(?:kutta)\b/gi,"dog"],
+      [/\b(?:sher|share)\b/gi,"lion"],
+      [/\b(?:hathi|haathi)\b/gi,"elephant"],
+      [/\b(?:ghoda|ghoraa)\b/gi,"horse"],
+      [/\b(?:gaay|gay|gai)\b/gi,"cow"],
+      [/\b(?:bakri)\b/gi,"goat"],
+      [/\b(?:bandar)\b/gi,"monkey"],
+      [/\b(?:khargosh)\b/gi,"rabbit"],
+      [/\b(?:lomdi)\b/gi,"fox"],
+      [/\b(?:bhediya|bheriya)\b/gi,"wolf"],
+      [/\b(?:mor)\b/gi,"peacock"],
+      [/\b(?:kabutar|kabootar)\b/gi,"pigeon"],
+      [/\b(?:tota)\b/gi,"parrot"],
+      [/\b(?:kursi|kursee)\b/gi,"chair"],
+      [/\b(?:mez|mej)\b/gi,"table"],
+      [/\b(?:mobail|mobile|phone)\b/gi,"mobile phone"],
+      [/\b(?:kitab|kitaab)\b/gi,"book"],
+      [/\b(?:ghadi|gharee)\b/gi,"clock"],
+      [/\b(?:joota|jute|jutte)\b/gi,"shoes"],
+      [/\b(?:gaadi|gadi)\b/gi,"car"],
+      [/\b(?:saikil)\b/gi,"bicycle"],
+      [/\b(?:hawai jahaz|hawai jahaj)\b/gi,"airplane"]
+    ];
+    const normalizedP=promptAliases.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),p);
     // Exact named-subject recipes put the requested object first because image models
     // often overweight early prompt tokens. Keep this list additive and deterministic.
     const exactSubjects=[
@@ -550,19 +602,19 @@
       {match:/अनानास|pineapple/i,subject:"PINEAPPLE",prompt:"A premium photorealistic studio product photograph of one clearly recognizable pineapple with textured golden rind and green crown, as the sole main subject on a simple clean neutral studio surface."},
       {match:/नारियल|coconut/i,subject:"COCONUT",prompt:"A premium photorealistic studio product photograph of the exact coconut requested, with realistic fibrous husk and natural details, as the sole main subject on a simple clean neutral studio surface."}
     ];
-    const exact=exactSubjects.find(item=>item.match.test(p));
+    const exact=exactSubjects.find(item=>item.match.test(normalizedP));
     if(exact){
       return [
         exact.prompt,
         "SUBJECT IDENTITY IS NON-NEGOTIABLE: the requested subject is "+exact.subject+". Generate that exact object and nothing else as the subject.",
-        "STRICT EXCLUSIONS: absolutely no people, human faces, hands, animals, other fruits, vegetables, diamonds, gemstones, jewelry, decorative objects, text, labels, logos, collage, split-screen, or unrelated props. In particular, do NOT generate an orange or a diamond when the requested subject is watermelon.",
-        "Do not reinterpret the subject based on associations. Do not substitute a similar-looking object. Do not add a second main subject. Keep the background simple and unobtrusive.",
+        "STRICT EXCLUSIONS: do not substitute the named subject with another object. Exclude only unrelated items that the user did not request; preserve any person, prop, cut/sliced state, setting, action, color, quantity or composition explicitly requested.",
+        "USER'S ORIGINAL REQUEST: "+p+". NORMALIZED SUBJECT INTERPRETATION: "+normalizedP+". The original request has priority for every requested detail; the subject recipe only clarifies object identity and must not override the requested scene, state, pose, quantity or setting. Do not reinterpret or substitute the named subject.",
         "High-end commercial product photography, premium realistic detail, accurate natural color and texture, sharp focus, professional softbox lighting, refined composition. Follow the user's selected aspect ratio."
       ].join(" ");
     }
     const female=/\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां/i.test(p);
     const male=/\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता/i.test(p);
-    const peopleRequested=/\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट/i.test(p);
+    const peopleRequested=/\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट/i.test(normalizedP);
     const subjectRule=female&&!male
       ? "Show exactly the female person/persons requested; do not add male people."
       : male&&!female
@@ -573,6 +625,7 @@
     return [
       "FIRST AND MOST IMPORTANT: reproduce the exact main subject explicitly named in the user's prompt. Do not substitute, decorate, or reinterpret it.",
       "USER'S ORIGINAL REQUEST: "+p,
+      "NORMALIZED USER REQUEST (for exact subject recognition): "+normalizedP,
       "Make the specifically requested subject the only dominant subject. Preserve its exact identity, category, count, shape, color and defining features.",
       subjectRule,
       "Do not invent unrelated objects, characters, animals, props, text, logos, labels, scenery, weather, clothing, or story elements. Do not add a person holding or standing beside an object unless explicitly requested.",

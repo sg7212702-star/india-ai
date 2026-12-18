@@ -742,6 +742,7 @@ const localMediaStore=createLocalMediaStore();
       const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"INDIA AI जवाब तैयार कर रहा है…","assistant",true,false);
       agentHistory.push({role:"user",content:text});
       persistAgentMemory();
+      let agentSuggestions=[];
       try{
         if(wantsImage){
           await runAgentImage(text);
@@ -761,6 +762,7 @@ const localMediaStore=createLocalMediaStore();
           const messages=recent.filter(item=>item.content.trim());
           if(!messages.length || messages[messages.length-1].role!=="user")throw new Error("बातचीत का नवीनतम संदेश उपलब्ध नहीं है। फिर कोशिश करें।");
           const result=await requestJson(API_BASE+"/api/agent/chat",{method:"POST",body:JSON.stringify({messages})});
+          agentSuggestions=Array.isArray(result.suggestions)?result.suggestions:[];
           const answer=String(result.text||"").trim();
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
           renderAgentReply(thinking.querySelector(".message-text"),answer);
@@ -768,7 +770,7 @@ const localMediaStore=createLocalMediaStore();
           persistAgentMemory();
           notify("जवाब तैयार है।");
         }
-        updateVisualSuggestions(result.suggestions);
+        updateVisualSuggestions(agentSuggestions);
       }catch(error){
         agentHistory.pop();
         persistAgentMemory();

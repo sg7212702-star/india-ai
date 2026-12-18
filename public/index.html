@@ -104,7 +104,7 @@
       <div class="intro-tagline">CREATE STUDIO</div>
       <div class="intro-subline">IMAGINE · CREATE · EXPLORE</div>
     </div>
-    <button class="intro-skip" id="introSkip" type="button">SKIP INTRO <span>→</span></button>
+    <button class="intro-skip" id="introSkip" type="button" onclick="window.__indiaAiFinishIntro && window.__indiaAiFinishIntro()">SKIP INTRO <span>→</span></button>
   </section>
   <main class="india-landing" id="indiaLanding" hidden>
     <div class="landing-aurora aurora-one"></div><div class="landing-aurora aurora-two"></div><div class="landing-grid"></div>
@@ -455,6 +455,27 @@
 
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (function () {
+      var intro = document.getElementById("indiaBrandIntro");
+      var landing = document.getElementById("indiaLanding");
+      if (!intro || !landing) return;
+      var finished = false;
+      var timer;
+      window.__indiaAiFinishIntro = function () {
+        if (finished) return;
+        finished = true;
+        if (timer) window.clearTimeout(timer);
+        landing.hidden = false;
+        intro.classList.add("is-leaving");
+        window.setTimeout(function () {
+          if (intro.parentNode) intro.parentNode.removeChild(intro);
+          window.__indiaAiFinishIntro = null;
+        }, 700);
+      };
+      timer = window.setTimeout(window.__indiaAiFinishIntro, 2600);
+    })();
+  </script>
   <script defer src="./landing.js?v=brand-intro-fix-20261218-2"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>

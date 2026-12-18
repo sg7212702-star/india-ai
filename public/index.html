@@ -467,16 +467,21 @@
         finished = true;
         window.clearTimeout(timer);
         landing.hidden = false;
+        landing.removeAttribute("hidden");
+        landing.style.setProperty("display", "block", "important");
+        landing.style.setProperty("visibility", "visible", "important");
+        landing.style.setProperty("opacity", "1", "important");
         intro.classList.add("is-leaving");
+        intro.style.setProperty("pointer-events", "none", "important");
         window.setTimeout(function () {
           if (intro.parentNode) intro.parentNode.removeChild(intro);
           window.__indiaAiFinishIntro = null;
-        }, 700);
+        }, 450);
       }
       window.__indiaAiFinishIntro = finishIntro;
     })();
   </script>
-  <script defer src="./landing.js?v=brand-intro-fix-20261218-2"></script>
+  <script defer src="./landing.js?v=brand-intro-force-visible-20261218-1"></script>
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>

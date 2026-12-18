@@ -748,7 +748,7 @@
       return;
     }
     if(mode==="image"){
-      const imageStatus=addMessage(referenceFile?"INDIA AI आपकी फोटो एडिट कर रहा है…":"INDIA AI फोटो बना रहा है…","assistant",true,false);
+      const imageStatus=addMessage("INDIA AI फोटो बना रहा है…","assistant",true,false);
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
       try{
         await runAgentImage(text);

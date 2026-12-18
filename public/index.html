@@ -38,8 +38,6 @@
     .intro-particles{position:absolute;inset:0;pointer-events:none}
     .intro-particles i{position:absolute;width:4px;height:4px;border-radius:50%;background:#a4f5f0;box-shadow:0 0 16px 3px #77e9ff88;animation:introParticle 4.5s ease-in-out infinite}
     .intro-particles i:nth-child(1){left:18%;top:22%}.intro-particles i:nth-child(2){left:78%;top:27%;animation-delay:-1s}.intro-particles i:nth-child(3){left:25%;top:76%;animation-delay:-2s}.intro-particles i:nth-child(4){left:83%;top:72%;animation-delay:-.5s}.intro-particles i:nth-child(5){left:50%;top:14%;animation-delay:-2.8s}.intro-particles i:nth-child(6){left:9%;top:53%;animation-delay:-1.8s}.intro-particles i:nth-child(7){left:91%;top:49%;animation-delay:-3s}.intro-particles i:nth-child(8){left:60%;top:88%;animation-delay:-2.2s}
-    .intro-skip{position:absolute;right:20px;bottom:max(24px,env(safe-area-inset-bottom));z-index:3;border:1px solid #ffffff38;border-radius:30px;padding:10px 15px;background:#ffffff0c;color:#cbd7ee;font:700 9px system-ui,sans-serif;letter-spacing:.13em;backdrop-filter:blur(12px)}
-    .intro-skip span{margin-left:7px;color:#9df2eb}
     @keyframes introArrival{from{opacity:0;transform:translateY(28px) scale(.82);filter:blur(12px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
     @keyframes introAurora{to{transform:rotate(18deg) scale(1.18);filter:blur(35px) hue-rotate(24deg)}}
     @keyframes introEmblemFloat{50%{transform:translateY(-8px) rotate(3deg);box-shadow:0 0 48px #9b75ff88,0 0 120px #6b75ff55,inset 0 1px 2px #fff9}}
@@ -48,7 +46,7 @@
     @keyframes introWordShine{to{background-position:220% center}}
     @keyframes introRuleSweep{0%,100%{transform:translateX(-110%)}50%{transform:translateX(110%)}}
     @keyframes introParticle{0%,100%{opacity:.15;transform:translateY(12px) scale(.6)}50%{opacity:1;transform:translateY(-14px) scale(1.4)}}
-    @media(max-width:480px){.intro-emblem{width:94px;height:94px;border-radius:29px}.intro-star{font-size:53px}.intro-tagline{font-size:10px}.intro-skip{right:15px;bottom:max(18px,env(safe-area-inset-bottom))}}
+    @media(max-width:480px){.intro-emblem{width:94px;height:94px;border-radius:29px}.intro-star{font-size:53px}.intro-tagline{font-size:10px}}
     @media(prefers-reduced-motion:reduce){.india-brand-intro *{animation:none!important}.india-brand-intro{transition:none}#indiaLanding.landing-arriving{animation:none}}
   </style>
 
@@ -104,7 +102,6 @@
       <div class="intro-tagline">CREATE STUDIO</div>
       <div class="intro-subline">IMAGINE · CREATE · EXPLORE</div>
     </div>
-    <button class="intro-skip" id="introSkip" type="button" onclick="window.__indiaAiFinishIntro && window.__indiaAiFinishIntro()">SKIP INTRO <span>→</span></button>
   </section>
   <main class="india-landing" id="indiaLanding" hidden>
     <div class="landing-aurora aurora-one"></div><div class="landing-aurora aurora-two"></div><div class="landing-grid"></div>

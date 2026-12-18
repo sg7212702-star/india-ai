@@ -60,6 +60,7 @@ const localMediaStore=createLocalMediaStore();
     if(animate){const card=animate.closest(".chat-result");const media=card&&card.querySelector("img");if(media){animateSourceImageUrl=media.currentSrc||media.src;setMode("video");prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");}}
   });
   messages.addEventListener("contextmenu",event=>{const userMessage=event.target.closest(".user-message");if(!userMessage)return;event.preventDefault();const body=userMessage.querySelector(".message-text");showUserMessageMenu(userMessage,body?body.textContent:"",event.clientX,event.clientY);});
+  visualTrack.addEventListener("click",event=>{const card=event.target.closest(".visual-suggestion-card");if(!card)return;const promptText=card.dataset.promptText||"";if(!promptText)return;prompt.value="मेरी चल रही बातचीत/कहानी के अनुसार "+promptText+" की एक शानदार, हाई-क्वालिटी 3D सिनेमैटिक फोटो बनाओ। कहानी के पात्रों और उनके लुक की निरंतरता बनाए रखो।";setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");});
   const visualSets=[
     {test:/जंगल|वन|शेर|बाघ|हाथी|लोमड़ी|भेड़िया|पक्षी|जानवर|lion|tiger|forest|jungle|animal/i,title:"आपकी कहानी के जंगल वाले दृश्य",items:[
       ["घना रहस्यमयी जंगल","https://images.unsplash.com/photo-1448375240586-882707db888b?w=520&auto=format&fit=crop&q=82","जंगल का सिनेमैटिक दृश्य"],
@@ -122,10 +123,7 @@ const localMediaStore=createLocalMediaStore();
       const img=document.createElement("img");img.src=src;img.alt="";img.loading="lazy";
       const caption=document.createElement("span");caption.textContent=label;
       button.append(img,caption);
-      button.addEventListener("click",()=>{
-        prompt.value="मेरी चल रही बातचीत/कहानी के अनुसार "+promptText+" की एक शानदार, हाई-क्वालिटी 3D सिनेमैटिक फोटो बनाओ। कहानी के पात्रों और उनके लुक की निरंतरता बनाए रखो।";
-        setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");
-      });
+      button.dataset.promptText=promptText;
       visualTrack.appendChild(button);
     });
     visualSuggestions.hidden=false;
@@ -197,10 +195,12 @@ const localMediaStore=createLocalMediaStore();
         if(action==="edit"){prompt.value=text;prompt.focus();message.remove();}
         if(action==="delete"){
           message.remove();
-          for(let i=agentHistory.length-1;i>=0;i--){
-            if(agentHistory[i].role==="user"&&agentHistory[i].content===text){agentHistory.splice(i,1);break;}
+          if(mode==="agent"){
+            for(let i=agentHistory.length-1;i>=0;i--){
+              if(agentHistory[i].role==="user"&&agentHistory[i].content===text){agentHistory.splice(i,1);break;}
+            }
+            persistAgentMemory();
           }
-          persistAgentMemory();
           notify("आपका मैसेज डिलीट हो गया।");
         }
       });

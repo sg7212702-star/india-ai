@@ -710,7 +710,7 @@
       agentBusy=true;
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
       const wantsImage=false; // Agent mode is chat-only; image generation is available only in Image mode.
-      const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"INDIA AI जवाब तैयार कर रहा है…","assistant",true);
+      const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"INDIA AI जवाब तैयार कर रहा है…","assistant",true,false);
       agentHistory.push({role:"user",content:text});
       persistAgentMemory();
       try{

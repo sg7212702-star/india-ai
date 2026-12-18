@@ -562,6 +562,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
   const allowedModels = {
     'cloudflare-flux-1-schnell': '@cf/black-forest-labs/flux-1-schnell',
     'cloudflare-flux-2-klein-4b': '@cf/black-forest-labs/flux-2-klein-4b',
+    'cloudflare-flux-2-klein-9b': '@cf/black-forest-labs/flux-2-klein-9b',
     'cloudflare-flux-2-dev': '@cf/black-forest-labs/flux-2-dev',
     'cloudflare-leonardo-phoenix': '@cf/leonardo/phoenix-1.0',
     'cloudflare-leonardo-lucid': '@cf/leonardo/lucid-origin'
@@ -581,7 +582,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
     let response;
     const width = aspectRatio === '16:9' ? 1792 : 1008;
     const height = aspectRatio === '16:9' ? 1008 : 1792;
-    if (requestedModel === 'cloudflare-flux-2-klein-4b' || requestedModel === 'cloudflare-flux-2-dev') {
+    if (requestedModel === 'cloudflare-flux-2-klein-4b' || requestedModel === 'cloudflare-flux-2-klein-9b' || requestedModel === 'cloudflare-flux-2-dev') {
       // FLUX.2 models use multipart/form-data. Requests stay on the selected model only.
       const form = new FormData();
       form.append('prompt', modelPrompt);

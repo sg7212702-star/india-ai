@@ -677,6 +677,7 @@
       ? {prompt:guardedPrompt,aspectRatio:ratio}
       : {prompt:guardedPrompt,aspectRatio:ratio,model:[
           "cloudflare-flux-2-klein-4b",
+          "cloudflare-flux-2-klein-9b",
           "cloudflare-flux-2-dev",
           "cloudflare-leonardo-phoenix",
           "cloudflare-leonardo-lucid"

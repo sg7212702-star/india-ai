@@ -680,3 +680,24 @@ body.menu-open{overflow:hidden}
 #historyButton .history-glyph i:nth-child(1),
 #historyButton .history-glyph i:nth-child(2),
 #historyButton .history-glyph i:nth-child(3){width:28px!important}
+
+
+/* Lock all three menu bars to identical dimensions */
+#historyButton .history-glyph{
+  width:28px!important;
+  min-width:28px!important;
+  max-width:28px!important;
+  align-items:stretch!important;
+}
+#historyButton .history-glyph i,
+#historyButton .history-glyph i:nth-child(1),
+#historyButton .history-glyph i:nth-child(2),
+#historyButton .history-glyph i:nth-child(3){
+  display:block!important;
+  box-sizing:border-box!important;
+  width:28px!important;
+  min-width:28px!important;
+  max-width:28px!important;
+  flex:0 0 28px!important;
+  align-self:stretch!important;
+}

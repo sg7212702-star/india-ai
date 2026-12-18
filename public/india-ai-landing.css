@@ -209,3 +209,50 @@ body:not(.studio-entered):has(#indiaLanding:not([hidden])) #indiaLanding{
 @media(prefers-reduced-motion:reduce){
   #indiaLanding,#indiaLanding::before{animation:none!important}
 }
+
+
+/* v9: full-bleed animated spectrum aurora background — no video */
+#indiaLanding{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(0,221,210,.30),transparent 43%),
+    radial-gradient(ellipse at 88% 18%,rgba(111,83,255,.34),transparent 45%),
+    radial-gradient(ellipse at 55% 92%,rgba(228,69,190,.25),transparent 48%),
+    linear-gradient(125deg,#050914 0%,#09142b 28%,#151033 62%,#061a25 100%);
+  background-size:180% 180%,180% 180%,180% 180%,260% 260%;
+  animation:indiaSpectrumBase 34s ease-in-out infinite alternate;
+}
+#indiaLanding::before{
+  content:"";position:absolute;inset:-12%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 20% 30%,rgba(22,231,210,.22),transparent 38%),
+    radial-gradient(ellipse at 78% 36%,rgba(134,95,255,.25),transparent 40%),
+    radial-gradient(ellipse at 48% 82%,rgba(255,92,190,.17),transparent 42%),
+    radial-gradient(ellipse at 92% 82%,rgba(37,147,255,.16),transparent 36%);
+  background-size:190% 190%;
+  filter:blur(34px) saturate(125%);
+  animation:indiaSpectrumAurora 23s ease-in-out infinite alternate;
+}
+#indiaLanding .landing-aurora{
+  opacity:.43;
+  filter:blur(105px) saturate(145%);
+  mix-blend-mode:screen;
+}
+#indiaLanding .aurora-one{animation:indiaSpectrumFloatA 27s ease-in-out infinite alternate}
+#indiaLanding .aurora-two{animation:indiaSpectrumFloatB 31s ease-in-out infinite alternate}
+@keyframes indiaSpectrumBase{
+  0%{background-position:0% 20%,100% 0%,40% 100%,0% 30%;filter:hue-rotate(0deg)}
+  50%{background-position:80% 70%,10% 80%,90% 20%,100% 60%;filter:hue-rotate(18deg)}
+  100%{background-position:30% 100%,70% 10%,0% 60%,20% 100%;filter:hue-rotate(-14deg)}
+}
+@keyframes indiaSpectrumAurora{
+  0%{transform:translate3d(-2%,1%,0) scale(.96) rotate(-3deg);background-position:0% 10%;opacity:.72}
+  50%{transform:translate3d(2%,-1%,0) scale(1.06) rotate(3deg);background-position:100% 70%;opacity:1}
+  100%{transform:translate3d(-1%,2%,0) scale(1.02) rotate(-2deg);background-position:30% 100%;opacity:.82}
+}
+@keyframes indiaSpectrumFloatA{from{transform:translate3d(-5%,0,0) scale(.92)}to{transform:translate3d(18%,12%,0) scale(1.14)}}
+@keyframes indiaSpectrumFloatB{from{transform:translate3d(5%,8%,0) scale(1.08)}to{transform:translate3d(-16%,-10%,0) scale(.9)}}
+@media(prefers-reduced-motion:reduce){
+  #indiaLanding,#indiaLanding::before,#indiaLanding .landing-aurora{animation:none!important}
+}

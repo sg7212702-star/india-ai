@@ -661,3 +661,22 @@ body.menu-open{overflow:hidden}
 #historyButton .history-glyph i:nth-child(1){width:25px!important}
 #historyButton .history-glyph i:nth-child(2){width:19px!important}
 #historyButton .history-glyph i:nth-child(3){width:13px!important}
+
+
+/* Increase menu glyph contrast on dark mobile headers */
+#historyButton .history-glyph{
+  width:28px!important;
+  height:23px!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#historyButton .history-glyph i{
+  height:4px!important;
+  min-height:4px!important;
+  opacity:1!important;
+  background:linear-gradient(90deg,#ff36c7 0%,#a83dff 50%,#268cff 100%)!important;
+  box-shadow:0 0 3px #ff36c788,0 0 8px #9b4dff88!important;
+}
+#historyButton .history-glyph i:nth-child(1){width:28px!important}
+#historyButton .history-glyph i:nth-child(2){width:22px!important}
+#historyButton .history-glyph i:nth-child(3){width:16px!important}

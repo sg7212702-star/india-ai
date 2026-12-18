@@ -1,4 +1,6 @@
 /* Unified chat composer, settings, attachment, voice input and in-chat media preview. */
+import {createLocalMediaStore,fetchGeneratedMedia} from "./local-media-store.js";
+const localMediaStore=createLocalMediaStore();
 (() => {
   const $ = id => document.getElementById(id);
   const app = $("flowApp");
@@ -205,7 +207,7 @@
     else{link.href=url;link.download="india-ai-video.mp4";}
     link.textContent="↓ Download";
     const copy=document.createElement("button");copy.type="button";copy.textContent="Copy link";copy.addEventListener("click",()=>copyText(url,copy));
-    footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=animationUrl||url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);card.appendChild(footer);messages.appendChild(card);scrollBottom();
+    footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=animationUrl||url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);const saveButton=document.createElement("button");saveButton.type="button";saveButton.className="result-save-local";saveButton.textContent="Saving locally…";saveButton.disabled=true;footer.append(saveButton);card.appendChild(footer);messages.appendChild(card);scrollBottom();(async()=>{try{const blob=await fetchGeneratedMedia(url);await localMediaStore.save(blob,{type,label:labelOverride||(type==="video"?"Generated video":"Generated image"),sourceUrl:url});saveButton.textContent="✓ Saved on this device";saveButton.dataset.saved="true";}catch(error){saveButton.textContent="Save on this device";saveButton.disabled=false;const retry=async()=>{saveButton.disabled=true;saveButton.textContent="Saving…";try{const blob=await fetchGeneratedMedia(url);await localMediaStore.save(blob,{type,label:labelOverride||(type==="video"?"Generated video":"Generated image"),sourceUrl:url});saveButton.textContent="✓ Saved on this device";saveButton.dataset.saved="true";}catch(e){saveButton.textContent="Retry save";saveButton.disabled=false;notify(e.message||"Could not save locally.");}};saveButton.addEventListener("click",retry);notify(error.message||"Generation finished, but local saving failed. You can retry Save.");}})();
   };
   function setMode(next){
     mode=next;

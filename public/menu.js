@@ -71,6 +71,19 @@
       if(key==="creations")document.dispatchEvent(new CustomEvent("india-ai:open-library",{detail:{kind:key,container:note}}));
     };
     trigger.addEventListener("click",e=>{e.preventDefault();showRoot();open();});
+    // Close the drawer with a deliberate right-swipe gesture.
+    let swipeStart=null;
+    menu.addEventListener("pointerdown",event=>{
+      if(!menu.classList.contains("open")||event.isPrimary===false)return;
+      swipeStart={id:event.pointerId,x:event.clientX,y:event.clientY};
+    },{passive:true});
+    menu.addEventListener("pointerup",event=>{
+      if(!swipeStart||event.pointerId!==swipeStart.id)return;
+      const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;
+      swipeStart=null;
+      if(dx>85&&dx>Math.abs(dy)*1.35)close();
+    },{passive:true});
+    menu.addEventListener("pointercancel",()=>{swipeStart=null;},{passive:true});
     shade.addEventListener("click",close);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open"))close();});
     menu.addEventListener("click",e=>{

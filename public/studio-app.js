@@ -162,7 +162,7 @@
     const close=e=>{if(!menu.contains(e.target)){menu.remove();document.removeEventListener("pointerdown",close,true);}};
     setTimeout(()=>document.addEventListener("pointerdown",close,true),0);
   }
-  const addMessage=(text,kind="user",branded=false)=>{
+  const addMessage=(text,kind="user",branded=false,showCopy=true)=>{
     $("chatWelcome").hidden=true;
     const isUser=kind==="user";
     const el=document.createElement("div");el.className="chat-message "+(kind==="assistant"?"assistant":"")+(isUser?" user-message":"");
@@ -183,7 +183,7 @@
       });
       ["pointerup","pointercancel","pointerleave"].forEach(name=>el.addEventListener(name,cancelPress));
       el.addEventListener("contextmenu",event=>{event.preventDefault();showUserMessageMenu(el,text,event.clientX,event.clientY);});
-    }else{
+    }else if(showCopy){
       const copy=document.createElement("button");copy.type="button";copy.className="message-copy";copy.textContent="Copy";
       copy.addEventListener("click",()=>copyText(body.textContent,copy));el.appendChild(copy);
     }
@@ -748,7 +748,7 @@
       return;
     }
     if(mode==="image"){
-      const imageStatus=addMessage(referenceFile?"अपलोड की हुई फोटो एडिट की जा रही है…":"नई फोटो बनाई जा रही है…","assistant");
+      const imageStatus=addMessage(referenceFile?"आपके निर्देश के अनुसार अपलोड की हुई फोटो एडिट की जा रही है…":"आपके निर्देश के अनुसार नई फोटो तैयार की जा रही है…","assistant",true,false);
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
       try{
         await runAgentImage(text);

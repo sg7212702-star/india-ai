@@ -8,6 +8,13 @@ const localMediaStore=createLocalMediaStore();
   let mode="video", workspace="agents", ratio="9:16", quality="720p", count=1, referenceFile=null, referenceUrl="";
   let animateSourceImageUrl="";
   const prompt=$("flowPrompt"), thread=$("chatThread"), messages=$("chatMessages"), sheet=$("settingsSheet"), status=$("composerStatus");
+  // Keep each creation mode in its own live DOM fragment. Moving nodes (rather than
+  // rebuilding HTML) preserves media previews and their existing event handlers.
+  const modeChatStates={
+    image:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true},
+    video:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true},
+    agent:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true}
+  };
   const scrollBottom=()=>{thread.scrollTop=thread.scrollHeight;};
   const visualSuggestions=$("visualSuggestions"), visualTrack=$("visualSuggestionsTrack"), visualTitle=$("visualSuggestionsTitle");
   const visualSets=[
@@ -210,7 +217,20 @@ const localMediaStore=createLocalMediaStore();
     footer.append(label,link);if(type==="image"){const animate=document.createElement("button");animate.type="button";animate.className="result-animate-button";animate.textContent="✦ Animate";animate.addEventListener("click",()=>{animateSourceImageUrl=animationUrl||url;setMode("video");prompt.placeholder="इस फोटो में क्या मूवमेंट चाहिए? (जैसे: कैमरा धीरे घूमे, किरदार मुस्कुराए…)";prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");});footer.appendChild(animate);}footer.append(copy);const saveButton=document.createElement("button");saveButton.type="button";saveButton.className="result-save-local";saveButton.textContent="Saving locally…";saveButton.disabled=true;footer.append(saveButton);card.appendChild(footer);messages.appendChild(card);scrollBottom();(async()=>{try{const blob=await fetchGeneratedMedia(url);await localMediaStore.save(blob,{type,label:labelOverride||(type==="video"?"Generated video":"Generated image"),sourceUrl:url});saveButton.textContent="✓ Saved on this device";saveButton.dataset.saved="true";}catch(error){saveButton.textContent="Save on this device";saveButton.disabled=false;const retry=async()=>{saveButton.disabled=true;saveButton.textContent="Saving…";try{const blob=await fetchGeneratedMedia(url);await localMediaStore.save(blob,{type,label:labelOverride||(type==="video"?"Generated video":"Generated image"),sourceUrl:url});saveButton.textContent="✓ Saved on this device";saveButton.dataset.saved="true";}catch(e){saveButton.textContent="Retry save";saveButton.disabled=false;notify(e.message||"Could not save locally.");}};saveButton.addEventListener("click",retry);notify(error.message||"Generation finished, but local saving failed. You can retry Save.");}})();
   };
   function setMode(next){
-    mode=next;
+    if(!Object.prototype.hasOwnProperty.call(modeChatStates,next))return;
+    if(next!==mode){
+      const current=modeChatStates[mode];
+      current.fragment.append(...Array.from(messages.childNodes));
+      current.welcomeHidden=$("chatWelcome").hidden;
+      current.suggestionsHidden=visualSuggestions.hidden;
+      const target=modeChatStates[next];
+      messages.replaceChildren();
+      messages.append(target.fragment);
+      $("chatWelcome").hidden=target.welcomeHidden;
+      visualSuggestions.hidden=target.suggestionsHidden;
+      mode=next;
+      scrollBottom();
+    }
     app.querySelectorAll("[data-mode]").forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
     if(mode==="agent"){prompt.placeholder="अपना सवाल या काम यहाँ लिखें…";}
     else{prompt.placeholder=mode==="image"?"Describe the image you want to create…":referenceFile?"Describe how this image should move…":"What do you want to make?";}

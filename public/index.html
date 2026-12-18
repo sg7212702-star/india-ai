@@ -168,6 +168,9 @@
               <option value="cogvideox" data-model-mode="video">CogVideoX</option>
               <option value="cloudflare-flux-1-schnell" data-model-mode="image">FLUX.1 Schnell · Image</option>
               <option value="cloudflare-flux-2-klein-4b" data-model-mode="image">FLUX.2 Klein 4B · Image</option>
+              <option value="cloudflare-flux-2-dev" data-model-mode="image">FLUX.2 Dev · Image</option>
+              <option value="cloudflare-leonardo-phoenix" data-model-mode="image">Leonardo Phoenix 1.0 · Image</option>
+              <option value="cloudflare-leonardo-lucid" data-model-mode="image">Leonardo Lucid Origin · Image</option>
               <option value="grexlabs-free-image" data-model-mode="image">GrexLabs · Free Image</option>
               <option value="gemini-agent" data-model-mode="agent">Gemini 3.5 Flash Lite · Agent</option>
             </select>
@@ -201,7 +204,10 @@
               <section class="model-group" data-model-group="image" hidden>
                 <div class="model-group-title"><span class="model-status-dot free"></span>IMAGE GENERATION</div>
                 <button type="button" class="model-option" data-model="cloudflare-flux-1-schnell" data-model-mode="image"><span class="model-option-icon">✦</span><span class="model-option-text"><b>FLUX.1 Schnell</b><small>Existing fast image engine · unchanged</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
-                <button type="button" class="model-option" data-model="cloudflare-flux-2-klein-4b" data-model-mode="image"><span class="model-option-icon">✧</span><span class="model-option-text"><b>FLUX.2 Klein 4B</b><small>New alternative · Cloudflare Workers AI free allowance</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cloudflare-flux-2-klein-4b" data-model-mode="image"><span class="model-option-icon">✧</span><span class="model-option-text"><b>FLUX.2 Klein 4B</b><small>Existing FLUX alternative · shared Cloudflare free allowance</small></span><span class="model-option-tag free-tag">IMAGE</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cloudflare-flux-2-dev" data-model-mode="image"><span class="model-option-icon">F</span><span class="model-option-text"><b>FLUX.2 Dev</b><small>High-detail generation · shared Cloudflare free Neurons</small></span><span class="model-option-tag free-tag">NEW</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cloudflare-leonardo-phoenix" data-model-mode="image"><span class="model-option-icon">P</span><span class="model-option-text"><b>Leonardo Phoenix 1.0</b><small>Prompt adherence · shared Cloudflare free Neurons</small></span><span class="model-option-tag free-tag">NEW</span><span class="model-option-check">✓</span></button>
+                <button type="button" class="model-option" data-model="cloudflare-leonardo-lucid" data-model-mode="image"><span class="model-option-icon">L</span><span class="model-option-text"><b>Leonardo Lucid Origin</b><small>Detailed creative direction · shared Cloudflare free Neurons</small></span><span class="model-option-tag free-tag">NEW</span><span class="model-option-check">✓</span></button>
                 <button type="button" class="model-option" data-model="grexlabs-free-image" data-model-mode="image"><span class="model-option-icon">G</span><span class="model-option-text"><b>GrexLabs · Free Image</b><small>Separate keyless API · 5 images/user/day test cap</small></span><span class="model-option-tag free-tag">FREE</span><span class="model-option-check">✓</span></button>
               </section>
               <div class="model-panel-foot">Model selection only · API connection is a separate setup step</div>
@@ -408,8 +414,8 @@
   <script type="module" src="./app.js"></script>
   <script type="module" src="./scene-planner.js"></script>
   <script type="module" src="./auth.js"></script>
-   <script type="module" src="./studio-app.js?v=grexlabs-image-20261218-1"></script>
+   <script type="module" src="./studio-app.js?v=free-pro-image-models-20261218-1"></script>
   <script defer src="./menu.js"></script>
-  <script defer src="./model-picker.js?v=grexlabs-image-20261218-1"></script>
+  <script defer src="./model-picker.js?v=free-pro-image-models-20261218-1"></script>
 </body>
 </html>

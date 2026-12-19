@@ -364,6 +364,7 @@ app.post('/api/agent/chat', async (req, res) => {
       'For code and technical help, provide complete usable code or precise file-level changes when requested. Distinguish code inspection from execution and deployment. Never say a test, build, website, API, or device check passed unless it was actually performed.',
       'For image and video requests, preserve the exact requested subject count, identity, appearance, aspect ratio, scene continuity, camera motion, dialogue language, and audio requirements. Do not substitute generic stock suggestions for the user’s requested creative output.',
       'For ordinary answers, use a clear hierarchy: direct answer, short headings where useful, concise paragraphs, and numbered steps for procedures. Use tables only when they genuinely improve comparison. Avoid one huge paragraph.',
+      'After every answer, decide whether follow-up suggestions would genuinely help. When useful, append exactly one machine-readable block at the very end in this format: <INDIA_AI_SUGGESTIONS>{"items":[{"text":"short natural suggestion","prompt":"complete prompt to submit","imageQuery":"short English photo search keywords","imageAlt":"brief image description"}]}</INDIA_AI_SUGGESTIONS>. Provide 2–5 varied, specific suggestions grounded in the latest user request and conversation. Include imageQuery only when a relevant photo preview would genuinely help; omit it for ordinary factual discussion, greetings, sensitive topics, or when images would be distracting. Never force image suggestions into unrelated conversations. Suggestions may cover a useful next step, a related question, a deeper explanation, or a relevant visual idea. Do not repeat the same idea or suggest completed actions. Return an empty items array when no suggestion is useful. Keep prompts concise and actionable. The block is metadata, not part of the visible answer.',
       'Do not output markdown tables for scene prompts. Do not wrap the entire answer in one code block. Keep explanations outside the individual scene prompt code blocks.'
     ].join(' ')
   };
@@ -371,13 +372,31 @@ app.post('/api/agent/chat', async (req, res) => {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await ai.models.generateContent({ model, contents, config });
-      const answer = String(response.text || '').trim();
-      if (!answer) return res.status(502).json({ error: 'Agent model returned an empty answer. Please try again.', retryable: true, model });
+      const rawAnswer = String(response.text || '').trim();
+      if (!rawAnswer) return res.status(502).json({ error: 'Agent model returned an empty answer. Please try again.', retryable: true, model });
+      let answer = rawAnswer;
+      let suggestions = [];
+      const metadataMatch = rawAnswer.match(/<INDIA_AI_SUGGESTIONS>\s*([\s\S]*?)\s*<\/INDIA_AI_SUGGESTIONS>/i);
+      if (metadataMatch) {
+        answer = rawAnswer.replace(metadataMatch[0], '').trim();
+        try {
+          const parsed = JSON.parse(metadataMatch[1]);
+          if (Array.isArray(parsed?.items)) suggestions = parsed.items.slice(0, 5).filter(item =>
+            item && typeof item.text === 'string' && item.text.trim().length <= 120 &&
+            (item.prompt === undefined || (typeof item.prompt === 'string' && item.prompt.length <= 1000)) &&
+            (item.imageQuery === undefined || (typeof item.imageQuery === 'string' && item.imageQuery.length <= 120)) &&
+            (item.imageAlt === undefined || (typeof item.imageAlt === 'string' && item.imageAlt.length <= 160))
+          ).map(item => ({ text: item.text.trim(), prompt: item.prompt || item.text.trim(), ...(item.imageQuery ? { imageQuery: item.imageQuery.trim(), imageAlt: item.imageAlt || item.text.trim() } : {}) }));
+        } catch {
+          console.warn('Agent suggestions metadata was invalid; showing answer without suggestions.');
+        }
+      }
+      if (!answer) answer = rawAnswer;
       res.set('Cache-Control', 'no-store');
-      return res.json({ text: answer, model, checked: true });
+      return res.json({ text: answer, suggestions, model, checked: true });
     } catch (e) {
       const message = String(e?.message || 'Agent request failed.');
-      const status = Number(e?.status || e?.code || message.match(/HTTP\\s*(\\d{3})/i)?.[1] || 0);
+      const status = Number(e?.status || e?.code || message.match(/HTTP\s*(\d{3})/i)?.[1] || 0);
       const temporary = status === 429 || status === 502 || status === 503 || status === 504 ||
         /RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|overloaded|temporarily unavailable|rate.?limit/i.test(message);
       if (temporary && attempt < 2) {
@@ -409,7 +428,7 @@ app.post('/api/text', async (req, res) => {
       return res.json({ text: response.text || '', model });
     } catch (e) {
       const message = String(e?.message || '');
-      const status = Number(e?.status || e?.code || message.match(/HTTP\\s*(\\d{3})/i)?.[1] || 0);
+      const status = Number(e?.status || e?.code || message.match(/HTTP\s*(\d{3})/i)?.[1] || 0);
       const temporary = status === 503 || status === 502 || status === 504 ||
         /UNAVAILABLE|high demand|overloaded|temporarily unavailable/i.test(message);
       if (temporary && attempt < 2) {

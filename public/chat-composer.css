@@ -701,3 +701,13 @@ body.menu-open{overflow:hidden}
   flex:0 0 28px!important;
   align-self:stretch!important;
 }
+
+/* Context-aware visual follow-ups: show thumbnails only when the model marks them relevant. */
+.visual-suggestion-card.has-image{height:auto;min-height:112px;max-width:190px;width:190px;padding:0 0 9px;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;white-space:normal}
+.visual-suggestion-card.has-image img{display:block;width:100%;height:82px;object-fit:cover;border-radius:12px 12px 0 0}
+.visual-suggestion-card.has-image span{max-width:none;padding:7px 9px 0;white-space:normal;overflow:visible;text-overflow:clip;text-align:left;font-size:11px}
+.visual-suggestion-card:not(.has-image){height:auto;min-height:36px;max-width:220px;padding:8px 12px;white-space:normal}
+
+#visualSuggestionsTrack>.visual-suggestion-card.has-image{display:inline-flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:190px!important;max-width:190px!important;height:auto!important;min-height:112px!important;max-height:150px!important;padding:0 0 8px!important;border-radius:13px!important;white-space:normal!important}
+#visualSuggestionsTrack>.visual-suggestion-card.has-image img{display:block!important;flex:0 0 82px!important;width:100%!important;height:82px!important;min-height:82px!important;object-fit:cover!important;border-radius:12px 12px 0 0!important}
+#visualSuggestionsTrack>.visual-suggestion-card.has-image span{display:block!important;max-width:none!important;padding:7px 9px 0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left!important;font-size:11px!important}

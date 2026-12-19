@@ -663,7 +663,8 @@ app.post('/api/aihorde/image', async (req, res) => {
         nsfw: false,
         censor_nsfw: true,
         shared: false,
-        slow_workers: false,
+        slow_workers: true,
+        allow_downgrade: true,
         dry_run: false
       }),
       signal: AbortSignal.timeout(20000)

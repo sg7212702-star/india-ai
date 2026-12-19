@@ -54,6 +54,8 @@ const localMediaStore=createLocalMediaStore();
     messages.querySelectorAll(".result-save-local").forEach(button=>{button.disabled=true;button.textContent="Saved status in My Creations";});
   }
   messages.addEventListener("click",event=>{
+    const promptCopy=event.target.closest(".prompt-copy");
+    if(promptCopy){const code=promptCopy.parentElement?.querySelector("pre code");if(code)copyText(code.textContent,promptCopy);return;}
     const copy=event.target.closest(".message-copy");
     if(copy){const body=copy.parentElement&&copy.parentElement.querySelector(".message-text");if(body)copyText(body.textContent,copy);return;}
     const linkCopy=event.target.closest("button");
@@ -127,7 +129,7 @@ const localMediaStore=createLocalMediaStore();
     let paragraph=null,list=null,listType="",codeLines=null;
     const flushParagraph=()=>{if(paragraph){target.append(paragraph);paragraph=null;}};
     const flushList=()=>{if(list){target.append(list);list=null;listType="";}};
-    const flushCode=()=>{if(codeLines){const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=codeLines.join("\n");pre.append(code);target.append(pre);codeLines=null;}};
+    const flushCode=()=>{if(codeLines){const block=document.createElement("section");block.className="prompt-copy-block";const toolbar=document.createElement("div");toolbar.className="prompt-copy-toolbar";const label=document.createElement("span");label.textContent="Standalone prompt";const copy=document.createElement("button");copy.type="button";copy.className="prompt-copy";copy.textContent="⧉ Copy prompt";toolbar.append(label,copy);const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=codeLines.join("\n");pre.append(code);block.append(toolbar,pre);target.append(block);codeLines=null;}};
     for(const line of lines){
       if(/^\s*```/.test(line)){
         flushParagraph();flushList();

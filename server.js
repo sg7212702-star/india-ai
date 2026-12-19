@@ -21,7 +21,7 @@ import { getGenerationJob, listGenerationJobs } from './lib/generation-queue.js'
 import { createScenePlan } from './lib/scene-planner.js';
 import { privateVideoObjectPath, parseVideoByteRange } from './lib/private-video.js';
 import { decodeReferenceImagePayload, privateReferenceImageObjectPath } from './lib/private-reference-image.js';
-import { buildFallbackSuggestions, isLowIntentSocialMessage } from './lib/suggestion-policy.js';
+import { buildCreativeClarification, buildFallbackSuggestions, isLowIntentSocialMessage } from './lib/suggestion-policy.js';
 import { getAdminOverview, listAdminJobs, normalizeAdminLimit, normalizeAdminStatus, sanitizeAdminUser } from './lib/admin-dashboard.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -339,6 +339,16 @@ app.post('/api/agent/chat', async (req, res) => {
   const latestUserText = rawMessages
     ? String([...rawMessages].reverse().find(item => item?.role === 'user')?.content || '').trim()
     : String(req.body?.prompt || '').trim();
+
+  // Start broad creative video requests with a short discovery question instead of
+  // generating a long prompt before the user has chosen the story direction.
+  const isFirstAgentTurn = rawMessages ? rawMessages.length === 1 : true;
+  const clarification = isFirstAgentTurn ? buildCreativeClarification(latestUserText) : null;
+  if (clarification) {
+    res.set('Cache-Control', 'no-store');
+    return res.json({ text: clarification.text, suggestions: clarification.suggestions, model: 'india-ai-clarifier', checked: true, needsClarification: true });
+  }
+
   if (!spend(identity(req), 'text')) {
     return res.status(429).json({ error: 'Daily text limit reached.' });
   }

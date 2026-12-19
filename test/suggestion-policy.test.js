@@ -43,3 +43,18 @@ test('provides relevant fallback suggestions for image and coding requests', () 
 test('does not create fallback suggestions for social-only messages', () => {
   assert.deepEqual(buildFallbackSuggestions('Hello 👋'), []);
 });
+
+
+test('asks for story direction before generating a broad 3D animal video prompt', () => {
+  const clarification = buildCreativeClarification('मुझे एक शानदार 3D शेर और लोमड़ी की कहानी का वीडियो बनाना है।');
+  assert.ok(clarification);
+  assert.match(clarification.text, /कहानी किस तरह की होनी चाहिए/);
+  assert.equal(clarification.suggestions.length, 4);
+  assert.match(clarification.suggestions[0].prompt, /एक्शन और रोमांच/);
+});
+
+test('does not interrupt a specific story request or an explicit prompt request', () => {
+  assert.equal(buildCreativeClarification('मुझे शेर और लोमड़ी की एक्शन कहानी का वीडियो बनाना है।'), null);
+  assert.equal(buildCreativeClarification('शेर और लोमड़ी की कहानी का पूरा वीडियो प्रॉम्प्ट लिखो।'), null);
+  assert.equal(buildCreativeClarification('Hello 👋'), null);
+});

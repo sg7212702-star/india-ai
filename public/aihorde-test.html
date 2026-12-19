@@ -71,7 +71,7 @@ async function generate(){
     const deadline=Date.now()+8*60*1000;
     while(Date.now()<deadline){
       await new Promise(resolve=>setTimeout(resolve,4000));
-      const checkResponse=await fetch(API+'/v2/generate/check/'+encodeURIComponent(id),{headers:{'Client-Agent':headers['Client-Agent']},cache:'no-store'});
+      const checkResponse=await fetch(API+'/v2/generate/check/'+encodeURIComponent(id),{headers:{'apikey':headers.apikey,'Client-Agent':headers['Client-Agent']},cache:'no-store'});
       const check=await checkResponse.json().catch(()=>({}));
       if(!checkResponse.ok)throw new Error('Status check असफल (HTTP '+checkResponse.status+').');
       if(check.faulted)throw new Error('AI Horde ने request faulted बताई। कोई इमेज नहीं बनी।');
@@ -79,7 +79,7 @@ async function generate(){
       if(check.done===true||(Number(check.finished)>0&&Number(check.waiting||0)===0&&Number(check.processing||0)===0))break;
     }
     if(Date.now()>=deadline)throw new Error('8 मिनट में worker ने इमेज पूरी नहीं की। यह queue timeout है, सफल generation नहीं।');
-    const fullResponse=await fetch(API+'/v2/generate/status/'+encodeURIComponent(id),{headers:{'Client-Agent':headers['Client-Agent']},cache:'no-store'});
+    const fullResponse=await fetch(API+'/v2/generate/status/'+encodeURIComponent(id),{headers:{'apikey':headers.apikey,'Client-Agent':headers['Client-Agent']},cache:'no-store'});
     const full=await fullResponse.json().catch(()=>({}));
     if(!fullResponse.ok||full.faulted)throw new Error('Final status में generation सफल नहीं मिली।');
     const item=Array.isArray(full.generations)?full.generations[0]:null;

@@ -182,6 +182,13 @@
         <div class="visual-suggestions-track" id="visualSuggestionsTrack"></div>
       </section>
     </section>
+    <div class="suggestion-image-viewer" id="suggestionImageViewer" hidden role="dialog" aria-modal="true" aria-label="Suggestion image preview">
+      <div class="suggestion-image-viewer-panel">
+        <button class="suggestion-viewer-close" type="button" data-suggestion-viewer-close aria-label="Close image preview">×</button>
+        <img id="suggestionViewerImage" alt="Suggestion preview">
+        <a class="suggestion-viewer-download" id="suggestionViewerDownload" href="#" download>↓ Download image</a>
+      </div>
+    </div>
     <section class="chat-composer" aria-label="AI creation chat">
       <div class="composer-card">
         <div class="composer-mode-row">

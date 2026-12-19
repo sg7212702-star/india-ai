@@ -126,20 +126,55 @@ const localMediaStore=createLocalMediaStore();
   function renderAgentReply(target,content){
     target.replaceChildren();
     const lines=String(content||"").replace(/\r/g,"").split("\n");
-    let paragraph=null,list=null,listType="",codeLines=null;
+    let paragraph=null,list=null,listType="",codeLines=null,codeLanguage="";
     const flushParagraph=()=>{if(paragraph){target.append(paragraph);paragraph=null;}};
     const flushList=()=>{if(list){target.append(list);list=null;listType="";}};
-    const flushCode=()=>{if(codeLines){const block=document.createElement("section");block.className="prompt-copy-block";const toolbar=document.createElement("div");toolbar.className="prompt-copy-toolbar";const label=document.createElement("span");label.textContent="वीडियो जनरेटर में डालने वाला पूरा प्रॉम्प्ट";const copy=document.createElement("button");copy.type="button";copy.className="prompt-copy";copy.textContent="⧉ Copy prompt";toolbar.append(label,copy);const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=codeLines.join("\n");pre.append(code);block.append(toolbar,pre);target.append(block);codeLines=null;}};
-    for(const line of lines){
+    const flushCode=()=>{
+      if(codeLines===null)return;
+      const block=document.createElement("section");block.className="prompt-copy-block";
+      const toolbar=document.createElement("div");toolbar.className="prompt-copy-toolbar";
+      const label=document.createElement("span");label.textContent=codeLanguage?("कोड / "+codeLanguage+" · कॉपी करें"):"कॉपी करने योग्य टेक्स्ट · कॉपी करें";
+      const copy=document.createElement("button");copy.type="button";copy.className="prompt-copy";copy.textContent="⧉ Copy";
+      toolbar.append(label,copy);
+      const pre=document.createElement("pre");const code=document.createElement("code");
+      if(codeLanguage)code.className="language-"+codeLanguage;
+      code.textContent=codeLines.join("\n");pre.append(code);block.append(toolbar,pre);target.append(block);
+      codeLines=null;codeLanguage="";
+    };
+    const cells=line=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(value=>value.trim());
+    const isTableDivider=line=>/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+    const isTableRow=line=>/^\s*\|?.+\|.+\|?\s*$/.test(line);
+    const flushTable=(rows)=>{
+      flushParagraph();flushList();
+      if(rows.length<2||!isTableDivider(rows[1]))return false;
+      const table=document.createElement("div");table.className="agent-table-wrap";
+      const element=document.createElement("table");element.className="agent-table";
+      const headers=cells(rows[0]);const head=document.createElement("thead");const hr=document.createElement("tr");
+      headers.forEach(value=>{const th=document.createElement("th");appendFormattedInline(th,value);hr.append(th);});
+      head.append(hr);element.append(head);
+      const body=document.createElement("tbody");
+      rows.slice(2).forEach(row=>{const values=cells(row);if(values.length===1&&!values[0])return;const tr=document.createElement("tr");headers.forEach((_,index)=>{const td=document.createElement("td");appendFormattedInline(td,values[index]||"");tr.append(td);});body.append(tr);});
+      element.append(body);table.append(element);target.append(table);return true;
+    };
+    for(let i=0;i<lines.length;i++){
+      const line=lines[i];
       if(/^\s*```/.test(line)){
         flushParagraph();flushList();
-        if(codeLines===null)codeLines=[];
+        if(codeLines===null) {codeLines=[];codeLanguage=line.trim().slice(3).trim().split(/\s+/)[0].toLowerCase();}
         else flushCode();
         continue;
       }
       if(codeLines!==null){codeLines.push(line);continue;}
+      if(isTableRow(line)&&i+1<lines.length&&isTableDivider(lines[i+1])){
+        flushParagraph();flushList();const rows=[line,lines[++i]];
+        while(i+1<lines.length&&isTableRow(lines[i+1])&&lines[i+1].trim())rows.push(lines[++i]);
+        flushTable(rows);continue;
+      }
       const heading=line.match(/^\s{0,3}(#{1,3})\s+(.+)$/);
       if(heading){flushParagraph();flushList();const h=document.createElement("h"+Math.min(4,Number(heading[1].length)+1));appendFormattedInline(h,heading[2]);target.append(h);continue;}
+      if(/^\s*(---|\*\*\*|___)\s*$/.test(line)){flushParagraph();flushList();target.append(document.createElement("hr"));continue;}
+      const quote=line.match(/^\s*>\s?(.*)$/);
+      if(quote){flushParagraph();flushList();const q=document.createElement("blockquote");appendFormattedInline(q,quote[1]);target.append(q);continue;}
       const bullet=line.match(/^\s*[-*]\s+(.+)$/);
       const numbered=line.match(/^\s*\d+[.)]\s+(.+)$/);
       if(bullet||numbered){

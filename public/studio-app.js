@@ -62,30 +62,33 @@ const localMediaStore=createLocalMediaStore();
     if(animate){const card=animate.closest(".chat-result");const media=card&&card.querySelector("img");if(media){animateSourceImageUrl=media.currentSrc||media.src;setMode("video");prompt.focus();notify("अब नीचे इसी फोटो के लिए animation prompt लिखें।");}}
   });
   messages.addEventListener("contextmenu",event=>{const userMessage=event.target.closest(".user-message");if(!userMessage)return;event.preventDefault();const body=userMessage.querySelector(".message-text");showUserMessageMenu(userMessage,body?body.textContent:"",event.clientX,event.clientY);});
-  visualTrack.addEventListener("click",event=>{const card=event.target.closest(".visual-suggestion-card");if(!card)return;const promptText=card.dataset.promptText||"";if(!promptText)return;prompt.value=promptText;setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");});
+  const suggestionViewer=$("suggestionImageViewer"),suggestionViewerImage=$("suggestionViewerImage"),suggestionViewerDownload=$("suggestionViewerDownload");
+  function closeSuggestionViewer(){if(!suggestionViewer)return;suggestionViewer.hidden=true;suggestionViewerImage.removeAttribute("src");suggestionViewerDownload.removeAttribute("href");}
+  function openSuggestionViewer(url,alt){
+    if(!/^\/generated\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(url||"")){notify("इस सुझाव की असली फोटो उपलब्ध नहीं है।");return;}
+    suggestionViewerImage.src=url;suggestionViewerImage.alt=alt||"INDIA AI suggestion";suggestionViewerDownload.href=url;suggestionViewerDownload.download=url.split("/").pop();suggestionViewer.hidden=false;
+  }
+  visualTrack.addEventListener("click",event=>{
+    const card=event.target.closest(".visual-suggestion-card");if(!card)return;
+    if(card.dataset.imageUrl){openSuggestionViewer(card.dataset.imageUrl,card.dataset.imageAlt);return;}
+    const promptText=card.dataset.promptText||"";if(!promptText)return;
+    prompt.value=promptText;setMode("agent");prompt.focus();notify("सुझाव चुना गया है। भेजने के लिए ↑ दबाएँ।");
+  });
+  if(suggestionViewer){suggestionViewer.addEventListener("click",event=>{if(event.target===suggestionViewer||event.target.closest("[data-suggestion-viewer-close]"))closeSuggestionViewer();});document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!suggestionViewer.hidden)closeSuggestionViewer();});}
   function updateVisualSuggestions(suggestions){
-    const items=Array.isArray(suggestions)?suggestions.slice(0,5):[];
-    visualTrack.replaceChildren();
+    const items=Array.isArray(suggestions)?suggestions.slice(0,5):[];visualTrack.replaceChildren();
     if(!items.length){visualSuggestions.hidden=true;return;}
     visualTitle.textContent="आपकी बातचीत के अनुसार सुझाव";
     items.forEach(item=>{
       if(!item||typeof item.text!=="string"||!item.text.trim())return;
-      const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";
-      button.setAttribute("aria-label",item.text);
-      if(typeof item.imageQuery==="string"&&item.imageQuery.trim()){
-        const img=document.createElement("img");
-        img.src="https://loremflickr.com/480/300/"+encodeURIComponent(item.imageQuery.trim().slice(0,90));
-        img.alt=typeof item.imageAlt==="string"?item.imageAlt:item.text;
-        img.loading="lazy";img.referrerPolicy="no-referrer";
-        button.classList.add("has-image");button.append(img);
-      }
-      const caption=document.createElement("span");caption.textContent=item.text.trim().slice(0,100);
-      button.append(caption);
-      button.dataset.promptText=typeof item.prompt==="string"&&item.prompt.trim()?item.prompt.trim():item.text.trim();
+      const imageUrl=typeof item.imageUrl==="string"&&/^\/generated\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(item.imageUrl)?item.imageUrl:"";
+      const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";button.setAttribute("aria-label",item.text.trim());
+      if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt=typeof item.imageAlt==="string"?item.imageAlt:item.text;img.loading="lazy";button.classList.add("has-image");button.append(img);button.dataset.imageUrl=imageUrl;button.dataset.imageAlt=img.alt;}
+      const caption=document.createElement("span");caption.textContent=item.text.trim().slice(0,100);button.append(caption);
+      if(!imageUrl)button.dataset.promptText=typeof item.prompt==="string"&&item.prompt.trim()?item.prompt.trim():item.text.trim();
       visualTrack.appendChild(button);
     });
-    if(!visualTrack.childElementCount){visualSuggestions.hidden=true;return;}
-    visualSuggestions.hidden=false;
+    visualSuggestions.hidden=!visualTrack.childElementCount;
   }
   const notify=message=>{status.textContent=message;};
   async function copyText(value,button){

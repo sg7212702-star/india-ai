@@ -385,7 +385,7 @@ app.post('/api/agent/chat', async (req, res) => {
             item && typeof item.text === 'string' && item.text.trim().length <= 120 &&
             (item.prompt === undefined || (typeof item.prompt === 'string' && item.prompt.length <= 1000)) &&
             (item.imageAlt === undefined || (typeof item.imageAlt === 'string' && item.imageAlt.length <= 160)) &&
-            (item.imageUrl === undefined || (typeof item.imageUrl === 'string' && /^\\/generated\\/[A-Za-z0-9_-]+\\.(?:png|jpe?g|webp)$/i.test(item.imageUrl)))
+            (item.imageUrl === undefined || (typeof item.imageUrl === 'string' && /^\/generated\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(item.imageUrl)))
           ).map(item => ({ text: item.text.trim(), prompt: item.prompt || item.text.trim(), ...(item.imageUrl ? { imageUrl: item.imageUrl, imageAlt: item.imageAlt || item.text.trim() } : {}) }));
         } catch {
           console.warn('Agent suggestions metadata was invalid; showing answer without suggestions.');

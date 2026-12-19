@@ -389,6 +389,7 @@ const localMediaStore=createLocalMediaStore();
   const API_BASE = "https://india-ai-afcy.onrender.com";
   let generationBusy = false;
   let agentBusy = false;
+  let agentChatEpoch = 0;
   // Agent context belongs to the active Agent chat only; it is never global.
   const agentHistory=modeChatStates.agent.agentTurns;
   function persistAgentMemory(){
@@ -735,6 +736,7 @@ const localMediaStore=createLocalMediaStore();
     if(mode==="agent"){
       if(agentBusy)return;
       agentBusy=true;
+      const requestEpoch=agentChatEpoch;
       const send=$("generateButton");send.disabled=true;send.setAttribute("aria-busy","true");
       const wantsImage=false; // Agent mode is chat-only; image generation is available only in Image mode.
       const thinking=addMessage(wantsImage?"आपके निर्देश के अनुसार फोटो तैयार/एडिट की जा रही है…":"INDIA AI जवाब तैयार कर रहा है…","assistant",true,false);
@@ -760,6 +762,7 @@ const localMediaStore=createLocalMediaStore();
           const messages=recent.filter(item=>item.content.trim());
           if(!messages.length || messages[messages.length-1].role!=="user")throw new Error("बातचीत का नवीनतम संदेश उपलब्ध नहीं है। फिर कोशिश करें।");
           const result=await requestJson(API_BASE+"/api/agent/chat",{method:"POST",body:JSON.stringify({messages})});
+          if(requestEpoch!==agentChatEpoch)return;
           agentSuggestions=Array.isArray(result.suggestions)?result.suggestions:[];
           const answer=String(result.text||"").trim();
           if(!answer)throw new Error("Gemini से खाली जवाब मिला। फिर कोशिश करें।");
@@ -770,10 +773,12 @@ const localMediaStore=createLocalMediaStore();
         }
         updateVisualSuggestions(agentSuggestions);
       }catch(error){
-        agentHistory.pop();
-        persistAgentMemory();
-        thinking.querySelector(".message-text").textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
-        notify(error.message||"Agent काम पूरा नहीं कर पाया।");
+        if(requestEpoch===agentChatEpoch){
+          agentHistory.pop();
+          persistAgentMemory();
+          thinking.querySelector(".message-text").textContent="Agent error: "+(error.message||"जवाब नहीं मिल सका।");
+          notify(error.message||"Agent काम पूरा नहीं कर पाया।");
+        }
       }finally{
         agentBusy=false;send.disabled=false;send.removeAttribute("aria-busy");
       }
@@ -804,6 +809,7 @@ const localMediaStore=createLocalMediaStore();
   prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});
   document.addEventListener("india-ai:new-chat",event=>{
     if(event.detail?.mode==="agent"){
+      agentChatEpoch++;
       agentHistory.length=0;
       persistAgentMemory();
     }
@@ -824,7 +830,10 @@ const localMediaStore=createLocalMediaStore();
       state.suggestionsTitle=typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"";
       const turns=Array.isArray(saved.agentTurns)?saved.agentTurns.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
       state.agentTurns.splice(0,state.agentTurns.length,...turns);
-      if(next==="agent")agentHistory.splice(0,agentHistory.length,...turns);
+      if(next==="agent"){
+        agentChatEpoch++;
+        agentHistory.splice(0,agentHistory.length,...turns);
+      }
       if(next!==mode)setMode(next);
       else messages.replaceChildren(state.fragment);
       $("chatWelcome").hidden=state.welcomeHidden;

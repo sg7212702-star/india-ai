@@ -11,9 +11,9 @@ const localMediaStore=createLocalMediaStore();
   // Keep each creation mode in its own live DOM fragment. Moving nodes (rather than
   // rebuilding HTML) preserves media previews and their existing event handlers.
   const modeChatStates={
-    image:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""},
-    video:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""},
-    agent:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""}
+    image:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:"",agentTurns:[]},
+    video:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:"",agentTurns:[]},
+    agent:{fragment:document.createDocumentFragment(),welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:"",agentTurns:[]}
   };
   const CHAT_STORAGE_PREFIX="india-ai-chat-feed-v1-";
   const LAST_MODE_KEY="india-ai-last-chat-mode-v1";
@@ -31,6 +31,8 @@ const localMediaStore=createLocalMediaStore();
         modeChatStates[name].suggestionsHidden=saved.suggestionsHidden!==false;
         modeChatStates[name].suggestionsHTML=typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"";
         modeChatStates[name].suggestionsTitle=typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"";
+        const turns=Array.isArray(saved.agentTurns)?saved.agentTurns.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
+        modeChatStates[name].agentTurns.splice(0,modeChatStates[name].agentTurns.length,...turns);
       }
       const last=localStorage.getItem(LAST_MODE_KEY);
       if(Object.prototype.hasOwnProperty.call(modeChatStates,last))mode=last;
@@ -43,7 +45,7 @@ const localMediaStore=createLocalMediaStore();
       if(name===mode)html=messages.innerHTML;
       else{const wrapper=document.createElement("div");wrapper.append(state.fragment.cloneNode(true));html=wrapper.innerHTML;}
       if(name===mode){state.welcomeHidden=$("chatWelcome").hidden;state.suggestionsHidden=visualSuggestions.hidden;state.suggestionsHTML=visualTrack.innerHTML;state.suggestionsTitle=visualTitle.textContent;}
-      localStorage.setItem(CHAT_STORAGE_PREFIX+name,JSON.stringify({html,welcomeHidden:state.welcomeHidden,suggestionsHidden:state.suggestionsHidden,suggestionsHTML:state.suggestionsHTML,suggestionsTitle:state.suggestionsTitle}));
+      localStorage.setItem(CHAT_STORAGE_PREFIX+name,JSON.stringify({html,welcomeHidden:state.welcomeHidden,suggestionsHidden:state.suggestionsHidden,suggestionsHTML:state.suggestionsHTML,suggestionsTitle:state.suggestionsTitle,agentTurns:state.agentTurns.slice(-30)}));
     }catch(_){notify("इस browser की storage भर गई है। पुरानी चैट हटाए बिना नई चैट सेव नहीं हो सकी।");}
   }
   let chatSaveTimer=null;
@@ -387,17 +389,13 @@ const localMediaStore=createLocalMediaStore();
   const API_BASE = "https://india-ai-afcy.onrender.com";
   let generationBusy = false;
   let agentBusy = false;
-  const AGENT_MEMORY_KEY = "india-ai-agent-memory-v1";
-  function loadAgentMemory(){
-    try{
-      const saved=JSON.parse(localStorage.getItem(AGENT_MEMORY_KEY)||"[]");
-      return Array.isArray(saved)?saved.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
-    }catch(_){return [];}
-  }
-  const agentHistory = loadAgentMemory();
+  // Agent context belongs to the active Agent chat only; it is never global.
+  const agentHistory=modeChatStates.agent.agentTurns;
   function persistAgentMemory(){
-    try{localStorage.setItem(AGENT_MEMORY_KEY,JSON.stringify(agentHistory.slice(-30)));}catch(_){notify("इस browser में memory save नहीं हो सकी।");}
+    persistModeChat("agent");
   }
+  // Remove the legacy cross-chat memory key so it cannot leak into new chats.
+  try{localStorage.removeItem("india-ai-agent-memory-v1");}catch(_){}
   const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   async function requestJson(url, options={}){
     const response=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
@@ -804,6 +802,12 @@ const localMediaStore=createLocalMediaStore();
   }
   $("generateButton").addEventListener("click",sendPrompt);
   prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}});
+  document.addEventListener("india-ai:new-chat",event=>{
+    if(event.detail?.mode==="agent"){
+      agentHistory.length=0;
+      persistAgentMemory();
+    }
+  });
   document.addEventListener("india-ai:restore-chat",event=>{
     const next=event.detail&&event.detail.mode;
     if(!Object.prototype.hasOwnProperty.call(modeChatStates,next))return;
@@ -818,6 +822,9 @@ const localMediaStore=createLocalMediaStore();
       state.suggestionsHidden=saved.suggestionsHidden!==false;
       state.suggestionsHTML=typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"";
       state.suggestionsTitle=typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"";
+      const turns=Array.isArray(saved.agentTurns)?saved.agentTurns.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
+      state.agentTurns.splice(0,state.agentTurns.length,...turns);
+      if(next==="agent")agentHistory.splice(0,agentHistory.length,...turns);
       if(next!==mode)setMode(next);
       else messages.replaceChildren(state.fragment);
       $("chatWelcome").hidden=state.welcomeHidden;
@@ -857,11 +864,12 @@ const localMediaStore=createLocalMediaStore();
           welcomeHidden:!!saved.welcomeHidden,
           suggestionsHidden:saved.suggestionsHidden!==false,
           suggestionsHTML:typeof saved.suggestionsHTML==="string"?saved.suggestionsHTML:"",
-          suggestionsTitle:typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:""
+          suggestionsTitle:typeof saved.suggestionsTitle==="string"?saved.suggestionsTitle:"",
+          agentTurns:Array.isArray(saved.agentTurns)?saved.agentTurns.slice(-30):[]
         });
         changed=true;
       }
-      try{localStorage.setItem(key,JSON.stringify({html:"",welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""}));}catch(_){}
+      try{localStorage.setItem(key,JSON.stringify({html:"",welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:"",agentTurns:[]}));}catch(_){}
     }
     if(changed){
       try{localStorage.setItem(historyKey,JSON.stringify(history.slice(0,60)));}catch(_){notify("पुरानी बातचीत Chat History में सेव नहीं हो सकी।");}
@@ -869,6 +877,7 @@ const localMediaStore=createLocalMediaStore();
     try{localStorage.setItem(LAST_MODE_KEY,"video");}catch(_){}
   }
   archivePreviousSessionChats();
+  agentHistory.length=0;
   restoreSavedModeChats();
   messages.append(modeChatStates[mode].fragment);
   $("chatWelcome").hidden=modeChatStates[mode].welcomeHidden;

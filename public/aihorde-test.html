@@ -41,7 +41,7 @@ const status=(message)=>{$('status').textContent=message};
 let used=false;
 async function loadModels(){
   try{
-    const response=await fetch(API+'/v2/status/models',{headers:{'Client-Agent':headers['Client-Agent']},cache:'no-store'});
+    const response=await fetch(API+'/v2/status/models',{headers:{'apikey':headers.apikey,'Client-Agent':headers['Client-Agent']},cache:'no-store'});
     if(!response.ok)throw new Error('मॉडल सूची नहीं मिली (HTTP '+response.status+').');
     const data=await response.json();
     const models=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.name==='string'&&Number(x.count)>0).sort((a,b)=>(Number(b.count)-Number(a.count))||(Number(a.eta||0)-Number(b.eta||0)));
@@ -62,7 +62,7 @@ async function generate(){
   try{
     const submit=await fetch(API+'/v2/generate/async',{method:'POST',headers,body:JSON.stringify({
       prompt,params:{width:512,height:768,steps:15,cfg_scale:7,sampler_name:'k_euler',n:1,karras:true},
-      models:[model],nsfw:false,censor_nsfw:true,shared:false,slow_workers:true,dry_run:false
+      models:[model],nsfw:false,censor_nsfw:true,shared:false,slow_workers:false,dry_run:false
     })});
     const accepted=await submit.json().catch(()=>({}));
     if(!submit.ok||!accepted.id)throw new Error(accepted.message||accepted.error||'Request स्वीकार नहीं हुई (HTTP '+submit.status+').');

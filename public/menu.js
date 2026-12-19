@@ -33,7 +33,7 @@
       const box=document.createElement("div");box.innerHTML=html;
       const first=box.querySelector(".user-message .message-text");
       const titleText=(first?.textContent||"").trim().slice(0,90)||"नई बातचीत";
-      const item={id:"chat-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),mode,title:titleText,createdAt:Date.now(),html, welcomeHidden:welcome?welcome.hidden:!!previous.welcomeHidden,suggestionsHidden:visual?visual.hidden:previous.suggestionsHidden!==false,suggestionsHTML:track?track.innerHTML:(previous.suggestionsHTML||""),suggestionsTitle:title?title.textContent:(previous.suggestionsTitle||"")};
+      const item={id:"chat-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),mode,title:titleText,createdAt:Date.now(),html, welcomeHidden:welcome?welcome.hidden:!!previous.welcomeHidden,suggestionsHidden:visual?visual.hidden:previous.suggestionsHidden!==false,suggestionsHTML:track?track.innerHTML:(previous.suggestionsHTML||""),suggestionsTitle:title?title.textContent:(previous.suggestionsTitle||""),agentTurns:Array.isArray(previous.agentTurns)?previous.agentTurns.slice(-30):[]};
       const list=readHistory();list.unshift(item);
       if(!writeHistory(list)){alert("ब्राउज़र की storage भर गई है। पुरानी चैट सेव नहीं हो सकी।");return null;}
       return item;
@@ -106,8 +106,8 @@
       if(historyOpen){
         if(historyOpen.dataset.historyOpen.startsWith("__current__")){close();return;}
         const item=readHistory().find(x=>x.id===historyOpen.dataset.historyOpen);if(!item)return;
-        try{localStorage.setItem(CHAT_PREFIX+item.mode,JSON.stringify({html:item.html,welcomeHidden:item.welcomeHidden,suggestionsHidden:item.suggestionsHidden,suggestionsHTML:item.suggestionsHTML,suggestionsTitle:item.suggestionsTitle}));localStorage.setItem(LAST_MODE_KEY,item.mode);}catch(_){alert("यह बातचीत खोलने के लिए पर्याप्त storage उपलब्ध नहीं है।");return;}
-        close();document.dispatchEvent(new CustomEvent("india-ai:restore-chat",{detail:{mode:item.mode}}));return;
+        try{localStorage.setItem(CHAT_PREFIX+item.mode,JSON.stringify({html:item.html,welcomeHidden:item.welcomeHidden,suggestionsHidden:item.suggestionsHidden,suggestionsHTML:item.suggestionsHTML,suggestionsTitle:item.suggestionsTitle,agentTurns:Array.isArray(item.agentTurns)?item.agentTurns:[]}));localStorage.setItem(LAST_MODE_KEY,item.mode);}catch(_){alert("यह बातचीत खोलने के लिए पर्याप्त storage उपलब्ध नहीं है।");return;}
+        close();document.dispatchEvent(new CustomEvent("india-ai:restore-chat",{detail:{mode:item.mode,agentTurns:item.agentTurns||[]}}));return;
       }
       const historyDelete=e.target.closest("[data-history-delete]");
       if(historyDelete){writeHistory(readHistory().filter(x=>x.id!==historyDelete.dataset.historyDelete));renderHistory(menu.querySelector(".menu-page-note"));return;}
@@ -123,7 +123,8 @@
         const welcome=byId("chatWelcome");if(welcome)welcome.hidden=false;
         const track=byId("visualSuggestionsTrack");if(track)track.replaceChildren();
         const visual=byId("visualSuggestions");if(visual)visual.hidden=true;
-        try{localStorage.setItem(CHAT_PREFIX+mode,JSON.stringify({html:"",welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:""}));}catch(_){}
+        try{localStorage.setItem(CHAT_PREFIX+mode,JSON.stringify({html:"",welcomeHidden:false,suggestionsHidden:true,suggestionsHTML:"",suggestionsTitle:"",agentTurns:[]}));}catch(_){}
+        document.dispatchEvent(new CustomEvent("india-ai:new-chat",{detail:{mode}}));
         const prompt=byId("flowPrompt");close();if(prompt){prompt.value="";prompt.focus();}return;
       }
       if(action==="settings"){close();const panel=byId("settingsSheet");if(panel){panel.hidden=false;panel.scrollIntoView({block:"nearest",behavior:"smooth"});}return;}

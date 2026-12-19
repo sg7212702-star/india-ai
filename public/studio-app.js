@@ -129,7 +129,7 @@ const localMediaStore=createLocalMediaStore();
     let paragraph=null,list=null,listType="",codeLines=null;
     const flushParagraph=()=>{if(paragraph){target.append(paragraph);paragraph=null;}};
     const flushList=()=>{if(list){target.append(list);list=null;listType="";}};
-    const flushCode=()=>{if(codeLines){const block=document.createElement("section");block.className="prompt-copy-block";const toolbar=document.createElement("div");toolbar.className="prompt-copy-toolbar";const label=document.createElement("span");label.textContent="Standalone prompt";const copy=document.createElement("button");copy.type="button";copy.className="prompt-copy";copy.textContent="⧉ Copy prompt";toolbar.append(label,copy);const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=codeLines.join("\n");pre.append(code);block.append(toolbar,pre);target.append(block);codeLines=null;}};
+    const flushCode=()=>{if(codeLines){const block=document.createElement("section");block.className="prompt-copy-block";const toolbar=document.createElement("div");toolbar.className="prompt-copy-toolbar";const label=document.createElement("span");label.textContent="वीडियो जनरेटर में डालने वाला पूरा प्रॉम्प्ट";const copy=document.createElement("button");copy.type="button";copy.className="prompt-copy";copy.textContent="⧉ Copy prompt";toolbar.append(label,copy);const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=codeLines.join("\n");pre.append(code);block.append(toolbar,pre);target.append(block);codeLines=null;}};
     for(const line of lines){
       if(/^\s*```/.test(line)){
         flushParagraph();flushList();

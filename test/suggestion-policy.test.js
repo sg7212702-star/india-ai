@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFallbackSuggestions, isLowIntentSocialMessage } from '../lib/suggestion-policy.js';
+import { buildCreativeClarification, buildFallbackSuggestions, isLowIntentSocialMessage } from '../lib/suggestion-policy.js';
 
 test('suppresses suggestions for standalone English greetings', () => {
   for (const message of ['Hello 👋', 'hi', 'Hey!', 'Good morning']) {

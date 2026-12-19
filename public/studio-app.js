@@ -744,7 +744,26 @@ const localMediaStore=createLocalMediaStore();
     notify("आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
     const selectedImageModel=$("flowModel").value;
     const useGrexLabs=selectedImageModel==="grexlabs-free-image";
-    notify(useGrexLabs?"GrexLabs के अलग मुफ्त Image API से फोटो बनाई जा रही है…":"आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
+    const useAIHorde=selectedImageModel==="ai-horde-free-image";
+    notify(useAIHorde?"AI Horde के मुफ्त community workers उपलब्धता जाँच रहे हैं…":useGrexLabs?"GrexLabs के अलग मुफ्त Image API से फोटो बनाई जा रही है…":"आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
+    if(useAIHorde){
+      const accepted=await requestJson(API_BASE+"/api/aihorde/image",{method:"POST",body:JSON.stringify({prompt:guardedPrompt,aspectRatio:ratio})});
+      if(!accepted.id)throw new Error("AI Horde ने generation request ID नहीं लौटाई।");
+      const deadline=Date.now()+8*60*1000;
+      let result=null;
+      while(Date.now()<deadline){
+        await wait(5000);
+        result=await requestJson(API_BASE+"/api/aihorde/image/"+encodeURIComponent(accepted.id));
+        if(result.done)break;
+        const queue=Number.isFinite(Number(result.queuePosition))?" · queue position "+result.queuePosition:"";
+        notify("AI Horde community worker इमेज बना रहा है"+queue+"। कृपया प्रतीक्षा करें…");
+      }
+      if(!result?.done||!result.url)throw new Error("AI Horde queue में 8 मिनट के भीतर इमेज पूरी नहीं हुई। बाद में फिर कोशिश करें; कोई paid fallback नहीं किया गया।");
+      const imageUrl=new URL(result.url,API_BASE).href;
+      const formattedImage=await formatImageForAspectRatio(result.imageDataUrl || imageUrl,ratio);
+      addMedia(formattedImage,"image",true,"Generated with AI Horde · "+ratio,imageUrl);
+      return formattedImage;
+    }
     const endpoint=useGrexLabs?"/api/grexlabs/image":"/api/cloudflare/image";
     const requestBody=useGrexLabs
       ? {prompt:guardedPrompt,aspectRatio:ratio}

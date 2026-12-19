@@ -620,6 +620,109 @@ app.post('/api/grexlabs/image', async (req, res) => {
   }
 });
 
+// AI Horde community image generation: independent of Cloudflare Neurons and with no paid fallback.
+const aiHordeImageUsageByUser = new Map();
+let aiHordeImageUsageByServer = { day: today(), count: 0 };
+const aiHordeHeaders = {
+  'Content-Type': 'application/json',
+  apikey: '0000000000',
+  'Client-Agent': 'india-ai:0.1:https://github.com/sg7212702-star/india-ai'
+};
+app.post('/api/aihorde/image', async (req, res) => {
+  const prompt = String(req.body?.prompt || '').trim();
+  if (!prompt || prompt.length > 2048) return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
+  if (req.body?.imageData) return res.status(400).json({ error: 'AI Horde reference-image editing is not enabled in this connection.' });
+  const day = today();
+  if (aiHordeImageUsageByServer.day !== day) aiHordeImageUsageByServer = { day, count: 0 };
+  const userKey = identity(req) + ':' + day;
+  const userUsed = aiHordeImageUsageByUser.get(userKey) || 0;
+  if (aiHordeImageUsageByServer.count >= 100) return res.status(429).json({ error: 'AI Horde shared daily safety cap reached. Try again after reset.' });
+  if (userUsed >= 3) return res.status(429).json({ error: 'AI Horde test limit is 3 images per user per day. Try again tomorrow.' });
+  try {
+    const modelResponse = await fetch('https://aihorde.net/api/v2/status/models', {
+      headers: { apikey: aiHordeHeaders.apikey, 'Client-Agent': aiHordeHeaders['Client-Agent'] },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!modelResponse.ok) return res.status(502).json({ error: 'AI Horde model availability could not be checked. No image request was submitted.' });
+    const modelData = await modelResponse.json();
+    const availableModels = (Array.isArray(modelData) ? modelData : [])
+      .filter(item => item && typeof item.name === 'string' && Number(item.count) > 0)
+      .sort((a, b) => Number(b.count) - Number(a.count) || Number(a.eta || 0) - Number(b.eta || 0));
+    if (!availableModels.length) return res.status(503).json({ error: 'अभी AI Horde पर कोई online image worker उपलब्ध नहीं है। बाद में फिर कोशिश करें।' });
+    const selectedModel = availableModels[0].name;
+    const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
+    const width = aspectRatio === '16:9' ? 768 : 512;
+    const height = aspectRatio === '16:9' ? 512 : 768;
+    const submit = await fetch('https://aihorde.net/api/v2/generate/async', {
+      method: 'POST',
+      headers: aiHordeHeaders,
+      body: JSON.stringify({
+        prompt,
+        params: { width, height, steps: 15, cfg_scale: 7, sampler_name: 'k_euler', n: 1, karras: true },
+        models: [selectedModel],
+        nsfw: false,
+        censor_nsfw: true,
+        shared: false,
+        slow_workers: false,
+        dry_run: false
+      }),
+      signal: AbortSignal.timeout(20000)
+    });
+    const accepted = await submit.json().catch(() => ({}));
+    if (!submit.ok || !accepted.id) {
+      const detail = String(accepted.message || accepted.error || 'AI Horde did not accept the request.').slice(0, 240);
+      return res.status(submit.status === 429 ? 429 : 502).json({ error: detail });
+    }
+    aiHordeImageUsageByServer.count += 1;
+    aiHordeImageUsageByUser.set(userKey, userUsed + 1);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ id: String(accepted.id), model: selectedModel, dailyUserImagesRemaining: Math.max(0, 2 - userUsed) });
+  } catch (error) {
+    console.error('AI Horde image submission failed:', error?.message || error);
+    return res.status(502).json({ error: 'AI Horde से संपर्क नहीं हो पाया। कोई paid fallback नहीं किया गया। बाद में कोशिश करें।' });
+  }
+});
+
+app.get('/api/aihorde/image/:id', async (req, res) => {
+  const id = String(req.params.id || '');
+  if (!/^[a-zA-Z0-9-]{8,80}$/.test(id)) return res.status(400).json({ error: 'Invalid AI Horde request ID.' });
+  try {
+    const check = await fetch('https://aihorde.net/api/v2/generate/check/' + encodeURIComponent(id), {
+      headers: { apikey: aiHordeHeaders.apikey, 'Client-Agent': aiHordeHeaders['Client-Agent'] },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!check.ok) return res.status(502).json({ error: 'AI Horde request status could not be checked.' });
+    const progress = await check.json();
+    if (progress.faulted) return res.status(502).json({ error: 'AI Horde worker could not complete this request. Try another time; no paid fallback was used.' });
+    if (!progress.done) {
+      res.set('Cache-Control', 'no-store');
+      return res.json({ done: false, queuePosition: Number(progress.queue_position || 0) });
+    }
+    const status = await fetch('https://aihorde.net/api/v2/generate/status/' + encodeURIComponent(id), {
+      headers: { apikey: aiHordeHeaders.apikey, 'Client-Agent': aiHordeHeaders['Client-Agent'] },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!status.ok) return res.status(502).json({ error: 'AI Horde completed but its image result could not be retrieved.' });
+    const payload = await status.json();
+    const imageUrl = payload?.generations?.[0]?.img;
+    if (typeof imageUrl !== 'string' || !/^https:\/\//i.test(imageUrl)) return res.status(502).json({ error: 'AI Horde did not return a valid image URL.' });
+    const imageResponse = await fetch(imageUrl, { signal: AbortSignal.timeout(30000) });
+    if (!imageResponse.ok) return res.status(502).json({ error: 'AI Horde image could not be downloaded.' });
+    const imageMime = String(imageResponse.headers.get('content-type') || '').split(';')[0].toLowerCase();
+    if (!imageMime.startsWith('image/')) return res.status(502).json({ error: 'AI Horde returned a non-image file.' });
+    const imageBuffer = Buffer.from(await imageResponse.arrayBuffer());
+    if (!imageBuffer.length || imageBuffer.length > 15 * 1024 * 1024) return res.status(502).json({ error: 'AI Horde image was empty or exceeded the 15 MB safety limit.' });
+    const extension = imageMime.includes('jpeg') || imageMime.includes('jpg') ? 'jpg' : imageMime.includes('webp') ? 'webp' : 'png';
+    const filename = crypto.randomUUID() + '.' + extension;
+    await fs.writeFile(path.join(generatedDir, filename), imageBuffer, { flag: 'wx' });
+    res.set('Cache-Control', 'no-store');
+    return res.json({ done: true, url: '/generated/' + filename, imageDataUrl: 'data:' + imageMime + ';base64,' + imageBuffer.toString('base64') });
+  } catch (error) {
+    console.error('AI Horde image status failed:', error?.message || error);
+    return res.status(502).json({ error: 'AI Horde image status could not be retrieved. Please retry later.' });
+  }
+});
+
 app.post('/api/cloudflare/image', async (req, res) => {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;

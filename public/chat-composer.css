@@ -832,3 +832,25 @@ body.menu-open{overflow:hidden}
     color:#eafff5!important;
   }
 }
+
+
+/* Match all generated-media action buttons to the pink-purple-blue model selector gradient. */
+@media(max-width:440px){
+  .chat-result .result-footer>a,
+  .chat-result .result-footer>button,
+  .chat-result .result-footer>.result-animate-button,
+  .chat-result .result-footer>.result-save-local{
+    background:linear-gradient(110deg,#e64bb5 0%,#9854d5 52%,#3f83d5 100%)!important;
+    background-color:transparent!important;
+    color:#fff!important;
+    border:1px solid rgba(255,255,255,.24)!important;
+    box-shadow:inset 0 1px rgba(255,255,255,.16),0 4px 12px rgba(70,55,150,.22)!important;
+    opacity:1!important;
+    filter:none!important;
+  }
+  .chat-result .result-footer>.result-save-local:disabled{
+    opacity:1!important;
+    color:#fff!important;
+    cursor:default!important;
+  }
+}

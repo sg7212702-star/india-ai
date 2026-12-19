@@ -88,7 +88,7 @@ const localMediaStore=createLocalMediaStore();
       if(!item||typeof item.text!=="string"||!item.text.trim())return;
       const imageUrl=typeof item.imageUrl==="string"&&/^\/generated\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(?:png|jpe?g|webp)$/i.test(item.imageUrl)?item.imageUrl:"";
       const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";button.setAttribute("aria-label",item.text.trim());
-      if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt=typeof item.imageAlt==="string"?item.imageAlt:item.text;img.loading="lazy";button.classList.add("has-image");button.append(img);button.dataset.imageUrl=imageUrl;button.dataset.imageAlt=img.alt;}
+      if(imageUrl){const img=document.createElement("img");img.src=new URL(imageUrl,API_BASE).href;img.alt=typeof item.imageAlt==="string"?item.imageAlt:item.text;img.loading="lazy";button.classList.add("has-image");button.append(img);button.dataset.imageUrl=imageUrl;button.dataset.imageAlt=img.alt;}
       const caption=document.createElement("span");caption.textContent=item.text.trim().slice(0,100);button.append(caption);
       if(!imageUrl)button.dataset.promptText=typeof item.prompt==="string"&&item.prompt.trim()?item.prompt.trim():item.text.trim();
       visualTrack.appendChild(button);

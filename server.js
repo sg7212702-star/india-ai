@@ -21,7 +21,7 @@ import { getGenerationJob, listGenerationJobs } from './lib/generation-queue.js'
 import { createScenePlan } from './lib/scene-planner.js';
 import { privateVideoObjectPath, parseVideoByteRange } from './lib/private-video.js';
 import { decodeReferenceImagePayload, privateReferenceImageObjectPath } from './lib/private-reference-image.js';
-import { isLowIntentSocialMessage } from './lib/suggestion-policy.js';
+import { buildFallbackSuggestions, isLowIntentSocialMessage } from './lib/suggestion-policy.js';
 import { getAdminOverview, listAdminJobs, normalizeAdminLimit, normalizeAdminStatus, sanitizeAdminUser } from './lib/admin-dashboard.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -402,6 +402,7 @@ app.post('/api/agent/chat', async (req, res) => {
       }
       if (!answer) answer = rawAnswer;
       if (isLowIntentSocialMessage(latestUserText)) suggestions = [];
+      else if (!suggestions.length) suggestions = buildFallbackSuggestions(latestUserText);
       res.set('Cache-Control', 'no-store');
       return res.json({ text: answer, suggestions, model, checked: true });
     } catch (e) {

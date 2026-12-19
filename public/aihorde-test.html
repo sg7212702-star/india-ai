@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INDIA AI · AI Horde Image Test</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1020;color:#f5f7ff}
+*{box-sizing:border-box}body{margin:0;padding:20px;max-width:720px;margin-inline:auto}
+main{background:#151d32;border:1px solid #2a3653;border-radius:18px;padding:20px}
+h1{font-size:22px;margin:0 0 8px}p{color:#b9c4dc;line-height:1.5}
+label{display:block;margin:16px 0 7px;font-weight:650}
+textarea,select{width:100%;background:#0c1428;color:#fff;border:1px solid #394968;border-radius:10px;padding:12px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+button{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:12px;background:#7188ff;color:#071020;font-weight:750;font-size:16px}
+button:disabled{opacity:.55}
+#status{white-space:pre-wrap;background:#0c1428;border-radius:10px;padding:12px;margin-top:16px;color:#dce5ff;min-height:48px}
+#result{display:none;margin-top:16px}#result img{width:100%;height:auto;border-radius:12px;background:#080d18}a{color:#aebcff}
+small{color:#aab6d0}
+</style>
+</head>
+<body>
+<main>
+<h1>INDIA AI — AI Horde टेस्ट</h1>
+<p>यह केवल एक अलग, अस्थायी टेस्ट है। यह Cloudflare Workers AI या GrexLabs को कॉल नहीं करता। AI Horde के volunteer workers पर उपलब्धता और गति निर्भर है। Anonymous request की priority कम हो सकती है।</p>
+<label for="prompt">इमेज का प्रॉम्प्ट</label>
+<textarea id="prompt" maxlength="1000">A cinematic, highly detailed realistic 3D portrait of a majestic golden lion standing in a lush Indian jungle, dramatic natural sunlight, full body, vertical composition, no text</textarea>
+<label for="model">उपलब्ध मॉडल (online worker वाला)</label>
+<select id="model"><option value="">मॉडल उपलब्धता जाँची जा रही है…</option></select>
+<small id="modelInfo"></small>
+<button id="generate" disabled>एक टेस्ट इमेज बनाएँ</button>
+<div id="status" role="status">AI Horde से उपलब्ध मॉडल जाँचे जा रहे हैं…</div>
+<div id="result"><img id="image" alt="AI Horde से बनी टेस्ट इमेज"><p><a id="openImage" target="_blank" rel="noopener">इमेज अलग से खोलें</a></p></div>
+<p><small>Privacy: आपका prompt और generation request AI Horde तथा चुने गए volunteer worker तक जाएगा। निजी या संवेदनशील जानकारी न डालें। यह टेस्ट कोई paid fallback या billing शुरू नहीं करता।</small></p>
+</main>
+<script type="module">
+const API='https://aihorde.net/api';
+const headers={'Content-Type':'application/json','apikey':'0000000000','Client-Agent':'india-ai:0.1:https://github.com/sg7212702-star/india-ai'};
+const $=id=>document.getElementById(id);
+const status=(message)=>{$('status').textContent=message};
+let used=false;
+async function loadModels(){
+  try{
+    const response=await fetch(API+'/v2/status/models',{headers:{'Client-Agent':headers['Client-Agent']},cache:'no-store'});
+    if(!response.ok)throw new Error('मॉडल सूची नहीं मिली (HTTP '+response.status+').');
+    const data=await response.json();
+    const models=(Array.isArray(data)?data:[]).filter(x=>x&&typeof x.name==='string'&&Number(x.count)>0).sort((a,b)=>(Number(b.count)-Number(a.count))||(Number(a.eta||0)-Number(b.eta||0)));
+    $('model').innerHTML='';
+    if(!models.length){$('model').add(new Option('अभी कोई online worker उपलब्ध नहीं',''));status('अभी AI Horde पर कोई online image worker नहीं मिला। बाद में फिर जाँचें।');return}
+    for(const item of models)$('model').add(new Option(item.name+' · '+item.count+' worker · ETA '+Math.max(0,Math.round(Number(item.eta)||0))+'s',item.name));
+    $('model').disabled=false;$('generate').disabled=false;
+    $('modelInfo').textContent=models.length+' मॉडल पर कम-से-कम एक online worker दिख रहा है। उपलब्धता बदल सकती है।';
+    status('मॉडल सूची मिल गई। एक मॉडल चुनकर टेस्ट इमेज बनाएँ।');
+  }catch(error){status('मॉडल सूची लोड नहीं हुई: '+error.message+'\nयदि browser CORS request रोक रहा है, तो यह direct-browser test काम नहीं करेगा; तब backend proxy बनाना होगा।')}
+}
+async function generate(){
+  if(used)return;
+  const prompt=$('prompt').value.trim(),model=$('model').value;
+  if(!prompt||!model){status('Prompt और online model चुनें।');return}
+  used=true;$('generate').disabled=true;$('model').disabled=true;
+  status('AI Horde पर request भेजी जा रही है…');
+  try{
+    const submit=await fetch(API+'/v2/generate/async',{method:'POST',headers,body:JSON.stringify({
+      prompt,params:{width:512,height:768,steps:15,cfg_scale:7,sampler_name:'k_euler',n:1,karras:true},
+      models:[model],nsfw:false,censor_nsfw:true,shared:false,slow_workers:true,dry_run:false
+    })});
+    const accepted=await submit.json().catch(()=>({}));
+    if(!submit.ok||!accepted.id)throw new Error(accepted.message||accepted.error||'Request स्वीकार नहीं हुई (HTTP '+submit.status+').');
+    const id=accepted.id;
+    status('Request स्वीकार हुई। अब volunteer worker का इंतज़ार है…\nRequest ID: '+id);
+    const deadline=Date.now()+8*60*1000;
+    while(Date.now()<deadline){
+      await new Promise(resolve=>setTimeout(resolve,4000));
+      const checkResponse=await fetch(API+'/v2/generate/check/'+encodeURIComponent(id),{headers:{'Client-Agent':headers['Client-Agent']},cache:'no-store'});
+      const check=await checkResponse.json().catch(()=>({}));
+      if(!checkResponse.ok)throw new Error('Status check असफल (HTTP '+checkResponse.status+').');
+      if(check.faulted)throw new Error('AI Horde ने request faulted बताई। कोई इमेज नहीं बनी।');
+      status('Worker queue में…\nतैयार: '+(check.finished||0)+' · बाकी: '+(check.waiting||0)+' · सक्रिय: '+(check.processing||0)+'\nRequest ID: '+id);
+      if(check.done===true||(Number(check.finished)>0&&Number(check.waiting||0)===0&&Number(check.processing||0)===0))break;
+    }
+    if(Date.now()>=deadline)throw new Error('8 मिनट में worker ने इमेज पूरी नहीं की। यह queue timeout है, सफल generation नहीं।');
+    const fullResponse=await fetch(API+'/v2/generate/status/'+encodeURIComponent(id),{headers:{'Client-Agent':headers['Client-Agent']},cache:'no-store'});
+    const full=await fullResponse.json().catch(()=>({}));
+    if(!fullResponse.ok||full.faulted)throw new Error('Final status में generation सफल नहीं मिली।');
+    const item=Array.isArray(full.generations)?full.generations[0]:null;
+    const imageUrl=typeof item?.img==='string'?item.img:'';
+    if(!imageUrl)throw new Error('Worker ने usable image URL नहीं लौटाया।');
+    $('image').src=imageUrl;$('openImage').href=imageUrl;$('result').style.display='block';
+    status('सफल! AI Horde से इमेज प्राप्त हुई।\nमॉडल: '+model+'\nयह Cloudflare Neurons से अलग provider है।');
+  }catch(error){status('टेस्ट पूरा नहीं हुआ: '+error.message+'\nआप चाहें तो बाद में मॉडल availability दोबारा जाँच सकते हैं।');used=false;$('model').disabled=false;$('generate').textContent='फिर से टेस्ट करें';$('generate').disabled=false}
+}
+$('generate').addEventListener('click',generate);
+loadModels();
+</script>
+</body>
+</html>

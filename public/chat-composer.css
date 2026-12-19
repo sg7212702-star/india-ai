@@ -777,3 +777,58 @@ body.menu-open{overflow:hidden}
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Final mobile media-action alignment: Download, Animate, Copy link and Saved share one button system. */
+@media(max-width:440px){
+  .chat-result .result-footer{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+    align-items:stretch!important;
+  }
+  .chat-result .result-footer>a,
+  .chat-result .result-footer>button{
+    appearance:none!important;
+    -webkit-appearance:none!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    justify-self:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:46px!important;
+    max-height:none!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:9px 8px!important;
+    border:1px solid rgba(255,255,255,.16)!important;
+    border-radius:11px!important;
+    font-family:inherit!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    line-height:1.2!important;
+    text-align:center!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    flex:none!important;
+  }
+  .chat-result .result-footer>a{
+    background:linear-gradient(135deg,#f0f0f3,#d9d9e2)!important;
+    color:#17181b!important;
+  }
+  .chat-result .result-footer>button{
+    background:linear-gradient(135deg,#30323b,#22242b)!important;
+    color:#f5f5f8!important;
+  }
+  .chat-result .result-footer>.result-animate-button{
+    background:linear-gradient(135deg,#7250c9,#4a63bd)!important;
+    color:#fff!important;
+  }
+  .chat-result .result-footer>.result-save-local{
+    background:linear-gradient(135deg,#176b53,#124b42)!important;
+    color:#eafff5!important;
+  }
+}

@@ -65,8 +65,13 @@ const localMediaStore=createLocalMediaStore();
   const suggestionViewer=$("suggestionImageViewer"),suggestionViewerImage=$("suggestionViewerImage"),suggestionViewerDownload=$("suggestionViewerDownload");
   function closeSuggestionViewer(){if(!suggestionViewer)return;suggestionViewer.hidden=true;suggestionViewerImage.removeAttribute("src");suggestionViewerDownload.removeAttribute("href");}
   function openSuggestionViewer(url,alt){
-    if(!/^\/generated\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(url||"")){notify("इस सुझाव की असली फोटो उपलब्ध नहीं है।");return;}
-    suggestionViewerImage.src=url;suggestionViewerImage.alt=alt||"INDIA AI suggestion";suggestionViewerDownload.href=url;suggestionViewerDownload.download=url.split("/").pop();suggestionViewer.hidden=false;
+    if(!/^\/generated\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(?:png|jpe?g|webp)$/i.test(url||"")){notify("इस सुझाव की असली फोटो उपलब्ध नहीं है।");return;}
+    const filename=url.split("/").pop();
+    suggestionViewerImage.src=new URL(url,API_BASE).href;
+    suggestionViewerImage.alt=alt||"INDIA AI suggestion";
+    suggestionViewerDownload.href=API_BASE+"/api/download/image/"+encodeURIComponent(filename);
+    suggestionViewerDownload.download=filename;
+    suggestionViewer.hidden=false;
   }
   visualTrack.addEventListener("click",event=>{
     const card=event.target.closest(".visual-suggestion-card");if(!card)return;
@@ -81,7 +86,7 @@ const localMediaStore=createLocalMediaStore();
     visualTitle.textContent="आपकी बातचीत के अनुसार सुझाव";
     items.forEach(item=>{
       if(!item||typeof item.text!=="string"||!item.text.trim())return;
-      const imageUrl=typeof item.imageUrl==="string"&&/^\/generated\/[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$/i.test(item.imageUrl)?item.imageUrl:"";
+      const imageUrl=typeof item.imageUrl==="string"&&/^\/generated\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(?:png|jpe?g|webp)$/i.test(item.imageUrl)?item.imageUrl:"";
       const button=document.createElement("button");button.type="button";button.className="visual-suggestion-card";button.setAttribute("aria-label",item.text.trim());
       if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt=typeof item.imageAlt==="string"?item.imageAlt:item.text;img.loading="lazy";button.classList.add("has-image");button.append(img);button.dataset.imageUrl=imageUrl;button.dataset.imageAlt=img.alt;}
       const caption=document.createElement("span");caption.textContent=item.text.trim().slice(0,100);button.append(caption);

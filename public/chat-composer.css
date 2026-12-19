@@ -712,6 +712,36 @@ body.menu-open{overflow:hidden}
 #visualSuggestionsTrack>.visual-suggestion-card.has-image img{display:block!important;flex:0 0 82px!important;width:100%!important;height:82px!important;min-height:82px!important;object-fit:cover!important;border-radius:12px 12px 0 0!important}
 #visualSuggestionsTrack>.visual-suggestion-card.has-image span{display:block!important;max-width:none!important;padding:7px 9px 0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-align:left!important;font-size:11px!important}
 
+/* Text-only suggestions must not reserve a blank thumbnail area. */
+#visualSuggestionsTrack>.visual-suggestion-card:not(.has-image){
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:220px!important;
+  height:auto!important;
+  min-height:38px!important;
+  max-height:none!important;
+  padding:8px 12px!important;
+  border-radius:999px!important;
+  white-space:normal!important;
+  background:rgba(255,255,255,.07)!important;
+}
+#visualSuggestionsTrack>.visual-suggestion-card:not(.has-image) img{display:none!important}
+#visualSuggestionsTrack>.visual-suggestion-card:not(.has-image) span{
+  position:static!important;
+  width:auto!important;
+  max-width:196px!important;
+  padding:0!important;
+  background:none!important;
+  white-space:normal!important;
+  text-align:center!important;
+}
+
+
 
 /* Accessible full-screen viewer for real, locally generated suggestion images. */
 .suggestion-image-viewer[hidden]{display:none!important}

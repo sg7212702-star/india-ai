@@ -21,6 +21,7 @@ import { getGenerationJob, listGenerationJobs } from './lib/generation-queue.js'
 import { createScenePlan } from './lib/scene-planner.js';
 import { privateVideoObjectPath, parseVideoByteRange } from './lib/private-video.js';
 import { decodeReferenceImagePayload, privateReferenceImageObjectPath } from './lib/private-reference-image.js';
+import { isLowIntentSocialMessage } from './lib/suggestion-policy.js';
 import { getAdminOverview, listAdminJobs, normalizeAdminLimit, normalizeAdminStatus, sanitizeAdminUser } from './lib/admin-dashboard.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -335,6 +336,9 @@ app.post('/api/agent/chat', async (req, res) => {
     }
     contents = prompt;
   }
+  const latestUserText = rawMessages
+    ? String([...rawMessages].reverse().find(item => item?.role === 'user')?.content || '').trim()
+    : String(req.body?.prompt || '').trim();
   if (!spend(identity(req), 'text')) {
     return res.status(429).json({ error: 'Daily text limit reached.' });
   }
@@ -364,7 +368,7 @@ app.post('/api/agent/chat', async (req, res) => {
       'For code and technical help, provide complete usable code or precise file-level changes when requested. Distinguish code inspection from execution and deployment. Never say a test, build, website, API, or device check passed unless it was actually performed.',
       'For image and video requests, preserve the exact requested subject count, identity, appearance, aspect ratio, scene continuity, camera motion, dialogue language, and audio requirements. Do not substitute generic stock suggestions for the user’s requested creative output.',
       'For ordinary answers, use a clear hierarchy: direct answer, short headings where useful, concise paragraphs, and numbered steps for procedures. Use tables only when they genuinely improve comparison. Avoid one huge paragraph.',
-      'After every answer, decide whether follow-up suggestions would genuinely help. When useful, append exactly one machine-readable block at the very end in this format: <INDIA_AI_SUGGESTIONS>{"items":[{"text":"short natural suggestion","prompt":"complete prompt to submit"}]}</INDIA_AI_SUGGESTIONS>. Provide 2–5 varied, specific suggestions grounded in the latest user request and conversation. Never invent image URLs, external stock-photo URLs, stock-photo search placeholders, or imageQuery values. Include imageUrl and imageAlt only when an exact already-generated image file URL is present in the conversation context and belongs to this suggestion; otherwise return a normal text suggestion. Do not claim a preview image exists when it does not. Never force image suggestions into unrelated conversations. Suggestions may cover a useful next step, a related question, a deeper explanation, or a relevant visual idea. Do not repeat the same idea or suggest completed actions. Return an empty items array when no suggestion is useful. Keep prompts concise and actionable. The block is metadata, not part of the visible answer.',
+      'Do not show follow-up suggestions after a standalone greeting, salutation, thank-you, or other short social courtesy unless the user also asks a substantive question or gives a clear task. For those social-only turns, return an empty items array. Suggestions must be useful next steps, not generic filler. After every substantive answer, decide whether follow-up suggestions would genuinely help. When useful, append exactly one machine-readable block at the very end in this format: <INDIA_AI_SUGGESTIONS>{"items":[{"text":"short natural suggestion","prompt":"complete prompt to submit"}]}</INDIA_AI_SUGGESTIONS>. Provide 2–5 varied, specific suggestions grounded in the latest user request and conversation. Never invent image URLs, external stock-photo URLs, stock-photo search placeholders, or imageQuery values. Include imageUrl and imageAlt only when an exact already-generated image file URL is present in the conversation context and belongs to this suggestion; otherwise return a normal text suggestion. Do not claim a preview image exists when it does not. Never force image suggestions into unrelated conversations. Suggestions may cover a useful next step, a related question, a deeper explanation, or a relevant visual idea. Do not repeat the same idea or suggest completed actions. Return an empty items array when no suggestion is useful. Keep prompts concise and actionable. The block is metadata, not part of the visible answer.',
       'Do not output markdown tables for scene prompts. Do not wrap the entire answer in one code block. Keep explanations outside the individual scene prompt code blocks.'
     ].join(' ')
   };
@@ -397,6 +401,7 @@ app.post('/api/agent/chat', async (req, res) => {
         }
       }
       if (!answer) answer = rawAnswer;
+      if (isLowIntentSocialMessage(latestUserText)) suggestions = [];
       res.set('Cache-Control', 'no-store');
       return res.json({ text: answer, suggestions, model, checked: true });
     } catch (e) {

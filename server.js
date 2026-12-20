@@ -630,7 +630,7 @@ const aiHordeHeaders = {
 };
 app.post('/api/aihorde/image', async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 2048) return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
+  if (!prompt || prompt.length > 12000) return res.status(400).json({ error: 'Enter an image prompt up to 12000 characters.' });
   if (req.body?.imageData) return res.status(400).json({ error: 'AI Horde reference-image editing is not enabled in this connection.' });
   const day = today();
   if (aiHordeImageUsageByServer.day !== day) aiHordeImageUsageByServer = { day, count: 0 };

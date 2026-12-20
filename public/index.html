@@ -196,7 +196,7 @@
           <button type="button" class="mode-chip active" data-mode="video" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="m16 10 5-3v10l-5-3z"/></svg><span>Video</span></button>
           <button type="button" class="mode-chip" data-mode="agent" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg><span>Agent</span></button>
         </div>
-        <textarea id="flowPrompt" maxlength="5000" placeholder="What do you want to make?" aria-label="Type your prompt"></textarea>
+        <textarea id="flowPrompt" maxlength="12000" placeholder="What do you want to make?" aria-label="Type your prompt"></textarea>
         <div class="composer-controls">
           <input type="file" id="flowUpload" accept="image/png,image/jpeg,image/webp" hidden>
           <button class="round-icon plus-button" id="attachButton" type="button" aria-label="Attach image">＋</button>
@@ -348,7 +348,7 @@
     <section class="panel image-studio" id="imageStudio" hidden aria-labelledby="imageStudioTitle">
       <div class="status-top"><h2 id="imageStudioTitle">AI Image Studio</h2><span class="engine-state" id="imageEngineState">Checking model…</span></div>
       <p class="intro">अपने आइडिया से नई इमेज बनाएँ। प्रॉम्प्ट साफ और विस्तार से लिखें।</p>
-      <div class="field"><div class="label-row"><label for="imagePrompt">Image prompt</label><span class="hint">Up to 5,000 characters</span></div><textarea class="control" id="imagePrompt" maxlength="5000" placeholder="A cinematic, ultra-realistic 3D scene of…"></textarea></div>
+      <div class="field"><div class="label-row"><label for="imagePrompt">Image prompt</label><span class="hint">Up to 12,000 characters</span></div><textarea class="control" id="imagePrompt" maxlength="12000" placeholder="A cinematic, ultra-realistic 3D scene of…"></textarea></div>
       <div class="image-actions"><button class="primary" id="generateImage" type="button">✦ Generate image</button><button class="secondary" id="downloadGeneratedImage" type="button">Download image</button></div>
       <p class="jobs-status" id="imageStatus" role="status" aria-live="polite">Image model availability is checked automatically.</p>
       <div class="image-output" id="imageOutput"><img id="generatedImage" alt="Generated image preview"><div class="output-meta">Generated with INDIA AI</div></div>

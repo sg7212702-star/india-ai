@@ -731,7 +731,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
     return res.status(503).json({ error: 'Image generation is not configured. Enable Gemini image API or configure Cloudflare Workers AI.' });
   }
   const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 2048) return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
+  if (!prompt || prompt.length > 10000) return res.status(400).json({ error: 'Enter an image prompt up to 10000 characters.' });
   const aspectRatio = req.body?.aspectRatio === '16:9' ? '16:9' : '9:16';
   const requestedModel = String(req.body?.model || 'cloudflare-flux-1-schnell');
   const allowedModels = {

@@ -492,7 +492,7 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !apiToken) return res.status(503).json({ error: 'Free prompt understanding is not configured.' });
   const userPrompt = String(req.body?.prompt || '').trim();
-  if (!userPrompt || userPrompt.length > 1800) return res.status(400).json({ error: 'Enter an image prompt up to 1800 characters.' });
+  if (!userPrompt || userPrompt.length > 10000) return res.status(400).json({ error: 'Enter an image prompt up to 10000 characters.' });
   const usageKey = identity(req) + ':' + today();
   const used = imagePromptInterpretUsage.get(usageKey) || 0;
   if (used >= 10) return res.status(429).json({ error: 'Daily free prompt-understanding limit reached. The original image workflow can still be used.' });
@@ -557,7 +557,7 @@ const grexLabsImageUsageByUser = new Map();
 let grexLabsImageUsageByServer = { day: today(), count: 0 };
 app.post('/api/grexlabs/image', async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 2048) return res.status(400).json({ error: 'Enter an image prompt up to 2048 characters.' });
+  if (!prompt || prompt.length > 10000) return res.status(400).json({ error: 'Enter an image prompt up to 10000 characters.' });
   if (req.body?.imageData) return res.status(400).json({ error: 'GrexLabs image editing is not enabled in this separate test connection.' });
   const day = today();
   if (grexLabsImageUsageByServer.day !== day) grexLabsImageUsageByServer = { day, count: 0 };
@@ -630,7 +630,7 @@ const aiHordeHeaders = {
 };
 app.post('/api/aihorde/image', async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
-  if (!prompt || prompt.length > 12000) return res.status(400).json({ error: 'Enter an image prompt up to 12000 characters.' });
+  if (!prompt || prompt.length > 10000) return res.status(400).json({ error: 'Enter an image prompt up to 10000 characters.' });
   if (req.body?.imageData) return res.status(400).json({ error: 'AI Horde reference-image editing is not enabled in this connection.' });
   const day = today();
   if (aiHordeImageUsageByServer.day !== day) aiHordeImageUsageByServer = { day, count: 0 };
@@ -752,7 +752,7 @@ app.post('/api/cloudflare/image', async (req, res) => {
     let imageBuffer;
     let imageMime = 'image/jpeg';
     const aspectInstruction = ' Compose the scene specifically for a ' + aspectRatio + ' ' + (aspectRatio === '16:9' ? 'landscape widescreen' : 'portrait vertical') + ' frame; keep the main subject fully visible and centered with important details away from the edges.';
-    const modelPrompt = prompt.slice(0, 2048 - aspectInstruction.length) + aspectInstruction;
+    const modelPrompt = prompt.slice(0, 10000 - aspectInstruction.length) + aspectInstruction;
     const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`;
     let response;
     const width = aspectRatio === '16:9' ? 1792 : 1008;
@@ -836,7 +836,7 @@ app.post('/api/image', async (req, res) => {
   const prompt = String(req.body?.prompt || '').trim();
   const imageData = typeof req.body?.imageData === 'string' ? req.body.imageData : '';
   const inputMime = String(req.body?.mimeType || '');
-  if (!prompt || prompt.length > 5000) return res.status(400).json({ error: 'Enter an image instruction up to 5000 characters.' });
+  if (!prompt || prompt.length > 10000) return res.status(400).json({ error: 'Enter an image instruction up to 10000 characters.' });
   if (imageData && !['image/png', 'image/jpeg', 'image/webp'].includes(inputMime)) {
     return res.status(400).json({ error: 'Upload a PNG, JPG or WebP image.' });
   }

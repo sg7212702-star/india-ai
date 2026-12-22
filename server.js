@@ -194,7 +194,7 @@ app.get('/api/health', (_req, res) => res.json({
     agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),
     minimaxVideoConfigured: Boolean(process.env.REPLICATE_API_TOKEN),
     paidVideoApisEnabled,
-    videoGenerationReady: paidVideoApisEnabled && Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)
+    videoGenerationReady: generationQueueEnabled && paidVideoApisEnabled && Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)
   }
 }));
 

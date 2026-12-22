@@ -40,5 +40,5 @@ for (const route of paidRoutes) {
 
 test('health does not report paid video readiness without explicit opt-in and credentials', () => {
   assert.match(server, /paidVideoApisEnabled/);
-  assert.ok(server.includes('videoGenerationReady: paidVideoApisEnabled && Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)'));
+  assert.ok(server.includes('videoGenerationReady: generationQueueEnabled && paidVideoApisEnabled && Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)'));
 });

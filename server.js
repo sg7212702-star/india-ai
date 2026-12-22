@@ -21,6 +21,7 @@ import { getGenerationJob, listGenerationJobs } from './lib/generation-queue.js'
 import { createScenePlan } from './lib/scene-planner.js';
 import { privateVideoObjectPath, parseVideoByteRange } from './lib/private-video.js';
 import { decodeReferenceImagePayload, privateReferenceImageObjectPath } from './lib/private-reference-image.js';
+import { isPaidVideoApiEnabled } from './lib/paid-video-safety.js';
 import { buildCreativeClarification, buildFallbackSuggestions, isLowIntentSocialMessage } from './lib/suggestion-policy.js';
 import { getAdminOverview, listAdminJobs, normalizeAdminLimit, normalizeAdminStatus, sanitizeAdminUser } from './lib/admin-dashboard.js';
 
@@ -35,7 +36,7 @@ const geminiApiEnabled = process.env.ENABLE_GEMINI_API === 'true';
 const generationQueueEnabled = process.env.GENERATION_QUEUE_ENABLED === 'true';
 const referenceImageUploadEnabled = process.env.REFERENCE_IMAGE_UPLOAD_ENABLED === 'true';
 // Paid video providers are unreachable unless the owner explicitly opts in.
-const paidVideoApisEnabled = process.env.ALLOW_PAID_VIDEO_APIS === 'true';
+const paidVideoApisEnabled = isPaidVideoApiEnabled();
 const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
 function initializeFirebaseAdmin() {

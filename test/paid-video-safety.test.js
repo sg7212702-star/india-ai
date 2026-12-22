@@ -28,7 +28,7 @@ for (const route of paidRoutes) {
   test(route + ' rejects requests before any upstream fetch when disabled', () => {
     const start = server.indexOf(route);
     assert.notEqual(start, -1, 'route must remain registered');
-    const end = server.indexOf('\\n});', start);
+    const end = server.indexOf('\n});', start);
     assert.notEqual(end, -1, 'route body must be present');
     const body = server.slice(start, end);
     const guard = body.indexOf('if (!paidVideoApisEnabled)');
@@ -40,5 +40,5 @@ for (const route of paidRoutes) {
 
 test('health does not report paid video readiness without explicit opt-in and credentials', () => {
   assert.match(server, /paidVideoApisEnabled/);
-  assert.match(server, /videoGenerationReady:\\s*paidVideoApisEnabled\\s*&&\\s*Boolean\\(process\\.env\\.AGNES_API_KEY\\s*\\|\\|\\s*process\\.env\\.REPLICATE_API_TOKEN\\)/);
+  assert.ok(server.includes('videoGenerationReady: paidVideoApisEnabled && Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)'));
 });

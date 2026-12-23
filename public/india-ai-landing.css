@@ -271,6 +271,5 @@ body:not(.studio-entered):has(#indiaLanding:not([hidden])) #indiaLanding{
 #indiaLanding .feature-art span,
 #indiaLanding .feature-art i,
 #indiaLanding .feature-art b{z-index:2}
-@media(prefers-reduced-motion:reduce){
-  #indiaLanding .feature-video-loop{display:none}
-}
+/* Keep card previews visible even when the device requests reduced motion. */
+#indiaLanding .feature-video-loop{visibility:visible;display:block}

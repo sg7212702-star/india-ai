@@ -1,4 +1,6 @@
 /* INDIA AI animated landing experience */
+/* Keep hidden landing/studio views hidden even when inline intro styles are present. */
+#indiaLanding[hidden],#flowApp[hidden]{display:none!important}
 #flowApp[hidden]{display:none!important}
 .india-landing{--land-ink:#f4f7ff;position:relative;isolation:isolate;min-height:100svh;overflow:hidden;color:var(--land-ink);background:#070b17;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .india-landing *{box-sizing:border-box}

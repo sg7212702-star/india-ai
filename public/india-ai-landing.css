@@ -257,19 +257,17 @@ body:not(.studio-entered):has(#indiaLanding:not([hidden])) #indiaLanding{
   #indiaLanding,#indiaLanding::before,#indiaLanding .landing-aurora{animation:none!important}
 }
 
-
-/* INDIA AI landing feature card video previews */
-#indiaLanding .feature-art{isolation:isolate;background-color:#10172b}
-#indiaLanding .feature-video-loop{
-  position:absolute;inset:0;z-index:0;width:100%;height:100%;
-  display:block;object-fit:cover;object-position:center;
-  opacity:.82;filter:saturate(1.12) contrast(1.04);
-  pointer-events:none;background:#10172b;
+/* Make the three card previews visibly video-first; decorative artwork stays above only as subtle accents. */
+#indiaLanding .feature-art{position:relative!important;isolation:isolate!important;overflow:hidden!important;background:#10172b!important}
+#indiaLanding .feature-art .feature-video-loop{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  width:100%!important;height:100%!important;max-width:none!important;
+  display:block!important;visibility:visible!important;opacity:1!important;
+  object-fit:cover!important;object-position:center!important;
+  filter:none!important;pointer-events:none!important;
 }
 #indiaLanding .feature-art:before,
-#indiaLanding .feature-art:after{z-index:1;pointer-events:none}
+#indiaLanding .feature-art:after{z-index:2!important;opacity:.28!important;pointer-events:none!important}
 #indiaLanding .feature-art span,
 #indiaLanding .feature-art i,
-#indiaLanding .feature-art b{z-index:2}
-/* Keep card previews visible even when the device requests reduced motion. */
-#indiaLanding .feature-video-loop{visibility:visible;display:block}
+#indiaLanding .feature-art b{z-index:3!important}

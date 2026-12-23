@@ -614,14 +614,15 @@ const localMediaStore=createLocalMediaStore();
     // force a photography style, or add exclusions that contradict character prompts.
     const original=String(userPrompt||"").trim();
     if(!original)return "";
-    return [
+    const safePrefix = [
       "Follow the user's original instructions exactly. The original prompt is authoritative.",
       "Preserve every named subject, character, object, count, color, clothing item, action, setting, camera direction, visual style, and negative instruction.",
       "Do not replace the scene with a keyword match. Color descriptions are colors, not objects (for example, an orange fox is a fox).",
       "Do not add unrequested subjects, objects, people, animals, props, text, logos, or styles.",
       "USER'S ORIGINAL PROMPT (preserve its meaning and all details):",
       original
-    ].join("\\n");
+    ].join("\n");
+    return safePrefix.length<=10000?safePrefix:original;
   }
   async function prepareImagePrompt(userPrompt){
     const original=String(userPrompt||"").trim();
@@ -639,7 +640,7 @@ const localMediaStore=createLocalMediaStore();
       // For shorter requests, send both the faithful English interpretation and
       // the complete original text so names and exact constraints remain recoverable.
       const combined=original.length<=4500
-        ? "FAITHFUL ENGLISH INTERPRETATION:\\n"+english+"\\n\\nCOMPLETE ORIGINAL USER INSTRUCTIONS (authoritative):\\n"+original
+        ? "FAITHFUL ENGLISH INTERPRETATION:\n"+english+"\n\nCOMPLETE ORIGINAL USER INSTRUCTIONS (authoritative):\n"+original
         : english;
       return combined.length<=10000?combined:fallback;
     }catch(error){
@@ -672,8 +673,8 @@ const localMediaStore=createLocalMediaStore();
     if(referenceFile){
       throw new Error("इस इमेज API में फिलहाल नई फोटो बनती है; अपलोड की हुई फोटो एडिटिंग उपलब्ध नहीं है।");
     }
-    // Keep the shared Cloudflare Workers AI free Neurons quota for actual image generation.
-    // Prompt interpretation stays local and uses the existing deterministic bilingual rules.
+    // Use the existing optional free Workers AI interpreter for bilingual understanding.
+    // If it is unavailable or capped, preserve and send the complete original prompt.
     const guardedPrompt=await prepareImagePrompt(promptText);
     notify("आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
     const selectedImageModel=$("flowModel").value;

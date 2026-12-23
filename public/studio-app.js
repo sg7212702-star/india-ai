@@ -610,108 +610,42 @@ const localMediaStore=createLocalMediaStore();
     return /image|photo|picture|portrait|फोटो|तस्वीर|चित्र|इमेज/i.test(text);
   }
   function strengthenImagePrompt(userPrompt){
-    const p=String(userPrompt||"").trim();
-    // Normalize common Roman-Hindi spellings before subject detection. Keep the
-    // original request untouched so its scene, pose, count and style remain authoritative.
-    const promptAliases=[
-      [/\b(?:tarbuj|tarbooz|tarbooj|tarbuz|tarbuja)\b/gi,"watermelon"],
-      [/\b(?:santra|santara|suntara)\b/gi,"orange fruit"],
-      [/\b(?:seb|saib|sebb)\b/gi,"apple"],
-      [/\b(?:kela|kelaa)\b/gi,"banana"],
-      [/\b(?:angoor|angur)\b/gi,"grapes"],
-      [/\b(?:ananas|annanas)\b/gi,"pineapple"],
-      [/\b(?:nariyal|naariyal)\b/gi,"coconut"],
-      [/\b(?:papita|papeeta)\b/gi,"papaya"],
-      [/\b(?:anar|anaar)\b/gi,"pomegranate"],
-      [/\b(?:amrood|amrud)\b/gi,"guava"],
-      [/\b(?:aaloo|aloo|alu)\b/gi,"potato"],
-      [/\b(?:tamatar)\b/gi,"tomato"],
-      [/\b(?:pyaz|pyaaz|piaz)\b/gi,"onion"],
-      [/\b(?:gajar|gazar)\b/gi,"carrot"],
-      [/\b(?:kheera|khira|kakdi)\b/gi,"cucumber"],
-      [/\b(?:bhindi|bhendi)\b/gi,"okra"],
-      [/\b(?:baingan|bengan)\b/gi,"eggplant"],
-      [/\b(?:phool gobhi|ful gobi|gobhi)\b/gi,"cauliflower"],
-      [/\b(?:patta gobhi|band gobhi)\b/gi,"cabbage"],
-      [/\b(?:shimla mirch|simla mirch)\b/gi,"bell pepper"],
-      [/\b(?:hari mirch|mirchi)\b/gi,"green chili"],
-      [/\b(?:matar|mutter)\b/gi,"green peas"],
-      [/\b(?:lahsun|lehsun)\b/gi,"garlic"],
-      [/\b(?:adrak|adhrak)\b/gi,"ginger"],
-      [/\b(?:billi|bili)\b/gi,"cat"],
-      [/\b(?:kutta)\b/gi,"dog"],
-      [/\b(?:sher|share)\b/gi,"lion"],
-      [/\b(?:hathi|haathi)\b/gi,"elephant"],
-      [/\b(?:ghoda|ghoraa)\b/gi,"horse"],
-      [/\b(?:gaay|gay|gai)\b/gi,"cow"],
-      [/\b(?:bakri)\b/gi,"goat"],
-      [/\b(?:bandar)\b/gi,"monkey"],
-      [/\b(?:khargosh)\b/gi,"rabbit"],
-      [/\b(?:lomdi)\b/gi,"fox"],
-      [/\b(?:bhediya|bheriya)\b/gi,"wolf"],
-      [/\b(?:mor)\b/gi,"peacock"],
-      [/\b(?:kabutar|kabootar)\b/gi,"pigeon"],
-      [/\b(?:tota)\b/gi,"parrot"],
-      [/\b(?:kursi|kursee)\b/gi,"chair"],
-      [/\b(?:mez|mej)\b/gi,"table"],
-      [/\b(?:mobail|mobile|phone)\b/gi,"mobile phone"],
-      [/\b(?:kitab|kitaab)\b/gi,"book"],
-      [/\b(?:ghadi|gharee)\b/gi,"clock"],
-      [/\b(?:joota|jute|jutte)\b/gi,"shoes"],
-      [/\b(?:gaadi|gadi)\b/gi,"car"],
-      [/\b(?:saikil)\b/gi,"bicycle"],
-      [/\b(?:hawai jahaz|hawai jahaj)\b/gi,"airplane"],
-      [/\b(?:ladki|larki|ladkee)\b/gi,"girl"],
-      [/\b(?:ladka|larka|ladkaa)\b/gi,"boy"],
-      [/\b(?:mahila|mahela)\b/gi,"woman"],
-      [/\b(?:aurat|orat)\b/gi,"woman"],
-      [/\b(?:aadmi|admi)\b/gi,"man"],
-      [/\b(?:bachcha|bacha|bachche)\b/gi,"child"],
-      [/\b(?:parivar|pariwar)\b/gi,"family"],
-      [/\b(?:chehra|chehraa)\b/gi,"face"]
-    ];
-    const normalizedP=promptAliases.reduce((value,[pattern,replacement])=>value.replace(pattern,replacement),p);
-    // Exact named-subject recipes put the requested object first because image models
-    // often overweight early prompt tokens. Keep this list additive and deterministic.
-    const exactSubjects=[
-      {match:/तरबूज|तरबूज़|watermelon|water melon/i,subject:"WATERMELON (तरबूज)",prompt:"A premium photorealistic studio product photograph of ONE clearly recognizable ripe watermelon as the sole main subject. Show the watermelon with its natural dark-green striped rind, oval round shape and realistic surface texture, on a simple clean neutral studio surface. The watermelon must dominate the frame and be unmistakably a watermelon."},
-      {match:/संतरा|नारंगी फल|orange\s+fruit|oranges?\s+fruit/i,subject:"ORANGE FRUIT",prompt:"A premium photorealistic studio product photograph of the exact orange fruit requested, with natural orange peel texture, as the sole main subject on a simple clean neutral studio surface."},
-      {match:/सेब|apple|apples/i,subject:"APPLE",prompt:"A premium photorealistic studio product photograph of the exact apple fruit requested, with natural skin texture, as the sole main subject on a simple clean neutral studio surface."},
-      {match:/आम|mango|mangos|mangoes/i,subject:"MANGO",prompt:"A premium photorealistic studio product photograph of the exact ripe mango fruit requested, with natural mango skin texture, as the sole main subject on a simple clean neutral studio surface."},
-      {match:/केला|banana|bananas/i,subject:"BANANA",prompt:"A premium photorealistic studio product photograph of the exact banana fruit requested, with natural yellow peel and realistic details, as the sole main subject on a simple clean neutral studio surface."},
-      {match:/अंगूर|grape|grapes/i,subject:"GRAPES",prompt:"A premium photorealistic studio product photograph of the exact grapes requested, with realistic individual grapes and stems, as the sole main subject on a simple clean neutral studio surface."},
-      {match:/अनानास|pineapple/i,subject:"PINEAPPLE",prompt:"A premium photorealistic studio product photograph of one clearly recognizable pineapple with textured golden rind and green crown, as the sole main subject on a simple clean neutral studio surface."},
-      {match:/नारियल|coconut/i,subject:"COCONUT",prompt:"A premium photorealistic studio product photograph of the exact coconut requested, with realistic fibrous husk and natural details, as the sole main subject on a simple clean neutral studio surface."}
-    ];
-    const exact=exactSubjects.find(item=>item.match.test(normalizedP));
-    if(exact){
-      return [
-        exact.prompt,
-        "SUBJECT IDENTITY IS NON-NEGOTIABLE: the requested subject is "+exact.subject+". Generate that exact object and nothing else as the subject.",
-        "STRICT EXCLUSIONS: do not substitute the named subject with another object. Exclude only unrelated items that the user did not request; preserve any person, prop, cut/sliced state, setting, action, color, quantity or composition explicitly requested.",
-        "USER'S ORIGINAL REQUEST: "+p+". NORMALIZED SUBJECT INTERPRETATION: "+normalizedP+". The original request has priority for every requested detail; the subject recipe only clarifies object identity and must not override the requested scene, state, pose, quantity or setting. Do not reinterpret or substitute the named subject.",
-        "High-end commercial product photography, premium realistic detail, accurate natural color and texture, sharp focus, professional softbox lighting, refined composition. Follow the user's selected aspect ratio."
-      ].join(" ");
-    }
-    const female=/\bgirl\b|\bwoman\b|\blady\b|\bfemale\b|\bmother\b|\bdaughter\b|लड़की|लड़की|महिला|औरत|बेटी|माँ|मां/i.test(p);
-    const male=/\bboy\b|\bman\b|\bmale\b|\bgentleman\b|\bfather\b|\bson\b|लड़का|लड़का|पुरुष|आदमी|बेटा|पिता/i.test(p);
-    const peopleRequested=/\bpeople\b|\bperson\b|\bpersons\b|\bman\b|\bmen\b|\bwoman\b|\bwomen\b|\bboy\b|\bgirl\b|\bchild\b|\bchildren\b|\bfamily\b|\bcouple\b|\bportrait\b|\bhuman\b|आदमी|इंसान|मानव|लोग|व्यक्ति|महिला|औरत|पुरुष|लड़का|लड़का|लड़की|लड़की|बच्चा|बच्चे|परिवार|जोड़ी|जोड़|चेहरा|पोर्ट्रेट/i.test(normalizedP);
-    const subjectRule=female&&!male
-      ? "Show exactly the female person/persons requested; do not add male people."
-      : male&&!female
-      ? "Show exactly the male person/persons requested; do not add female people."
-      : peopleRequested
-      ? "Include people only if and exactly as the user explicitly describes; preserve requested count and roles. Never add extra people."
-      : "The user did not request humans. Do not generate people, human faces, bodies, hands, silhouettes, crowds, or human-like characters.";
+    // Preserve the user's complete request. Do not guess a subject from a keyword,
+    // force a photography style, or add exclusions that contradict character prompts.
+    const original=String(userPrompt||"").trim();
+    if(!original)return "";
     return [
-      "FIRST AND MOST IMPORTANT: reproduce the exact main subject explicitly named in the user's prompt. Do not substitute, decorate, or reinterpret it.",
-      "USER'S ORIGINAL REQUEST: "+p,
-      "NORMALIZED USER REQUEST (for exact subject recognition): "+normalizedP,
-      "Make the specifically requested subject the only dominant subject. Preserve its exact identity, category, count, shape, color and defining features.",
-      subjectRule,
-      "Do not invent unrelated objects, characters, animals, props, text, logos, labels, scenery, weather, clothing, or story elements. Do not add a person holding or standing beside an object unless explicitly requested.",
-      "Premium professional photorealistic photography, crisp details, realistic materials, clean professional lighting. Follow the user's selected aspect ratio."
-    ].join(" ");
+      "Follow the user's original instructions exactly. The original prompt is authoritative.",
+      "Preserve every named subject, character, object, count, color, clothing item, action, setting, camera direction, visual style, and negative instruction.",
+      "Do not replace the scene with a keyword match. Color descriptions are colors, not objects (for example, an orange fox is a fox).",
+      "Do not add unrequested subjects, objects, people, animals, props, text, logos, or styles.",
+      "USER'S ORIGINAL PROMPT (preserve its meaning and all details):",
+      original
+    ].join("\\n");
+  }
+  async function prepareImagePrompt(userPrompt){
+    const original=String(userPrompt||"").trim();
+    const fallback=strengthenImagePrompt(original);
+    // This interpreter is optional and uses only the existing Cloudflare Workers AI
+    // free allowance. If it is unavailable or capped, continue with the untouched prompt.
+    try{
+      notify("हिंदी/English निर्देशों को समझकर इमेज प्रॉम्प्ट तैयार किया जा रहा है…");
+      const interpreted=await requestJson(API_BASE+"/api/cloudflare/interpret-image-prompt",{
+        method:"POST",
+        body:JSON.stringify({prompt:original})
+      });
+      const english=String(interpreted.imagePrompt||"").trim();
+      if(!english)throw new Error("Interpreter returned an empty prompt.");
+      // For shorter requests, send both the faithful English interpretation and
+      // the complete original text so names and exact constraints remain recoverable.
+      const combined=original.length<=4500
+        ? "FAITHFUL ENGLISH INTERPRETATION:\\n"+english+"\\n\\nCOMPLETE ORIGINAL USER INSTRUCTIONS (authoritative):\\n"+original
+        : english;
+      return combined.length<=10000?combined:fallback;
+    }catch(error){
+      console.warn("Optional bilingual image prompt interpretation unavailable; preserving original prompt.",error?.message||error);
+      return fallback;
+    }
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
     const width=selectedRatio==="16:9"?1024:576;
@@ -740,7 +674,7 @@ const localMediaStore=createLocalMediaStore();
     }
     // Keep the shared Cloudflare Workers AI free Neurons quota for actual image generation.
     // Prompt interpretation stays local and uses the existing deterministic bilingual rules.
-    const guardedPrompt=strengthenImagePrompt(promptText);
+    const guardedPrompt=await prepareImagePrompt(promptText);
     notify("आपका prompt सुरक्षित स्थानीय नियमों से तैयार किया जा रहा है; मुफ्त Neurons इमेज बनाने के लिए बचाए जा रहे हैं।");
     const selectedImageModel=$("flowModel").value;
     const useGrexLabs=selectedImageModel==="grexlabs-free-image";

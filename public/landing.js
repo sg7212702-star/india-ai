@@ -52,7 +52,8 @@
   };
 
   const openStudio = (event) => {
-    const button = event.target.closest("#landingStart, #landingStartBottom");
+    const target = event.target instanceof Element ? event.target : null;
+    const button = target && target.closest("#landingStart, #landingStartBottom");
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
@@ -69,7 +70,9 @@
     }, 180);
   };
 
-  document.addEventListener("click", openStudio, true);
+  [document.getElementById("landingStart"), document.getElementById("landingStartBottom")]
+    .filter(Boolean)
+    .forEach((button) => button.addEventListener("click", openStudio, true));
 
   window.addEventListener("popstate", (event) => {
     // The landing-page listener is registered before menu.js. Handle the

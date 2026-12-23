@@ -624,10 +624,42 @@ const localMediaStore=createLocalMediaStore();
     ].join("\n");
     return safePrefix.length<=10000?safePrefix:original;
   }
+  function isHindiOrHinglishPrompt(value){
+    const text=String(value||"");
+    if(/[\\u0900-\\u097F]/.test(text))return true;
+    // Detect common Roman-Hindi grammar and instruction words without treating
+    // ordinary English prompts as Hindi. Mixed Hindi-English prompts are included.
+    return /\\b(?:hai|hain|ho|hoga|hogi|tha|the|thi|kar|karo|karna|karke|banao|banana|dikhao|dikhana|rakho|rakhna|chahiye|chaahiye|mujhe|tum|aap|iska|iski|iske|uska|uski|uske|jisme|jaisa|jaise|waisa|waise|mein|me|se|ke|ka|ki|ko|par|aur|lekin|magar|nahi|nahin|mat|sirf|sabhi|dono|ek|do|teen|samne|saamne|piche|peeche|upar|niche|neeche|andar|bahar|saath|wala|wali|wale|raha|rahi|rahe|hota|hoti|hote|sher|lomdi|hathi|haathi|bandar|billi|kutta|ghoda|jangal|jungle|gaon|ghar|ped|paani|pani|kapde|chehra|rang|bada|chhota|choti|chhoti|aadmi|ladka|ladki)\\b/i.test(text);
+  }
   async function prepareImagePrompt(userPrompt){
-    // Zero-cost default: do not call a remote language model automatically.
-    // Keep the full original bilingual request; the image provider receives it unchanged.
-    return strengthenImagePrompt(userPrompt);
+    const original=String(userPrompt||"").trim();
+    if(!original)return "";
+    // English-only prompts go to every image provider byte-for-byte unchanged.
+    if(!isHindiOrHinglishPrompt(original))return original;
+    try{
+      notify("Hindi/Hinglish prompt का मुफ्त अनुवाद किया जा रहा है…");
+      const controller=new AbortController();
+      const timeout=window.setTimeout(()=>controller.abort(),25000);
+      let response,data;
+      try{
+        response=await fetch(API_BASE+"/api/cloudflare/interpret-image-prompt",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({prompt:original}),
+          signal:controller.signal
+        });
+        data=await response.json().catch(()=>({}));
+      }finally{window.clearTimeout(timeout);}
+      if(!response.ok)throw new Error(data.error||"Free interpreter unavailable");
+      const translated=String(data.imagePrompt||"").trim();
+      if(!translated||translated.length>10000)throw new Error("Invalid translated prompt");
+      return translated;
+    }catch(error){
+      // Never block image creation or switch to a paid service when free translation
+      // is disabled, unavailable, rate-limited, or out of its free allowance.
+      notify("मुफ्त Hindi translation उपलब्ध नहीं है; मूल prompt बिना बदलाव भेजा जाएगा।");
+      return original;
+    }
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
     const width=selectedRatio==="16:9"?1024:576;

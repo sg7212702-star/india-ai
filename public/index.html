@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="./flow-app.css?v=settings-above-composer-20261218-1">
   <link rel="stylesheet" href="./chat-composer.css?v=identical-menu-bars-20261218-3">
   <link rel="stylesheet" href="./india-ai-global-theme.css?v=selected-options-only-20261217-1">
-  <link rel="stylesheet" href="./india-ai-landing.css?v=landing-card-videos-20261224-1">
+  <link rel="stylesheet" href="./india-ai-landing.css?v=landing-nav-fix-20261224-2">
     <style id="india-brand-intro-styles">
     .india-brand-intro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#050711;color:#f7f8ff;opacity:1;visibility:visible;transition:opacity .9s cubic-bezier(.22,1,.36,1),visibility .9s ease}
     .india-brand-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
@@ -476,9 +476,6 @@
         window.clearTimeout(timer);
         landing.hidden = false;
         landing.removeAttribute("hidden");
-        landing.style.setProperty("display", "block", "important");
-        landing.style.setProperty("visibility", "visible", "important");
-        landing.style.setProperty("opacity", "1", "important");
         window.setTimeout(function () {
           landing.querySelectorAll(".feature-video-loop").forEach(function (video) {
             video.muted = true;

@@ -625,28 +625,9 @@ const localMediaStore=createLocalMediaStore();
     return safePrefix.length<=10000?safePrefix:original;
   }
   async function prepareImagePrompt(userPrompt){
-    const original=String(userPrompt||"").trim();
-    const fallback=strengthenImagePrompt(original);
-    // This interpreter is optional and uses only the existing Cloudflare Workers AI
-    // free allowance. If it is unavailable or capped, continue with the untouched prompt.
-    try{
-      notify("हिंदी/English निर्देशों को समझकर इमेज प्रॉम्प्ट तैयार किया जा रहा है…");
-      const interpreted=await requestJson(API_BASE+"/api/cloudflare/interpret-image-prompt",{
-        method:"POST",
-        body:JSON.stringify({prompt:original})
-      });
-      const english=String(interpreted.imagePrompt||"").trim();
-      if(!english)throw new Error("Interpreter returned an empty prompt.");
-      // For shorter requests, send both the faithful English interpretation and
-      // the complete original text so names and exact constraints remain recoverable.
-      const combined=original.length<=4500
-        ? "FAITHFUL ENGLISH INTERPRETATION:\n"+english+"\n\nCOMPLETE ORIGINAL USER INSTRUCTIONS (authoritative):\n"+original
-        : english;
-      return combined.length<=10000?combined:fallback;
-    }catch(error){
-      console.warn("Optional bilingual image prompt interpretation unavailable; preserving original prompt.",error?.message||error);
-      return fallback;
-    }
+    // Zero-cost default: do not call a remote language model automatically.
+    // Keep the full original bilingual request; the image provider receives it unchanged.
+    return strengthenImagePrompt(userPrompt);
   }
   async function formatImageForAspectRatio(imageUrl, selectedRatio){
     const width=selectedRatio==="16:9"?1024:576;

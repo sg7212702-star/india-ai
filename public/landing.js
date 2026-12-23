@@ -107,3 +107,52 @@
     }
   });
 })();
+
+
+/* Landing feature previews: explicitly load and start muted previews when visible. */
+(() => {
+  const videos = Array.from(document.querySelectorAll("#indiaLanding .feature-video-loop"));
+  if (!videos.length) return;
+
+  const startVideo = (video) => {
+    if (!video || video.dataset.previewLoaded === "true") {
+      if (video && video.paused && video.readyState >= 2) video.play().catch(() => {});
+      return;
+    }
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.preload = "auto";
+    video.dataset.previewLoaded = "true";
+    video.load();
+    const playWhenReady = () => video.play().catch(() => {
+      video.dataset.previewNeedsTap = "true";
+    });
+    if (video.readyState >= 2) playWhenReady();
+    else video.addEventListener("canplay", playWhenReady, { once: true });
+  };
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        if (entry.isIntersecting) startVideo(video);
+        else if (!video.paused) video.pause();
+      });
+    }, { rootMargin: "180px 0px", threshold: 0.05 });
+    videos.forEach((video) => observer.observe(video));
+  } else {
+    videos.forEach(startVideo);
+  }
+
+  const retryVisibleVideos = () => {
+    videos.forEach((video) => {
+      const rect = video.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) startVideo(video);
+    });
+  };
+  document.addEventListener("touchstart", retryVisibleVideos, { passive: true, once: true });
+  document.addEventListener("click", retryVisibleVideos, { once: true });
+})();

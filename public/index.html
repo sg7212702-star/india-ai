@@ -157,9 +157,9 @@
     <section class="landing-features" id="landingFeatures">
       <div class="landing-section-kicker">ONE STUDIO · MANY POSSIBILITIES</div><h2>Your ideas, <span class="landing-gradient-text">in motion.</span></h2>
       <div class="landing-feature-grid">
-        <article class="landing-feature feature-image"><div class="feature-art art-image"><video class="feature-video-loop" autoplay muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="https://assets.mixkit.co/videos/preview/mixkit-animation-of-futuristic-devices-99786-hd-ready.mp4" type="video/mp4"></video><span>✧</span><i></i><b></b></div><h3>AI Image Studio</h3><p>Bring characters, concepts and visual ideas to life.</p><span class="feature-number">01 / CREATE</span></article>
-        <article class="landing-feature feature-video"><div class="feature-art art-video"><video class="feature-video-loop" autoplay muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="https://assets.mixkit.co/videos/preview/mixkit-futuristic-landscape-animation-99544-hd-ready.mp4" type="video/mp4"></video><span>▶</span><i></i><b></b></div><h3>Cinematic Video</h3><p>Shape your prompts into cinematic video concepts.</p><span class="feature-number">02 / MOTION</span></article>
-        <article class="landing-feature feature-agent"><div class="feature-art art-agent"><video class="feature-video-loop" autoplay muted loop playsinline webkit-playsinline preload="none" aria-hidden="true" tabindex="-1"><source src="https://assets.mixkit.co/videos/preview/mixkit-female-cyborg-starting-her-system-and-walking-40201-hd-ready.mp4" type="video/mp4"></video><span>✦</span><i></i><b></b></div><h3>AI Agent</h3><p>Chat, plan and develop ideas with an AI assistant.</p><span class="feature-number">03 / THINK</span></article>
+        <article class="landing-feature feature-image"><div class="feature-art art-image"><video class="feature-video-loop" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="https://assets.mixkit.co/videos/preview/mixkit-animation-of-futuristic-devices-99786-hd-ready.mp4" type="video/mp4"></video><span>✧</span><i></i><b></b></div><h3>AI Image Studio</h3><p>Bring characters, concepts and visual ideas to life.</p><span class="feature-number">01 / CREATE</span></article>
+        <article class="landing-feature feature-video"><div class="feature-art art-video"><video class="feature-video-loop" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="https://assets.mixkit.co/videos/preview/mixkit-futuristic-landscape-animation-99544-hd-ready.mp4" type="video/mp4"></video><span>▶</span><i></i><b></b></div><h3>Cinematic Video</h3><p>Shape your prompts into cinematic video concepts.</p><span class="feature-number">02 / MOTION</span></article>
+        <article class="landing-feature feature-agent"><div class="feature-art art-agent"><video class="feature-video-loop" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="https://assets.mixkit.co/videos/preview/mixkit-female-cyborg-starting-her-system-and-walking-40201-hd-ready.mp4" type="video/mp4"></video><span>✦</span><i></i><b></b></div><h3>AI Agent</h3><p>Chat, plan and develop ideas with an AI assistant.</p><span class="feature-number">03 / THINK</span></article>
       </div>
       <div class="landing-bottom-cta"><div><small>READY WHEN YOU ARE</small><h2>Make your next idea real.</h2></div><button class="landing-start landing-start-small" id="landingStartBottom" type="button">Open Studio <b>→</b></button></div>
     </section>
@@ -476,7 +476,26 @@
         landing.removeAttribute("hidden");
         landing.style.setProperty("display", "block", "important");
         landing.style.setProperty("visibility", "visible", "important");
-        landing.style.setProperty("opacity", "1", "important");\n        landing.classList.remove("landing-arriving");\n        void landing.offsetWidth;\n        landing.classList.add("landing-arriving");
+        landing.style.setProperty("opacity", "1", "important");
+        window.setTimeout(function () {
+          landing.querySelectorAll(".feature-video-loop").forEach(function (video) {
+            video.muted = true;
+            video.defaultMuted = true;
+            video.playsInline = true;
+            video.setAttribute("muted", "");
+            video.setAttribute("playsinline", "");
+            video.preload = "auto";
+            video.load();
+            var result = video.play();
+            if (result && typeof result.catch === "function") {
+              result.catch(function () {
+                video.addEventListener("canplay", function () {
+                  video.play().catch(function () {});
+                }, { once: true });
+              });
+            }
+          });
+        }, 150);\n        landing.classList.remove("landing-arriving");\n        void landing.offsetWidth;\n        landing.classList.add("landing-arriving");
         intro.classList.add("is-leaving");
         intro.style.setProperty("pointer-events", "none", "important");
         window.setTimeout(function () {

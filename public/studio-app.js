@@ -626,10 +626,10 @@ const localMediaStore=createLocalMediaStore();
   }
   function isHindiOrHinglishPrompt(value){
     const text=String(value||"");
-    if(/[\\u0900-\\u097F]/.test(text))return true;
+    if(/[\u0900-\u097F]/.test(text))return true;
     // Detect common Roman-Hindi grammar and instruction words without treating
     // ordinary English prompts as Hindi. Mixed Hindi-English prompts are included.
-    return /\\b(?:hai|hain|ho|hoga|hogi|tha|the|thi|kar|karo|karna|karke|banao|banana|dikhao|dikhana|rakho|rakhna|chahiye|chaahiye|mujhe|tum|aap|iska|iski|iske|uska|uski|uske|jisme|jaisa|jaise|waisa|waise|mein|me|se|ke|ka|ki|ko|par|aur|lekin|magar|nahi|nahin|mat|sirf|sabhi|dono|ek|do|teen|samne|saamne|piche|peeche|upar|niche|neeche|andar|bahar|saath|wala|wali|wale|raha|rahi|rahe|hota|hoti|hote|sher|lomdi|hathi|haathi|bandar|billi|kutta|ghoda|jangal|jungle|gaon|ghar|ped|paani|pani|kapde|chehra|rang|bada|chhota|choti|chhoti|aadmi|ladka|ladki)\\b/i.test(text);
+    return /\b(?:hai|hain|ho|hoga|hogi|tha|the|thi|kar|karo|karna|karke|banao|banana|dikhao|dikhana|rakho|rakhna|chahiye|chaahiye|mujhe|tum|aap|iska|iski|iske|uska|uski|uske|jisme|jaisa|jaise|waisa|waise|mein|me|se|ke|ka|ki|ko|par|aur|lekin|magar|nahi|nahin|mat|sirf|sabhi|dono|ek|do|teen|samne|saamne|piche|peeche|upar|niche|neeche|andar|bahar|saath|wala|wali|wale|raha|rahi|rahe|hota|hoti|hote|sher|lomdi|hathi|haathi|bandar|billi|kutta|ghoda|jangal|jungle|gaon|ghar|ped|paani|pani|kapde|chehra|rang|bada|chhota|choti|chhoti|aadmi|ladka|ladki)\b/i.test(text);
   }
   async function prepareImagePrompt(userPrompt){
     const original=String(userPrompt||"").trim();

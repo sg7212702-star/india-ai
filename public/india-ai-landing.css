@@ -297,3 +297,28 @@ body:not(.studio-entered):has(#indiaLanding:not([hidden])) #indiaLanding{
   #indiaLanding .landing-aurora{filter:blur(42px) saturate(110%)!important}
   #indiaLanding::before{animation-duration:34s!important}
 }
+
+
+/* v11: keep the entrance responsive on phones; defer heavy video work to visible cards */
+#indiaLanding.landing-arriving{
+  animation:indiaLandingSoftReveal .42s ease-out both!important;
+  transform:none!important;
+}
+@keyframes indiaLandingSoftReveal{
+  from{opacity:0}
+  to{opacity:1}
+}
+#indiaLanding.landing-exit{
+  opacity:0!important;
+  transform:none!important;
+  filter:none!important;
+  transition:opacity .18s ease-out!important;
+  will-change:opacity;
+}
+#indiaLanding .landing-aurora{will-change:auto}
+#indiaLanding::before{will-change:auto}
+@media(max-width:760px){
+  #indiaLanding .landing-aurora{filter:blur(34px) saturate(105%)!important}
+  #indiaLanding::before{animation-duration:42s!important}
+  #indiaLanding .landing-models-track{animation-duration:90s!important}
+}

@@ -488,6 +488,9 @@ app.get('/api/download/image/:filename', async (req, res) => {
 // Interpret the user's full image request before FLUX. One free Workers AI model only; no paid fallback.
 const imagePromptInterpretUsage = new Map();
 app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
+  if (process.env.ENABLE_FREE_IMAGE_PROMPT_INTERPRETER !== 'true') {
+    return res.status(503).json({ error: 'Optional prompt interpretation is disabled to protect the zero-cost setting. The original prompt workflow remains available.' });
+  }
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !apiToken) return res.status(503).json({ error: 'Free prompt understanding is not configured.' });

@@ -498,16 +498,18 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
   if (used >= 10) return res.status(429).json({ error: 'Daily free prompt-understanding limit reached. The original image workflow can still be used.' });
   const model = '@cf/zai-org/glm-4.7-flash';
   const systemPrompt = [
-    'You are INDIA AI Image Prompt Interpreter. Understand the user request in Hindi, Hinglish, or English.',
+    'You are INDIA AI Bilingual Image Prompt Interpreter. Understand Hindi (Devanagari), Hinglish/Roman Hindi, and English equally well.',
     'Return ONLY valid JSON with exactly one key: {"image_prompt":"..."} . No markdown and no extra text.',
-    'Write image_prompt in clear, detailed English for a text-to-image model.',
-    'Preserve every explicit user requirement: exact main subject, all requested objects, count, colors, sizes, cut/whole state, positions, actions, background, location, camera, style, mood, lighting, and aspect intent.',
-    'Do not omit secondary objects or scene details. If the user asks for a whole watermelon AND a cut watermelon on green grass, include both, clearly positioned on green grass.',
-    'Do not replace the requested object with a visually similar object. Do not invent unrequested people, objects, props, text, logos, decorations, or settings.',
-    'Do not convert a requested natural scene into a studio product photo or plain background. Do not add a sole-subject restriction unless the user asked for only one subject.',
-    'Keep the user\'s requested photorealistic or artistic style. Do not add 4K claims as a substitute for accurate content.',
-    'If the prompt is short, infer only the minimum needed to depict the named subject accurately. Never change its meaning.',
-    'The image_prompt must be concise but complete, no more than 1200 characters.'
+    'Translate and organize the COMPLETE user request into clear, detailed English for a text-to-image model. This is faithful interpretation, NOT summarization.',
+    'Preserve every explicit instruction and detail: every character and its identity, species, age, face, body, clothing, accessories, colors, count, objects, food, props, positions, relationships, actions, setting, background, camera, framing, aspect ratio, art style, mood, lighting, continuity locks, exclusions, and negative instructions.',
+    'Do not omit, shorten away, merge, or silently resolve any requested character, object, scene detail, or instruction. Keep names and character-to-description mappings attached to the correct character.',
+    'Never treat a color word as an object or fruit: for example, orange fox means a fox with orange fur, and orange saree means orange-colored clothing. Only describe an orange fruit when the user explicitly requests that fruit.',
+    'Do not trigger object recipes or studio-product-photo styles based on a word appearing anywhere in a longer prompt. Do not replace the scene with one detected keyword.',
+    'Do not invent, add, or substitute people, animals, objects, props, text, logos, decorations, settings, clothing, actions, or styles.',
+    'Never impose a default photorealistic, studio, single-subject, no-human, no-animal, or plain-background rule. Follow the user\'s selected style exactly, including Pixar-like 3D animation, cinematic 3D, cartoon, illustration, or photorealism.',
+    'If the request contains multiple timed video scenes, make one coherent still-image prompt for the FIRST scene only, while preserving all character-reference locks and the first scene setting/actions. Do not pretend a single still image can show a sequence of events from multiple scenes.',
+    'Keep all explicit Hindi and English constraints. Resolve wording only when the meaning is unambiguous; otherwise preserve the original named term rather than guessing.',
+    'Return the complete interpretation, up to 9500 characters. Never compress it into a short generic prompt.'
   ].join(' ');
   try {
     const upstream = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${model}`, {
@@ -518,7 +520,7 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        max_tokens: 650,
+        max_tokens: 3000,
         temperature: 0.1
       }),
       signal: AbortSignal.timeout(25000)
@@ -539,7 +541,7 @@ app.post('/api/cloudflare/interpret-image-prompt', async (req, res) => {
       if (match) { try { parsed = JSON.parse(match[0]); } catch {} }
     }
     const imagePrompt = String(parsed?.image_prompt || '').trim();
-    if (!imagePrompt || imagePrompt.length > 1400) {
+    if (!imagePrompt || imagePrompt.length > 10000) {
       console.error('Image prompt interpreter returned an invalid structured response.');
       return res.status(503).json({ error: 'Free prompt understanding returned an invalid result. Existing image prompt handling remains available.' });
     }

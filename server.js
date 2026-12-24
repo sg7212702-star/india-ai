@@ -96,7 +96,8 @@ app.use(helmet({
         "https://identitytoolkit.googleapis.com",
         "https://securetoken.googleapis.com",
         "https://www.googleapis.com",
-        "https://firebaseinstallations.googleapis.com"
+        "https://firebaseinstallations.googleapis.com",
+        "https://india-ai-afcy.onrender.com"
       ],
       "frame-src": ["'self'", "https://*.firebaseapp.com"]
     }

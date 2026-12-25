@@ -21,6 +21,7 @@ import { getGenerationJob, listGenerationJobs } from './lib/generation-queue.js'
 import { createScenePlan } from './lib/scene-planner.js';
 import { privateVideoObjectPath, parseVideoByteRange } from './lib/private-video.js';
 import { decodeReferenceImagePayload, privateReferenceImageObjectPath } from './lib/private-reference-image.js';
+import { isPaidVideoApiEnabled } from './lib/paid-video-safety.js';
 import { buildCreativeClarification, buildFallbackSuggestions, isLowIntentSocialMessage } from './lib/suggestion-policy.js';
 import { getAdminOverview, listAdminJobs, normalizeAdminLimit, normalizeAdminStatus, sanitizeAdminUser } from './lib/admin-dashboard.js';
 
@@ -34,6 +35,8 @@ await fs.mkdir(generatedDir, { recursive: true });
 const geminiApiEnabled = process.env.ENABLE_GEMINI_API === 'true';
 const generationQueueEnabled = process.env.GENERATION_QUEUE_ENABLED === 'true';
 const referenceImageUploadEnabled = process.env.REFERENCE_IMAGE_UPLOAD_ENABLED === 'true';
+// Paid video providers are unreachable unless the owner explicitly opts in.
+const paidVideoApisEnabled = isPaidVideoApiEnabled();
 const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
 function initializeFirebaseAdmin() {
@@ -191,7 +194,8 @@ app.get('/api/health', (_req, res) => res.json({
     firebaseAdminConfigured: Boolean(firebaseApp),
     agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),
     minimaxVideoConfigured: Boolean(process.env.REPLICATE_API_TOKEN),
-    videoGenerationReady: Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)
+    paidVideoApisEnabled,
+    videoGenerationReady: generationQueueEnabled && paidVideoApisEnabled && Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)
   }
 }));
 
@@ -1118,6 +1122,7 @@ function agnesUsageKey(req) {
   return `${identity(req)}:${today()}`;
 }
 app.post('/api/agnes/videos', async (req, res) => {
+  if (!paidVideoApisEnabled) return res.status(503).json({ error: 'Paid video APIs are disabled in zero-budget mode. Set ALLOW_PAID_VIDEO_APIS=true only after explicit budget approval.' });
   const apiKey = process.env.AGNES_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'Agnes API is not configured on the server yet.' });
   const prompt = String(req.body?.prompt || '').trim();
@@ -1167,6 +1172,7 @@ app.post('/api/agnes/videos', async (req, res) => {
   }
 });
 app.get('/api/agnes/videos/:videoId', async (req, res) => {
+  if (!paidVideoApisEnabled) return res.status(503).json({ error: 'Paid video APIs are disabled in zero-budget mode.' });
   const apiKey = process.env.AGNES_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'Agnes API is not configured on the server yet.' });
   const videoId = String(req.params.videoId || '');
@@ -1197,6 +1203,7 @@ app.get('/api/agnes/videos/:videoId', async (req, res) => {
 // the account has billing enabled. This server never configures billing.
 const minimaxDailyUsage = new Map();
 app.post('/api/minimax/videos', async (req, res) => {
+  if (!paidVideoApisEnabled) return res.status(503).json({ error: 'Paid video APIs are disabled in zero-budget mode. Set ALLOW_PAID_VIDEO_APIS=true only after explicit budget approval.' });
   const token = process.env.REPLICATE_API_TOKEN;
   if (!token) return res.status(503).json({ error: 'MiniMax is not configured yet. Add REPLICATE_API_TOKEN to the Render environment.' });
   const prompt = String(req.body?.prompt || '').trim();
@@ -1241,6 +1248,7 @@ app.post('/api/minimax/videos', async (req, res) => {
   }
 });
 app.get('/api/minimax/videos/:predictionId', async (req, res) => {
+  if (!paidVideoApisEnabled) return res.status(503).json({ error: 'Paid video APIs are disabled in zero-budget mode.' });
   const token = process.env.REPLICATE_API_TOKEN;
   if (!token) return res.status(503).json({ error: 'MiniMax is not configured yet. Add REPLICATE_API_TOKEN to Render.' });
   const predictionId = String(req.params.predictionId || '');

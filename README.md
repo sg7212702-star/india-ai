@@ -66,6 +66,13 @@ A separate worker runner and process entrypoint now exist in `worker/`. The runn
 - `GET /api/admin/jobs` filters the latest 100 scanned jobs and returns a limited sanitized summary; prompt/story text, worker metadata and private Storage paths are omitted.
 - The admin console is read-only for this phase. It does not disable users, grant roles, retry jobs, modify quota or access video files.
 
+## Paid video provider safety gate
+
+- Agnes and Replicate/MiniMax create and status routes return HTTP 503 unless `ALLOW_PAID_VIDEO_APIS=true` is explicitly set.
+- The default in `.env.example` is `false`; merely adding an API key does not enable provider requests.
+- `/api/health` reports `paidVideoApisEnabled` and reports video readiness only when explicit opt-in and a provider key are both present.
+- Keep the flag false for the ₹0 project. Turning it on requires the owner to explicitly approve a budget and independently verify provider pricing/free allowance; a free trial or token does not guarantee zero cost.
+
 ## Agnes Video 2.5 Flash API (backend integration)
 
 - `POST /api/agnes/videos` creates an asynchronous text-to-video task using `agnes-video-2.5-flash` through the server-side `AGNES_API_KEY`.

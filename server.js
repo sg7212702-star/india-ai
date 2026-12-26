@@ -26,6 +26,9 @@ import { getAdminOverview, listAdminJobs, normalizeAdminLimit, normalizeAdminSta
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
+// Render terminates TLS and forwards one trusted proxy hop. This makes req.ip
+// identify the originating client instead of grouping every visitor under Render.
+app.set('trust proxy', 1);
 const port = Number(process.env.PORT || 3000);
 const publicDir = path.join(__dirname, 'public');
 const generatedDir = path.join(publicDir, 'generated');
@@ -115,7 +118,19 @@ const limits = {
   image: Number(process.env.DAILY_IMAGE_LIMIT || 3),
   video: 2
 };
-const globalLimiter = rateLimit({ windowMs: 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false });
+const videoStatusLimiter = rateLimit({ windowMs: 60 * 1000, max: 120, standardHeaders: true, legacyHeaders: false });
+const globalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  // Video status polling every five seconds is normal; do not let polling consume
+  // the same small budget as generation requests and other API operations.
+  skip: (req) => req.method === 'GET' && (
+    /^\\/api\\/(?:agnes|minimax)\\/videos\\/[^/]+$/.test(req.path)
+    || /^\\/api\\/generation\\/jobs\\/[^/]+$/.test(req.path)
+  )
+});
 app.use('/api/', globalLimiter);
 
 function identity(req) {
@@ -191,7 +206,8 @@ app.get('/api/health', (_req, res) => res.json({
     firebaseAdminConfigured: Boolean(firebaseApp),
     agnesVideoConfigured: Boolean(process.env.AGNES_API_KEY),
     minimaxVideoConfigured: Boolean(process.env.REPLICATE_API_TOKEN),
-    videoGenerationReady: Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN)
+    pollinationsVideoConfigured: Boolean(process.env.POLLINATIONS_API_KEY),
+    videoGenerationReady: Boolean(process.env.AGNES_API_KEY || process.env.REPLICATE_API_TOKEN || process.env.POLLINATIONS_API_KEY)
   }
 }));
 
@@ -1011,7 +1027,7 @@ app.get('/api/admin/jobs', requireFirebaseUser, requireFirebaseAdmin, async (req
   }
 });
 
-app.get('/api/generation/jobs/:jobId', requireFirebaseUser, async (req, res) => {
+app.get('/api/generation/jobs/:jobId', requireFirebaseUser, videoStatusLimiter, async (req, res) => {
   if (!firestore) return res.status(503).json({ error: 'Firestore Admin is not configured.' });
   try {
     const job = await getGenerationJob(firestore, {
@@ -1166,7 +1182,7 @@ app.post('/api/agnes/videos', async (req, res) => {
     return res.status(502).json({ error: 'Could not reach Agnes video service. Please try again later.' });
   }
 });
-app.get('/api/agnes/videos/:videoId', async (req, res) => {
+app.get('/api/agnes/videos/:videoId', videoStatusLimiter, async (req, res) => {
   const apiKey = process.env.AGNES_API_KEY;
   if (!apiKey) return res.status(503).json({ error: 'Agnes API is not configured on the server yet.' });
   const videoId = String(req.params.videoId || '');
@@ -1183,9 +1199,21 @@ app.get('/api/agnes/videos/:videoId', async (req, res) => {
       return res.status(502).json({ error: 'Could not retrieve the Agnes video status.' });
     }
     const status = String(data.status || data.data?.status || 'processing').toLowerCase();
+    const completedStatuses = new Set(['completed', 'complete', 'success', 'succeeded', 'finished']);
+    const failedStatuses = new Set(['failed', 'failure', 'error', 'cancelled', 'canceled']);
+    const isCompleted = completedStatuses.has(status);
+    const isFailed = failedStatuses.has(status);
     const videoUrl = data.url || data.video_url || data.data?.url || data.data?.video_url || null;
     res.set('Cache-Control', 'no-store');
-    return res.json({ ok: true, videoId, model: AGNES_MODEL, status, progress: data.progress ?? data.data?.progress ?? null, videoUrl: status === 'completed' ? videoUrl : null, error: status === 'failed' ? (data.error || data.message || 'Video generation failed.') : null });
+    return res.json({
+      ok: true,
+      videoId,
+      model: AGNES_MODEL,
+      status: isCompleted ? 'completed' : isFailed ? 'failed' : status,
+      progress: data.progress ?? data.data?.progress ?? null,
+      videoUrl: isCompleted ? videoUrl : null,
+      error: isFailed ? (data.error || data.message || data.data?.error || 'Video generation failed.') : null
+    });
   } catch (error) {
     console.error('Agnes status request error:', error?.message || error);
     return res.status(502).json({ error: 'Could not reach Agnes video service. Please retry.' });
@@ -1240,7 +1268,7 @@ app.post('/api/minimax/videos', async (req, res) => {
     return res.status(502).json({ error: 'Could not reach Replicate. Please try again later.' });
   }
 });
-app.get('/api/minimax/videos/:predictionId', async (req, res) => {
+app.get('/api/minimax/videos/:predictionId', videoStatusLimiter, async (req, res) => {
   const token = process.env.REPLICATE_API_TOKEN;
   if (!token) return res.status(503).json({ error: 'MiniMax is not configured yet. Add REPLICATE_API_TOKEN to Render.' });
   const predictionId = String(req.params.predictionId || '');

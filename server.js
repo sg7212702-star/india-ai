@@ -126,10 +126,13 @@ const globalLimiter = rateLimit({
   legacyHeaders: false,
   // Video status polling every five seconds is normal; do not let polling consume
   // the same small budget as generation requests and other API operations.
-  skip: (req) => req.method === 'GET' && (
-    /^\\/api\\/(?:agnes|minimax)\\/videos\\/[^/]+$/.test(req.path)
-    || /^\\/api\\/generation\\/jobs\\/[^/]+$/.test(req.path)
-  )
+  skip: (req) => {
+    if (req.method !== 'GET') return false;
+    const parts = req.path.split('/').filter(Boolean);
+    if (parts.length !== 4 || parts[0] !== 'api') return false;
+    return (['agnes', 'minimax'].includes(parts[1]) && parts[2] === 'videos')
+      || (parts[1] === 'generation' && parts[2] === 'jobs');
+  }
 });
 app.use('/api/', globalLimiter);
 

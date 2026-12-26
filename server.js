@@ -128,7 +128,10 @@ const globalLimiter = rateLimit({
   // the same small budget as generation requests and other API operations.
   skip: (req) => {
     if (req.method !== 'GET') return false;
-    const parts = req.path.split('/').filter(Boolean);
+    // The limiter is mounted at /api/, so req.path is mount-relative here.
+    // originalUrl retains the full path and may include a query string.
+    const pathname = String(req.originalUrl || '').split('?')[0];
+    const parts = pathname.split('/').filter(Boolean);
     if (parts.length !== 4 || parts[0] !== 'api') return false;
     return (['agnes', 'minimax'].includes(parts[1]) && parts[2] === 'videos')
       || (parts[1] === 'generation' && parts[2] === 'jobs');
